@@ -54,6 +54,10 @@
           Restart = "always";
           WorkingDirectory = workDir;
           EnvironmentFile = singleton secrets."opengist/environment".path;
+          # `git config --global` writes `$HOME/.gitconfig` at startup.
+          # `systemdHardened` sets `ProtectSystem = "strict"`, which makes the
+          # forgejo user's home read-only, so use the writable data directory.
+          Environment = singleton "HOME=${workDir}";
 
           RuntimeDirectory = "opengist";
           ReadWritePaths = singleton workDir;
