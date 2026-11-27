@@ -78,7 +78,9 @@
       remote_builders = remote_builders_all |> filter (b: b.hostName != hostName);
     in
     {
-      imports = singleton inputs.grove.nixosModules.graft;
+      imports = [
+        inputs.grove.nixosModules.graft-deploy
+      ];
 
       sops.secrets.graft-environment.sopsFile = ../secrets/services/graft.yaml;
       sops.secrets."graft/grove_github/secret" = {
@@ -315,17 +317,21 @@
         };
       };
 
-      systemd.services.graft = {
-        environment.GIT_SSH_COMMAND = "${pkgs.openssh}/bin/ssh -i ${
-          config.sops.secrets."graft-ssh".path
-        } -o StrictHostKeyChecking=accept-new";
-        # The cache probe (nix path-info --store) runs as graft and
-        # needs AWS creds to read the S3 binary caches. The shared file is
-        # materialised by the `s3` aspect (s3-credentials.service).
-        environment.AWS_SHARED_CREDENTIALS_FILE = config.s3.credentialsFile;
-        serviceConfig = {
-          BindReadOnlyPaths = [ config.sops.secrets."graft-ssh".path ];
-          SupplementaryGroups = [
+      # The deploy unit runs with `ProtectSystem=false`, so `/run/secrets`
+      # stays readable and the ssh key needs no bind mount.
+      services.deploy.services.graft = {
+        flake_path = inputs.grove.outPath;
+        settings = {
+          environment = {
+            GIT_SSH_COMMAND = "${pkgs.openssh}/bin/ssh -i ${
+              config.sops.secrets."graft-ssh".path
+            } -o StrictHostKeyChecking=accept-new";
+            # The cache probe (nix path-info --store) runs as graft and
+            # needs AWS creds to read the S3 binary caches. The shared file is
+            # materialised by the `s3` aspect (s3-credentials.service).
+            AWS_SHARED_CREDENTIALS_FILE = config.s3.credentialsFile;
+          };
+          supplementary_groups = [
             "graft"
             "s3"
           ];

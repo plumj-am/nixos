@@ -583,11 +583,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795724274,
-        "narHash": "sha256-2VsTfqtujOzky5XuYmzpk6XeT9jofwTkVJ2VdFp0nto=",
+        "lastModified": 1795872524,
+        "narHash": "sha256-2c2BBxrBvJwWNyzn5XGWlcr9bEzpn3wV5k5p3Rv+rZE=",
         "ref": "refs/heads/master",
-        "rev": "e8b5be3856825359459e838552557d71d1e179b4",
-        "revCount": 2893,
+        "rev": "b336e7fc20d21fd6a4c802e1833a26256e431051",
+        "revCount": 2906,
         "type": "git",
         "url": "ssh://git@github.com/grove-systems/grove"
       },

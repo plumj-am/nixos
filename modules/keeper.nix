@@ -46,7 +46,9 @@
       };
     in
     {
-      imports = singleton inputs.grove.nixosModules.keeper;
+      imports = [
+        inputs.grove.nixosModules.keeper-deploy
+      ];
 
       assertions = singleton {
         assertion = model != null;
@@ -111,6 +113,10 @@
           release_model = null;
         };
       };
+
+      # The companion derives nixpkgs_path, listen, activation and the settings
+      # from `services.keeper`; the host names the grove tree to deploy from.
+      services.deploy.services.keeper.flake_path = inputs.grove.outPath;
 
       systemd.tmpfiles.rules = [
         "d /var/lib/keeper/home 0750 keeper keeper -"

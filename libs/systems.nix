@@ -32,6 +32,7 @@
 
         modules = [
           inputs.self.nixosModules.default
+          inputs.self.nixosModules.grove-deploy-client
 
           module
 

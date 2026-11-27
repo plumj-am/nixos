@@ -2,7 +2,6 @@
   flake.nixosModules.website-radka =
     {
       inputs,
-      pkgs,
       lib,
       config,
       ...
@@ -16,20 +15,25 @@
       port = 8081;
     in
     {
-      imports = singleton inputs.grove.nixosModules.radka;
 
+      # The deploy unit is a `DynamicUser` and systemd reads `EnvironmentFile=`
+      # as root before switching, so the secret needs no owner or group.
       sops.secrets."radka/environment" = {
         sopsFile = ../secrets/services/radka.yaml;
-        owner = "radka";
-        group = "radka";
       };
 
-      services.radka = {
-        enable = true;
-        package = inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.radka;
+      services.deploy.services.radka = {
+        # The host's own grove revision is what deploys here: `deploy update`
+        # re-evaluates this tree, and the artifact carries the radka binary and
+        # its assets from the store.
+        flake_path = inputs.grove.outPath;
+        nixpkgs_path = inputs.nixpkgs.outPath;
 
-        stateDir = "/var/lib/radka";
-        environmentFile = secrets."radka/environment".path;
+        activation = "proxy";
+        listen = "127.0.0.1:${toString port}";
+        environment_files = singleton secrets."radka/environment".path;
+
+        settings.host = "127.0.0.1";
       };
 
       services.ferronVhosts = {
@@ -45,8 +49,9 @@
 
         ${domain} = merge config.services.ferron.sslTemplate {
           # TODO: fix goatcounter
-          # `localhost` resolves to ::1 with IPv4 fallback.
-          proxy = "http://localhost:${toString port}";
+          # The deploy listener binds IPv4 loopback only, so the proxy target
+          # is spelled out rather than left to `localhost` resolution (`::1`).
+          proxy = "http://127.0.0.1:${toString port}";
 
           config = # kdl
             ''

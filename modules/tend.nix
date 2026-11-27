@@ -3,16 +3,16 @@
     {
       inputs,
       pkgs,
-      lib,
       config,
       ...
     }:
     let
-      inherit (lib.lists) singleton;
       inherit (config.sops) secrets;
     in
     {
-      imports = singleton inputs.grove.nixosModules.tend;
+      imports = [
+        inputs.grove.nixosModules.tend-deploy
+      ];
 
       sops.secrets = {
         "tend/token" = {
@@ -75,5 +75,8 @@
           };
         };
       };
+
+      # Pin the deploy generation to the grove tree this host already imports.
+      services.deploy.services.tend.flake_path = inputs.grove.outPath;
     };
 }

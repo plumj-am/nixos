@@ -9,16 +9,17 @@
       ...
     }:
     let
-      inherit (lib.attrsets) listToAttrs;
+      inherit (lib.attrsets) attrNames listToAttrs nameValuePair;
       inherit (lib.constants) tailnet;
       inherit (lib.lists)
         filter
         head
         imap0
-        singleton
         unique
         ;
+      inherit (lib.modules) mkIf;
       inherit (lib.strings)
+        concatStringsSep
         hasInfix
         hasPrefix
         removeSuffix
@@ -75,9 +76,53 @@
           hedge = false;
         };
       };
+
+      # `deploy` manages ncp that normally is the host's only substituter, so
+      # its own units must never ask it.
+      #
+      # While `ncp` is down, a `nix build` treats the dead cache's narinfo and
+      # build-trace queries as hard errors rather than misses, so
+      # `deploy update ncp` failed.
+      #
+      # These live caches answer in the meantime instead.
+      directSubstituters = [
+        "http://graft-cache.${tailnet}"
+        "https://cache.nixos.org/"
+      ];
+
+      serviceUnits = map (name: "deploy-${name}") <| attrNames config.services.deploy.services;
+
+      deployUnits = [
+        "deploy-boot"
+        "deploy-reconcile"
+      ]
+      ++ serviceUnits;
     in
     {
-      imports = singleton self.inputs.grove.nixosModules.ncp;
+      imports = [
+        self.inputs.grove.nixosModules.ncp-deploy
+      ];
+
+      # The companion defaults `flake_path` to the host flake; ncp deploys the
+      # grove tree this host already pins. Ordering after the credentials unit
+      # travels in the service settings, not in a host override.
+      services.deploy.services.ncp = {
+        flake_path = self.inputs.grove.outPath;
+        settings.after = [ "s3-credentials.service" ];
+      };
+
+      # Only `replaceSubstituters` makes ncp the host's sole cache, so only
+      # then do the deploy units need the escape.
+      systemd.services =
+        mkIf config.services.ncp.replaceSubstituters
+        <| listToAttrs (
+          map (
+            name:
+            nameValuePair name {
+              environment.NIX_CONFIG = "substituters = ${concatStringsSep " " directSubstituters}";
+            }
+          ) deployUnits
+        );
 
       services.ncp = {
         enable = true;
@@ -90,20 +135,16 @@
         # Non-HTTP, non-S3 caches stay direct, after the sidecar.
         extraSubstituters = direct;
 
+        # The `s3` aspect materialises the shared credentials file and makes it
+        # group-readable; ncp needs both to sign `s3://` upstreams.
+        environment.AWS_SHARED_CREDENTIALS_FILE = config.s3.credentialsFile;
+        supplementaryGroups = [ "s3" ];
+
         config = {
           max_in_flight = 10;
 
           upstreams = if ordered == [ ] then fallbackUpstreams else upstreams;
         };
-      };
-
-      # The `s3` aspect materialises the shared credentials file and makes it
-      # group-readable; ncp needs both to sign `s3://` upstreams. Same wiring
-      # as shed and graft.
-      systemd.services.ncp = {
-        after = [ "s3-credentials.service" ];
-        serviceConfig.SupplementaryGroups = [ "s3" ];
-        environment.AWS_SHARED_CREDENTIALS_FILE = config.s3.credentialsFile;
       };
     };
 }
