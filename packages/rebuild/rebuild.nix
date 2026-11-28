@@ -203,7 +203,7 @@
                   | lines
                 }
               }
-              | where {(str starts-with "system-") and (str ends-with "-link") }
+              | where {($in | str starts-with "system-") and ($in | str ends-with "-link") }
               | each {
                 {
                   name: $in

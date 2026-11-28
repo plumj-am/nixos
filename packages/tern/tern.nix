@@ -8,6 +8,7 @@
     let
       inherit (pkgs.stdenv.hostPlatform) system;
       inherit (lib.attrsets) attrNames getLib;
+      inherit (lib.lists) elem;
       inherit (lib.strings) concatStringsSep getName makeLibraryPath;
 
       # Tern is a closed-beta Stencil Labs product. There is no public source
@@ -22,14 +23,7 @@
       #   (daemon, LaunchAgents/Daemons, nested tray app). There is no separate
       #   macOS CLI archive.
       #
-      # No public download: the archives live in the store, added by hand.
-      #
-      # fetchurl copies the content without referencing the path, so each
-      # path needs a GC root or `nix store gc` deletes it and the build fails.
-      #
-      # For a new release (flat mode is required: plain `nix store add-file`
-      # NAR-hashes the file, so fetchurl finds no store path for it and the
-      # sandboxed build fails with `curl: (37) Could not open file`):
+      # For a new release:
       /*
          nix-store --add-fixed sha256 ~/Downloads/Tern-<version>-<platform>.{tar.gz,zip}
 
@@ -38,7 +32,7 @@
          nix hash file --type sha256 --base64 ~/Downloads/Tern-<version>-<platform>.{tar.gz,zip}
       */
       #
-      # then update version, storePath and hash below.
+      # then update version and the release's file and hash below.
       #
       # A running Tern pins the old version. To retire an old session:
       # - `pkill -f tern` isn't necessary
@@ -49,12 +43,10 @@
       releases = {
         x86_64-linux = {
           file = "Tern-${version}-linux-x86_64.tar.gz";
-          storePath = "/nix/store/fzp90g9agw8adqc2zbsbmfxrhscn1qb3-Tern-0.9.36-linux-x86_64.tar.gz";
           hash = "sha256-XEJvGCxnK0GotYbhDrCNXwUG6ZDEMfpHYZYcgt7/zzI=";
         };
         aarch64-darwin = {
           file = "Tern-${version}-macos-arm64.zip";
-          storePath = "/nix/store/d8ig70igbdgb2n9jh2khnlpfq7dq49b8-Tern-0.9.36-macos-arm64.zip";
           hash = "sha256-9v0V3PB5z3C+bPfShRvgeagysF0/31LU74Opl0xr560=";
         };
       };
@@ -175,12 +167,20 @@
       # host's `unfree.allowedNames` never reaches this derivation.
       #
       # The gate binds at nixpkgs import time, so `pkgs.extend` cannot open it:
-      # only a re-import can, and it gets an allowlist for this name alone.
+      # only a re-import can, and it gets an allowlist for the two tern names.
       unfreePkgs = import pkgs.path {
         hostPlatform = pkgs.stdenv.hostPlatform;
         inherit system;
         config = pkgs.config // {
-          allowUnfreePredicate = name: getName name == "tern";
+          # `tern` is the package. `Tern` is the requireFile derivation below:
+          # it is named after the archive, and getName strips the version from
+          # "Tern-<version>-<platform>", leaving "Tern".
+          allowUnfreePredicate =
+            name:
+            elem (getName name) [
+              "tern"
+              "Tern"
+            ];
         };
       };
 
@@ -197,13 +197,22 @@
 
           src =
             if releases ? "${system}" then
-              unfreePkgs.fetchurl {
+              unfreePkgs.requireFile {
                 name = release.file;
-                url = "file://${release.storePath}";
                 inherit (release) hash;
+                message = ''
+                  Tern is a closed-beta release and there is no public download URL.
+
+                  Add ${release.file} to the store, flat, then make it a GC root:
+
+                    nix-store --add-fixed sha256 ~/Downloads/${release.file}
+
+                    sudo ln --symbolic --force --no-dereference \
+                      <PATH> /nix/var/nix/gcroots/per-user/$(id --user)/tern-${system}
+                '';
               }
             else
-              fail "no archive for ${system} (packaged: ${concatStringsSep ", " (attrNames releases)})";
+              fail "no archive for ${system} (packaged: ${concatStringsSep ", " <| attrNames releases})";
 
           nativeBuildInputs =
             if pkgs.stdenv.hostPlatform.isDarwin then
