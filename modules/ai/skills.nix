@@ -20,16 +20,7 @@
     in
     {
       config = {
-        ai.skills.npm = [
-          {
-            repo = "mattpocock/skills";
-            skills = [
-              "grilling"
-              "grill-me"
-              "grill-with-docs"
-            ];
-          }
-        ];
+        ai.skills.npm = [ ];
         ai.skills.gh = [
           {
             repo = "bos/jj-stack";

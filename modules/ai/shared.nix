@@ -69,46 +69,66 @@
           ];
           environment.PYTHON = getExe pkgs.python3;
           script = "${pkgs.writers.writeNu "install-ai-plugins-skills.nu" # nu
-            ''
-              print "installing omp plugins..."
-              cd ~/.omp/plugins
-              rm --force --recursive bun.lock node_modules/
-              ${getExe pkgs.bun} install --force --refresh
-              print "installing caveman plugins..."
-              node ${cavemanInstaller}/bin/install.js --only omp --only opencode --non-interactive
+            (
+              ''
+                print "installing omp plugins..."
+                cd ~/.omp/plugins
+                rm --force --recursive bun.lock node_modules/
+                ${getExe pkgs.bun} install --force --refresh
+                print "installing caveman plugins..."
+                node ${cavemanInstaller}/bin/install.js --only omp --only opencode --non-interactive
 
-              print "installing npm skills..."
-              ${concatMapStringsSep "\n" (entry: ''
-                print "adding skills from ${entry.repo}"
-                (${getExe pkgs.skills} add ${entry.repo}
-                  ${npmSkillFlags entry}
-                  --yes
-                  --agent universal
-                  --global)
-              '') skills.npmInstalled}
+              ''
+              + (
+                if skills.npmInstalled != [ ] then
+                  ''
+                    print "installing npm skills..."
+                    ${concatMapStringsSep "\n" (entry: ''
+                      print "adding skills from ${entry.repo}"
+                      (${getExe pkgs.skills} add ${entry.repo}
+                        ${npmSkillFlags entry}
+                        --yes
+                        --agent universal
+                        --global)
+                    '') skills.npmInstalled}
+                  ''
+                else
+                  ''
+                    print "no npm skills to install"
+                  ''
+              )
+              + (
+                if skills.ghInstalled != [ ] then
+                  ''
+                    print "installing gh skills..."
+                    ${concatMapStringsSep "\n" (entry: ''
+                      print "adding skills from ${entry.repo}"
+                      (${getExe pkgs.gh} skill install ${entry.repo}
+                        ${ghSkillFlags entry}
+                        --agent universal
+                        --scope user
+                        --force)
+                    '') skills.ghInstalled}
+                  ''
+                else
+                  ''
+                    print "no gh skills to install"
+                  ''
+              )
+              + ''
+                print "installing rtk extension..."
+                # rtk 0.45.0 has no `--agent omp`: the pi extension is the same file OMP
+                # loads through legacy-pi-compat, and PI_CODING_AGENT_DIR redirects the
+                # install into OMP's agent directory.
+                with-env { PI_CODING_AGENT_DIR: ($env.HOME | path join ".omp/agent") } {
+                  ${getExe pkgs.rtk} init --agent pi --global --auto-patch
+                }
 
-              print "installing gh skills..."
-              ${concatMapStringsSep "\n" (entry: ''
-                print "adding skills from ${entry.repo}"
-                (${getExe pkgs.gh} skill install ${entry.repo}
-                  ${ghSkillFlags entry}
-                  --agent universal
-                  --scope user
-                  --force)
-              '') skills.ghInstalled}
-
-              print "installing rtk extension..."
-              # rtk 0.45.0 has no `--agent omp`: the pi extension is the same file OMP
-              # loads through legacy-pi-compat, and PI_CODING_AGENT_DIR redirects the
-              # install into OMP's agent directory.
-              with-env { PI_CODING_AGENT_DIR: ($env.HOME | path join ".omp/agent") } {
-                ${getExe pkgs.rtk} init --agent pi --global --auto-patch
-              }
-
-              print "installing opencode plugin..."
-              # One file, no config side effects: ~/.config/opencode/plugins/rtk.ts
-              ${getExe pkgs.rtk} init -g --opencode --auto-patch
-            ''
+                print "installing opencode plugin..."
+                # One file, no config side effects: ~/.config/opencode/plugins/rtk.ts
+                ${getExe pkgs.rtk} init -g --opencode --auto-patch
+              ''
+            )
           }";
         };
 
