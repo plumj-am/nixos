@@ -4,6 +4,7 @@
       inputs,
       pkgs,
       lib,
+      config,
       ...
     }:
     let
@@ -14,20 +15,40 @@
     {
       imports = singleton inputs.grove.nixosModules.deploy;
 
-      # Direct mode: the host evaluates the grove tree it already pins, so root
-      # needs no fetch credential and the generations follow the same pin.
+      # `eval_user = null` runs Nix as root, which reads the root-only
+      # `access-tokens` for pinned-mode fetches of the private flake.
       services.deploy = {
         enable = true;
         package = grovePkgs.deploy;
         eval_user = null;
       };
 
-      # `toJSON` in source drops the context of a path, so the trees `deploy`
-      # reads have to stay in the system closure. Flake input values already
-      # carry that context.
-      system.extraDependencies = [
-        inputs.grove.outPath
-        inputs.nixpkgs.outPath
-      ];
+      # `deploy` creates `deploy-<name>-auto.timer` but defines no matching
+      # service and sets no `Unit=`, so the timer would target the nonexistent
+      # default target. The boot-time `deploy-<name>.service` cannot stand in:
+      # it is a `RemainAfterExit` oneshot, so a timer start of it is a no-op.
+      systemd.services =
+        lib.mapAttrs' (
+          name: _service:
+          lib.nameValuePair "deploy-${name}-auto" {
+            description = "deploy: update ${name}";
+            after = [
+              "network-online.target"
+              "nix-daemon.service"
+              "deploy.target"
+            ];
+            path = with pkgs; [
+              nix
+              util-linux
+              systemd
+              coreutils
+            ];
+            serviceConfig = {
+              Type = "oneshot";
+              ExecStart = "${config.services.deploy.package}/bin/deploy update ${name} --unattended";
+            };
+          }
+        )
+        (lib.filterAttrs (_name: service: service.auto_update.enable) config.services.deploy.services);
     };
 }

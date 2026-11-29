@@ -24,11 +24,16 @@
 
       # Shed runs `nix copy --to s3://...?profile=<alias>`. Nix resolves the
       # profile via $AWS_SHARED_CREDENTIALS_FILE - the shared file is
-      # materialised by the `s3` aspect (s3-credentials.service). The companion
-      # defaults `flake_path` to the host flake; shed deploys the grove tree this
-      # host already pins.
+      # materialised by the `s3` aspect (s3-credentials.service). Follow the
+      # default branch so shed tracks grove HEAD, not this host's pin.
       services.deploy.services.shed = {
-        flake_path = inputs.grove.outPath;
+        flake = "github:grove-systems/grove";
+        flake_path = lib.mkForce null;
+        nixpkgs_path = lib.mkForce null;
+        auto_update = {
+          enable = true;
+          interval = "hourly";
+        };
         settings = {
           environment.AWS_SHARED_CREDENTIALS_FILE = config.s3.credentialsFile;
           supplementary_groups = [ "s3" ];

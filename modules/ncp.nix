@@ -9,7 +9,7 @@
       ...
     }:
     let
-      inherit (lib.attrsets) attrNames listToAttrs nameValuePair;
+      inherit (lib.attrsets) attrNames filterAttrs listToAttrs nameValuePair;
       inherit (lib.constants) tailnet;
       inherit (lib.lists)
         filter
@@ -92,22 +92,36 @@
 
       serviceUnits = map (name: "deploy-${name}") <| attrNames config.services.deploy.services;
 
+      autoUnits =
+        map (name: "deploy-${name}-auto")
+        <| attrNames (
+          filterAttrs (_name: service: service.auto_update.enable) config.services.deploy.services
+        );
+
       deployUnits = [
         "deploy-boot"
         "deploy-reconcile"
       ]
-      ++ serviceUnits;
+      ++ serviceUnits
+      ++ autoUnits;
     in
     {
       imports = [
         self.inputs.grove.nixosModules.ncp-deploy
       ];
 
-      # The companion defaults `flake_path` to the host flake; ncp deploys the
-      # grove tree this host already pins. Ordering after the credentials unit
-      # travels in the service settings, not in a host override.
+      # Follow the default branch: every hourly run resolves the flake, so ncp
+      # tracks grove HEAD instead of the revision this host pins. Ordering
+      # after the credentials unit travels in the service settings, not in a
+      # host override.
       services.deploy.services.ncp = {
-        flake_path = self.inputs.grove.outPath;
+        flake = "github:grove-systems/grove";
+        flake_path = lib.mkForce null;
+        nixpkgs_path = lib.mkForce null;
+        auto_update = {
+          enable = true;
+          interval = "hourly";
+        };
         settings.after = [ "s3-credentials.service" ];
       };
 

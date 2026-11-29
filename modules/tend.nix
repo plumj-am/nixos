@@ -3,6 +3,7 @@
     {
       inputs,
       pkgs,
+      lib,
       config,
       ...
     }:
@@ -76,7 +77,16 @@
         };
       };
 
-      # Pin the deploy generation to the grove tree this host already imports.
-      services.deploy.services.tend.flake_path = inputs.grove.outPath;
+      # Follow the default branch so tend tracks grove HEAD instead of this
+      # host's pin.
+      services.deploy.services.tend = {
+        flake = "github:grove-systems/grove";
+        flake_path = lib.mkForce null;
+        nixpkgs_path = lib.mkForce null;
+        auto_update = {
+          enable = true;
+          interval = "hourly";
+        };
+      };
     };
 }

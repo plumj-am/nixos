@@ -23,11 +23,15 @@
       };
 
       services.deploy.services.radka = {
-        # The host's own grove revision is what deploys here: `deploy update`
-        # re-evaluates this tree, and the artifact carries the radka binary and
-        # its assets from the store.
-        flake_path = inputs.grove.outPath;
-        nixpkgs_path = inputs.nixpkgs.outPath;
+        # Follow the default branch so radka tracks grove HEAD; the artifact
+        # still carries the binary and assets from the store.
+        flake = "github:grove-systems/grove";
+        flake_path = lib.mkForce null;
+        nixpkgs_path = lib.mkForce null;
+        auto_update = {
+          enable = true;
+          interval = "hourly";
+        };
 
         activation = "proxy";
         listen = "127.0.0.1:${toString port}";

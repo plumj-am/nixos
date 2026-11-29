@@ -114,9 +114,18 @@
         };
       };
 
-      # The companion derives nixpkgs_path, listen, activation and the settings
-      # from `services.keeper`; the host names the grove tree to deploy from.
-      services.deploy.services.keeper.flake_path = inputs.grove.outPath;
+      # The companion derives listen, activation and the settings from
+      # `services.keeper`; follow the default branch so keeper tracks grove
+      # HEAD instead of this host's pin.
+      services.deploy.services.keeper = {
+        flake = "github:grove-systems/grove";
+        flake_path = lib.mkForce null;
+        nixpkgs_path = lib.mkForce null;
+        auto_update = {
+          enable = true;
+          interval = "hourly";
+        };
+      };
 
       systemd.tmpfiles.rules = [
         "d /var/lib/keeper/home 0750 keeper keeper -"

@@ -318,9 +318,16 @@
       };
 
       # The deploy unit runs with `ProtectSystem=false`, so `/run/secrets`
-      # stays readable and the ssh key needs no bind mount.
+      # stays readable and the ssh key needs no bind mount. Follow the default
+      # branch so graft tracks grove HEAD, not this host's pin.
       services.deploy.services.graft = {
-        flake_path = inputs.grove.outPath;
+        flake = "github:grove-systems/grove";
+        flake_path = mkForce null;
+        nixpkgs_path = mkForce null;
+        auto_update = {
+          enable = true;
+          interval = "hourly";
+        };
         settings = {
           environment = {
             GIT_SSH_COMMAND = "${pkgs.openssh}/bin/ssh -i ${
