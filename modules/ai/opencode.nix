@@ -44,7 +44,7 @@
           source = inputs.opencode.outPath;
           node_modules = pkgs.callPackage "${source}/nix/node_modules.nix" {
             rev = inputs.opencode.shortRev or "dirty";
-            hash = "sha256-LhAICCt8oDBwcwwxDf11PBxJPgKx9gz0TcLcWEoSxp4=";
+            hash = "sha256-rztXjv/279zCboXmo8yQNqLeUwXHYLVfvkEatKQHyBs=";
           };
         in
         pkgs.callPackage "${source}/nix/opencode.nix" { inherit node_modules; };

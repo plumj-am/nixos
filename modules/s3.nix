@@ -27,8 +27,6 @@
           endpoint = if config.s3.backend == "rustfs" then "sloe.${tailnet}:9015" else "sloe.${tailnet}:8015";
 
           region = "garage";
-          pathStyle = "on";
-          apiVersion = "s3v4";
         };
       };
     in
@@ -106,8 +104,6 @@
       garageBucket = garage.bucket;
       garageEndpoint = garage.endpoint;
       garageRegion = garage.region;
-      garagePathStyle = garage.pathStyle;
-      garageApiVersion = garage.apiVersion;
       garageS3Cache = "s3://${garageBucket}?endpoint=http://${garageEndpoint}&profile=${garageAlias}&region=${garageRegion}${s3SharedArgs}";
 
       setupAwsCreds = pkgs.writeShellScriptBin "setup-aws-creds" ''
@@ -139,43 +135,72 @@
         fi
       '';
 
-      setupMc = pkgs.writeShellScriptBin "setup-mc" ''
+      # aws CLI profile for Garage. `endpoint_url`, path-style addressing and
+      # SigV4 are mandatory because Garage is not AWS. The checksum settings
+      # stop awscli2 from sending optional `x-amz-checksum-*` headers and
+      # `x-amz-checksum-mode`, which Garage does not use.
+      setupAws = pkgs.writeShellScriptBin "setup-aws" ''
         #!/usr/bin/env bash
         set -euo pipefail
 
         config_dir=$1
-        export MC_CONFIG_DIR="$config_dir"
         mkdir -p "$config_dir"
+        export AWS_CONFIG_FILE="$config_dir/config"
+        export AWS_SHARED_CREDENTIALS_FILE="$config_dir/credentials"
 
-        # Idempotent alias set: `mc alias set` rewrites the alias config
-        # unconditionally; skip it when the stored alias already matches
-        # the desired URL, API, path style, and keys.
-        set_alias_if_changed() {
-          local name=$1 url=$2 access=$3 secret=$4 api=$5 path=$6
-          local current
-          if current=$(${getExe pkgs.minio-client} alias list --json "$name" 2>/dev/null) \
-            && [ "$(echo "$current" | ${getExe pkgs.jq} -r '.URL')" = "$url" ] \
-            && [ "$(echo "$current" | ${getExe pkgs.jq} -r '.api')" = "$api" ] \
-            && [ "$(echo "$current" | ${getExe pkgs.jq} -r '.path')" = "$path" ] \
-            && [ "$(echo "$current" | ${getExe pkgs.jq} -r '.accessKey')" = "$access" ] \
-            && [ "$(echo "$current" | ${getExe pkgs.jq} -r '.secretKey')" = "$secret" ]; then
-            return 0
-          fi
-          ${getExe pkgs.minio-client} --quiet alias set "$name" \
-            "$url" "$access" "$secret" \
-            --api "$api" \
-            --path "$path"
+        aws=${getExe pkgs.awscli2}
+
+        # Idempotent: rewrite the profile only when its content differs from
+        # what we would write, so an unchanged setup is a no-op.
+        wanted=$(mktemp)
+        lifecycle=$(mktemp)
+        trap 'rm -f "$wanted" "$lifecycle"' EXIT
+        cat > "$wanted" <<EOF
+        [profile ${garageAlias}]
+        region = ${garageRegion}
+        endpoint_url = http://${garageEndpoint}
+        s3 =
+            addressing_style = path
+        signature_version = s3v4
+        request_checksum_calculation = when_required
+        response_checksum_validation = when_required
+        EOF
+
+        if [ ! -f "$AWS_CONFIG_FILE" ] || [ "$(md5sum "$wanted" | cut -d' ' -f1)" != "$(md5sum "$AWS_CONFIG_FILE" | cut -d' ' -f1)" ]; then
+          install -m 600 "$wanted" "$AWS_CONFIG_FILE"
+        fi
+
+        # Ensure a 14-day expiry rule. `put-bucket-lifecycle-configuration`
+        # replaces the whole policy, and the bucket carries unrelated rules
+        # (60-day expiry), so merge our rule into the policy read back rather
+        # than writing ours alone. Do not touch the policy when it cannot be
+        # read: a clobber is worse than a missing rule.
+        current=$(mktemp)
+        failure=$(mktemp)
+        merged=$(mktemp)
+        trap 'rm -f "$wanted" "$current" "$failure" "$merged"' EXIT
+
+        put_rule() {
+          $aws s3api put-bucket-lifecycle-configuration --profile ${garageAlias} --bucket ${garageBucket} \
+            --lifecycle-configuration "file://$merged" || true
         }
 
-        set_alias_if_changed ${garageAlias} \
-          http://${garageEndpoint} \
-          "$(cat ${secrets."s3/garage/access-key".path})" \
-          "$(cat ${secrets."s3/garage/secret-key".path})" \
-          ${garageApiVersion} \
-          ${garagePathStyle}
-
-        if ! ${getExe pkgs.minio-client} --quiet ilm ls --json ${garageAlias}/${garageBucket} | ${getExe pkgs.jq} -e '.config.Rules[]? | select(.Expiration.Days == 14)'; then
-          ${getExe pkgs.minio-client} --quiet ilm add --expire-days 14 ${garageAlias}/${garageBucket} 2>/dev/null || true
+        if $aws s3api get-bucket-lifecycle-configuration --profile ${garageAlias} --bucket ${garageBucket} \
+          > "$current" 2> "$failure"; then
+          if ! ${getExe pkgs.jq} -e '.Rules[]? | select(.Expiration.Days == 14)' "$current" >/dev/null; then
+            ${getExe pkgs.jq} \
+              '.Rules += [{"ID":"expire-14d","Filter":{"Prefix":""},"Status":"Enabled","Expiration":{"Days":14}}]' \
+              "$current" > "$merged"
+            put_rule
+          fi
+        elif [[ $(<"$failure") == *NoSuchLifecycleConfiguration* ]]; then
+          # Fresh bucket: no policy exists yet, so ours is the whole policy.
+          ${getExe pkgs.jq} -n \
+            '{Rules:[{"ID":"expire-14d","Filter":{"Prefix":""},"Status":"Enabled","Expiration":{"Days":14}}]}' \
+            > "$merged"
+          put_rule
+        else
+          echo "s3-setup: cannot read lifecycle policy of ${garageBucket}; leaving it unchanged" >&2
         fi
       '';
 
@@ -185,12 +210,12 @@
 
         # jam
         ${getExe setupAwsCreds} ${config.users.users.jam.home}/.aws jam users
-        ${getExe setupMc} ${config.users.users.jam.home}/.mc
-        chown -R jam:users ${config.users.users.jam.home}/.mc
+        ${getExe setupAws} ${config.users.users.jam.home}/.aws
+        chown -R jam:users ${config.users.users.jam.home}/.aws
 
         # root
         ${getExe setupAwsCreds} /root/.aws root root
-        ${getExe setupMc} /root/.mc
+        ${getExe setupAws} /root/.aws
 
         nix_cache_info=$(mktemp)
         trap 'rm -f "$nix_cache_info"' EXIT
@@ -202,18 +227,20 @@
 
         # Idempotent upload: push nix-cache-info only when the remote
         # object is missing or its content differs.
+        aws=${getExe pkgs.awscli2}
+        export AWS_CONFIG_FILE=/root/.aws/config
+        export AWS_SHARED_CREDENTIALS_FILE=/root/.aws/credentials
         upload_if_changed() {
-          local target=$1
+          local key=$1
           local remote_hash
-          if remote_hash=$(${getExe pkgs.minio-client} cat --quiet "$target" 2>/dev/null | md5sum | cut -d' ' -f1) \
+          if remote_hash=$($aws s3 cp "s3://${garageBucket}/$key" - --profile ${garageAlias} --only-show-errors | md5sum | cut -d' ' -f1) \
             && [ "$remote_hash" = "$(md5sum "$nix_cache_info" | cut -d' ' -f1)" ]; then
             return 0
           fi
-          MC_CONFIG_DIR=/root/.mc \
-          ${getExe pkgs.minio-client} cp --quiet "$nix_cache_info" "$target"
+          $aws s3 cp "$nix_cache_info" "s3://${garageBucket}/$key" --profile ${garageAlias} --only-show-errors
         }
 
-        upload_if_changed ${garageAlias}/${garageBucket}/nix-cache-info
+        upload_if_changed nix-cache-info
 
         echo "S3 setup complete."
         echo "  Garage Bucket: ${garageAlias}"
@@ -223,15 +250,13 @@
     in
     {
       environment.systemPackages = [
-        pkgs.minio-client
+        pkgs.awscli2
         setupAwsCreds
-        setupMc
+        setupAws
         setupScript
       ];
 
       systemd.tmpfiles.rules = [
-        "d ${config.users.users.jam.home}/.mc 0755 jam users -"
-        "d /root/.mc 0755 root root -"
         "d ${config.users.users.jam.home}/.aws 0700 jam users -"
         "d /root/.aws 0700 root root -"
       ];
@@ -245,10 +270,10 @@
         ++ optional (config.s3.backend == "rustfs") "rustfs-bootstrap.service";
         wantedBy = [ "multi-user.target" ];
 
-        # mc needs glibc.getent
+        # Absolute tool paths live in the scripts; PATH only backs the shell
+        # builtins they use.
         path = [
-          pkgs.glibc.getent
-          pkgs.minio-client
+          pkgs.awscli2
           pkgs.uutils-coreutils-noprefix
         ];
 

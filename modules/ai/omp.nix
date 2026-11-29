@@ -234,8 +234,8 @@
               read.renderMarkdown = true;
               title.generator = "tiny";
 
-              prewalk.enabled = true; # start big, implement with small.
-              prewalk.auto = "on";
+              prewalk.enabled = false;
+              prewalk.auto = "on"; # Start big, implement with small - auto-judged as needed.
 
               enabledModels = [ ]; # all
               modelProviderOrder = singleton providerKey;
@@ -252,12 +252,10 @@
                 judge = decision;
               };
 
-              providers.tinyModel = "LFM2-350m";
               providers.tinyModelDevice = "cpu";
-              providers.unexpectedStopModel = "qwen3-1.7b";
 
               advisor.enabled = true;
-              advisor.syncBacklog = 5;
+              advisor.reviewMode = "agent-end";
 
               retry.modelFallback = false;
               retry.fallbackRevertPolicy = "cooldown-expiry";
@@ -279,7 +277,7 @@
               compaction.idleTimeoutSeconds = 60 * 60;
 
               autoResume = true;
-              features.unexpectedStopDetection = true;
+              features.unexpectedStopDetection = "smart";
               recap.idleSeconds = 60 * 10;
 
               steeringMode = "all"; # Send all queued messages at once.
@@ -298,13 +296,15 @@
               mnemopi.noEmbeddings = true;
               mnemopi.llmMode = "none";
               mnemopi.polyphonicRecall = true;
-              mnemopi.practiveLinking = true;
+              mnemopi.proactiveLinking = true;
               mnemopi.enhancedRecall = true;
               autolearn.enabled = true;
               autolearn.autoContinue = true;
 
-              task.eager = "always"; # Sub-agent delegation.
+              task.eager = "default"; # Sub-agent delegation.
               task.enableEffort = true; # Let caller set sub-agent thinking level.
+              task.autoParallel = "suggest";
+              task.structured = true;
 
               ask.timeout = 0;
               ask.notify = "on";
@@ -348,7 +348,7 @@
 
               todo.enabled = true;
               todo.reminders = true;
-              todo.eager = "always";
+              todo.eager = "default";
 
               ida.python = "${getExe pkgs.python3}";
               ida.installDir = ""; # TODO?

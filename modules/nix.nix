@@ -55,7 +55,6 @@ in
       nixpkgs.config.allowInsecurePredicate =
         pkg:
         builtins.elem (lib.getName pkg) [
-          "minio-client" # Garage/S3 cache admin; upstream abandoned.
           "radicle-node" # private repos are not encrypted etc.
         ];
 

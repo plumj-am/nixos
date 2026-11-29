@@ -20,6 +20,7 @@
         "cuda_crt"
         "cuda_cudart"
         "cuda_nvcc"
+        "cuda_nvml_dev"
         "libcublas"
         "libnvvm"
         "cuda_nvrtc"

@@ -68,21 +68,37 @@ let
             name = "Iosevka Nerd Font Mono";
             family = "Iosevka";
             package = pkgs.nerd-fonts.iosevka;
+            weight = 400;
           };
           maple-mono = {
             name = "Maple Mono NF";
             family = "Maple Mono";
             package = pkgs.maple-mono.NF;
+            weight = 300;
+          };
+          departure-mono = {
+            name = "DepartureMono Nerd Font Mono";
+            family = "Departure Mono";
+            package = pkgs.nerd-fonts.departure-mono;
+            weight = 400;
+          };
+          shure-tech-mono = {
+            name = "Shure Tech Nerd Font Mono";
+            family = "Shure Tech Mono";
+            package = pkgs.nerd-fonts.shure-tech-mono;
+            weight = 400;
           };
           hasklug = {
             name = "Hasklug Nerd Font Mono";
             family = "Hasklug";
             package = pkgs.nerd-fonts.hasklug;
+            weight = 400;
           };
           fira-code = {
             name = "Fira Code Nerd Font Mono";
             family = "Fira Code";
             package = pkgs.nerd-fonts.fira-code;
+            weight = 400;
           };
         };
         sans = {
@@ -90,6 +106,7 @@ let
             name = "Lexend";
             family = "Lexend";
             package = pkgs.lexend;
+            weight = 400;
           };
         };
       };
@@ -104,7 +121,7 @@ let
             big = 16;
           };
 
-          mono = fonts.mono.maple-mono;
+          mono = fonts.mono.fira-code;
           sans = fonts.sans.lexend;
         };
 

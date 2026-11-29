@@ -192,7 +192,7 @@
               editor_font = theme.font.mono.name;
               ui_font = theme.font.sans.name;
               font_size = theme.font.size.normal;
-              font_weight = 300;
+              font_weight = theme.font.mono.weight;
 
               scrollback_lines = 200000;
 
