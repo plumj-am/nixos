@@ -67,12 +67,18 @@ in
           "https://nix-community.cachix.org"
           "https://cache.numtide.com"
 
+          # Autolith's own nixConfig does not apply downstream; without this
+          # cache, every host would build its SBCL image from source.
+          "https://symbolics.cachix.org"
+
           "http://graft-cache.${tailnet}"
         ];
 
         extra-trusted-public-keys = [
           "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
           "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
+
+          "symbolics.cachix.org-1:Wdgpxequ4fzP4FAckIf4MqMG9OpNxWz6CttNwiGf4AI="
 
           "graft-cache-1:cJVyGZWQ+v4vG6ajYspWHD5NFvOhJAk7cFbxh/hmSiI="
         ];

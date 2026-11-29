@@ -4,6 +4,12 @@
   outputs = inputs: import ./outputs.nix inputs;
 
   inputs = {
+    autolith = {
+      url = "github:lambda-symbolics/autolith?ref=refs/tags/v0.72.2";
+      # Not following our nixpkgs: our `cargo-setup-hook` exports
+      # LIBGIT2_NO_VENDOR=1, but autolith's `fff-c` builds vendored git2 and
+      # lists no libgit2 input, so the build aborts.
+    };
     comfyui = {
       url = "github:utensils/comfyui-nix";
       inputs.nixpkgs.follows = "nixpkgs";
