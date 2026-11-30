@@ -41,6 +41,27 @@
                 --!nonstrict
 
                 local CSS = [==[
+                /* A thinner bar: Tern sizes the horizontal strip from --tn-bar
+                   (40px in the tile layout), and the panel follows it, so the
+                   tab row and the panes both rise. */
+                html.lay-tiles,
+                html.lay-float {
+                	--tn-bar: max(26px, calc(32px * var(--tn-zoom, 1)));
+                }
+
+                /* Vertical tabs (the rail): the strip is as thick as the
+                   sidebar, which --vt-w sizes; the panel and the widget bar
+                   follow it. */
+                html.tabs-v {
+                	--vt-w: 200px;
+                }
+
+                /* The rail's header row: no gap between its items, so the
+                   trailing icons stay inside the narrower strip. */
+                html.tabs-v #tabbar .tb-in {
+                	gap: 0;
+                }
+
                 /* Rail: the deck at the row's right end holds the letters. */
                 .tn-vt .nav-row > .tn-dk {
                 	order: 999;
