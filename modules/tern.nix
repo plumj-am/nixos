@@ -21,6 +21,9 @@
       prefix = "ctrl+g";
 
       flakePackages = self.packages.${pkgs.stdenv.hostPlatform.system};
+
+      monoFont = "${theme.font.mono.name},${theme.font.monoFallback.name}";
+      monoFontBold = "${theme.font.mono.name} Medium,${theme.font.monoFallback.name} Medium";
     in
     {
       # Marks this host for every other host's `tern remote` host list.
@@ -146,11 +149,11 @@
 
               layout = "Rail";
               status_bar = true;
-              density = "Islands";
+              density = "Compact";
               pane_headers = "Never";
               system_title_bar = true;
 
-              widget_look = "pills";
+              widget_look = "plain";
               widgets = [
                 {
                   id = "cwd";
@@ -186,12 +189,15 @@
 
               clawdi = true;
 
-              font_family = theme.font.mono.name;
-              code_font = theme.font.mono.name;
-              browse_font = theme.font.mono.name;
-              editor_font = theme.font.mono.name;
+              font_family = monoFont;
+              font_family_bold = monoFontBold;
+              font_family_italic = monoFont;
+              font_family_bold_italic = monoFontBold;
+              code_font = monoFont;
+              browse_font = monoFont;
+              editor_font = monoFont;
               ui_font = theme.font.sans.name;
-              font_size = theme.font.size.normal;
+              font_size = theme.font.size.normal + 1;
               font_weight = theme.font.mono.weight;
 
               scrollback_lines = 200000;

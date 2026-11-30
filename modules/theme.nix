@@ -95,9 +95,15 @@ let
             weight = 400;
           };
           fira-code = {
-            name = "Fira Code Nerd Font Mono";
-            family = "Fira Code";
+            name = "FiraCode Nerd Font Mono";
+            family = "FiraCode";
             package = pkgs.nerd-fonts.fira-code;
+            weight = 400;
+          };
+          berkeley-mono = {
+            name = "BerkeleyMono Nerd Font";
+            family = "Berkeley Mono";
+            package = self.packages.${pkgs.stdenv.hostPlatform.system}.berkeley-mono;
             weight = 400;
           };
         };
@@ -121,7 +127,8 @@ let
             big = 16;
           };
 
-          mono = fonts.mono.fira-code;
+          mono = fonts.mono.berkeley-mono;
+          monoFallback = fonts.mono.maple-mono;
           sans = fonts.sans.lexend;
         };
 
@@ -291,25 +298,42 @@ in
     };
 
   flake.nixosModules.theme-extra-fonts =
-    { pkgs, config, ... }:
+    {
+      pkgs,
+      lib,
+      config,
+      ...
+    }:
+    let
+      inherit (lib.lists) singleton;
+      inherit (config.theme.font) mono monoFallback sans;
+    in
     {
       console = {
         earlySetup = true;
         font = "Lat2-Terminus16";
-        packages = [ pkgs.terminus_font ];
+        packages = singleton pkgs.terminus_font;
       };
 
       fonts.fontconfig.enable = true;
 
       fonts.packages = [
-        config.theme.font.mono.package
-        config.theme.font.sans.package
+        sans.package
+
+        mono.package
+        monoFallback.package
         pkgs.nerd-fonts.symbols-only
         pkgs.noto-fonts
         pkgs.noto-fonts-cjk-sans
         pkgs.noto-fonts-lgc-plus
         pkgs.noto-fonts-color-emoji
       ];
+
+      # The selected mono font may be absent or lack a requested glyph. The
+      # alias keeps the primary family first and appends the fallback with the
+      # same binding strength, so the fallback beats the weak DejaVu/Noto
+      # families that 52-nixos-default-fonts prepends.
+      fonts.fontconfig.aliases.${mono.name}.accept = singleton monoFallback.name;
     };
 
   flake.darwinModules.default = self.darwinModules.theme-extra-fonts;
@@ -318,6 +342,7 @@ in
     {
       fonts.packages = [
         config.theme.font.mono.package
+        config.theme.font.monoFallback.package
         config.theme.font.sans.package
         pkgs.noto-fonts
         pkgs.noto-fonts-cjk-sans
