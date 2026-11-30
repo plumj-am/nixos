@@ -9,7 +9,12 @@
       ...
     }:
     let
-      inherit (lib.attrsets) attrNames filterAttrs listToAttrs nameValuePair;
+      inherit (lib.attrsets)
+        attrNames
+        filterAttrs
+        listToAttrs
+        nameValuePair
+        ;
       inherit (lib.constants) tailnet;
       inherit (lib.lists)
         filter
@@ -31,6 +36,7 @@
 
       isHttp = url: hasPrefix "http://" url || hasPrefix "https://" url;
       isS3 = url: hasPrefix "s3://" url;
+      isGraftCache = url: hasPrefix "http://graft-cache.${tailnet}" url;
       isProxyable = url: isHttp url || isS3 url;
 
       # Anything the proxy cannot front, for example `file://`, stays a direct
@@ -57,12 +63,13 @@
           name = nameFor url;
           value = {
             inherit url;
-            order = 10 + index * 10;
+            order = if isGraftCache url then 1000 else 10 + index * 10;
             hedge = hasInfix tailnet url;
-            # Realisations exist only where a build ran and pushed them.
-            # Graft's cache and the Garage bucket hold them; the `:5000`
-            # nix-serve hosts reject the path, so they stay off.
-            build_traces = hasInfix "graft-cache" url || isS3 url;
+            # Garage is the authoritative trace store. The graft HTTP cache
+            # only has realisations for outputs graft pushed, and ncp waits
+            # for every opted-in upstream before it answers an absent trace,
+            # so graft runs last and is backfilled separately.
+            build_traces = isS3 url || isGraftCache url;
           };
         }) ordered
       );
