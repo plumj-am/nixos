@@ -115,7 +115,9 @@
               $env.config.explore.config.cursor_color.bg = "yellow"
               $env.config.explore.config.cursor_color.fg = "black"
 
-              $env.config.keybindings = [
+              # 0.117: assigning `keybindings` replaces the whole list, so
+              # append instead.
+              $env.config.keybindings ++= [
                 {
                   name: quit_shell
                   modifier: control
