@@ -128,6 +128,45 @@
           set is already the default.
         '';
 
+        cargo-check-to-clippy = ''
+          ---
+          description: Use cargo clippy instead of cargo check
+          condition: 'cargo\s+(?:-\S+\s+|\+\S+\s+)*check(?![\w-])'
+          scope: 'tool:bash'
+          ---
+
+          Do not run `cargo check`. Run `cargo clippy` with the same flags and
+          targets: it compiles the same code, so the speed is the same, and it also
+          reports the lints. Use `cargo clippy -- -D warnings` when the repo gates on
+          warnings.
+        '';
+
+        cargo-test-to-nextest = ''
+          ---
+          description: Use cargo nextest instead of cargo test
+          condition: 'cargo\s+(?:-\S+\s+|\+\S+\s+)*test(?![\w-])(?![^\n]*--doc)'
+          scope: 'tool:bash'
+          ---
+
+          Do not run `cargo test`. Run `cargo nextest run` with the same filter and
+          flags: it is faster, isolates each test in its own process, and still
+          reports the failures. Keep `cargo test --doc` for doctests, which nextest
+          does not run.
+        '';
+
+        git-to-jj = ''
+          ---
+          description: Use jj instead of git
+          condition: '(?<!jj )\bgit\s+(?!hub)'
+          scope: 'tool:bash'
+          ---
+
+          Do not drive the repository with `git`. Use `jj` (`jj status`, `jj diff`,
+          `jj log`, `jj new`, `jj describe`, `jj squash`, and so on). In this
+          environment `git` is only the backing store; `jj git push` and the other
+          `jj git` subcommands are fine.
+        '';
+
         premature-done = ''
           ---
           description: Ground a completion claim in real output
