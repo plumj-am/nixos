@@ -62,6 +62,12 @@
                 	gap: 0;
                 }
 
+                /* The session button at the rail's top-left is redundant here
+                   and takes the width the trailing icons need. */
+                html.tabs-v #tabbar .tn-session-tab {
+                	display: none;
+                }
+
                 /* Rail: the deck at the row's right end holds the letters. */
                 .tn-vt .nav-row > .tn-dk {
                 	order: 999;
