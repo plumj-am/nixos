@@ -4,15 +4,17 @@
       inputs,
       lib,
       config,
+      pkgs,
       ...
     }:
     let
-      inherit (lib.lists) singleton;
       inherit (lib.modules) merge;
       inherit (config.networking) domain;
 
       fqdn = domain;
-      port = 8003;
+
+      normal = inputs.plumj-am.packages.${pkgs.system}.normal;
+      siteRoot = "${normal}/share/normal/generated";
 
       scriptSources = "'self' 'unsafe-inline' 'unsafe-eval' ${domain} *.${domain}";
       csp =
@@ -22,34 +24,20 @@
           header +Content-Security-Policy "script-src ${scriptSources}; script-src-elem ${scriptSources}; img-src 'self' data: https: ghchart.rshah.org;"
         '';
 
-      proxiedVhost =
-        port: cspKdl:
+      # The normal site is static HTML: Ferron serves the files directly.
+      staticVhost =
         # kdl
         ''
           ${config.services.ferron.headers}
-          ${cspKdl}
+          ${csp}
           ${config.services.ferron.goatCounterTemplate}
 
-          location "/" {
-              proxy "http://127.0.0.1:${toString port}" {
-                  # The GoatCounter template rewrites the response body, so the
-                  # upstream must answer uncompressed.
-                  request_header -Accept-Encoding
-              }
-          }
+          root "${siteRoot}"
+          index index.html
+          error_page 404 "${siteRoot}/404.html"
         '';
     in
     {
-      imports = singleton inputs.plumj-am.nixosModules.default;
-
-      services.plumjam-website.sites = {
-        normal = {
-          enable = true;
-          inherit port;
-        };
-        nerd.enable = false;
-      };
-
       services.ferronVhosts = {
         # Redirect www.plumj.am to plumj.am
         "www.${fqdn}" = merge config.services.ferron.sslTemplate {
@@ -64,7 +52,7 @@
         };
 
         ${fqdn} = merge config.services.ferron.sslTemplate {
-          config = proxiedVhost port csp;
+          config = staticVhost;
         };
       };
     };

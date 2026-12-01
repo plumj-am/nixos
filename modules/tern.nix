@@ -170,6 +170,7 @@
               surface_headings = null;
               surface_diffs = "Split";
               surface_fold = false;
+              surface_fold_thinking = true;
               surface_chat = "Reader";
               keep_composer_open = true;
 
@@ -250,6 +251,7 @@
               prefs_width = 440;
 
               agents = {
+                summon_needs_attention = true;
                 notify_needs_attention = true;
                 notify_turn_finished = true;
               };
@@ -333,6 +335,16 @@
                 "${prefix}>right" = [ ];
                 "ctrl+alt+shift+right" = [ ];
                 "alt+l" = "focus_pane:right";
+
+                "ctrl+alt+h" = "move_pane:left";
+                "ctrl+alt+j" = "move_pane:down";
+                "ctrl+alt+k" = "move_pane:up";
+                "ctrl+alt+l" = "move_pane:right";
+
+                "ctrl+alt+shift+h" = "resize_pane:left";
+                "ctrl+alt+shift+j" = "resize_pane:down";
+                "ctrl+alt+shift+k" = "resize_pane:up";
+                "ctrl+alt+shift+l" = "resize_pane:right";
 
                 "${prefix}>z" = [ ];
                 "ctrl+shift+r" = [ ];

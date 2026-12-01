@@ -36,15 +36,16 @@
 
       modelRefs = mapAttrs (_: id: "${providerKey}/${shortId id}") defaultModels;
 
-      # Upstream's pinned node_modules hash was produced with an older bun;
-      # nixpkgs' bun 1.4.4 installs a different tree. Rebuild the fixed-output
-      # derivation from the input source with the hash observed here.
+      # Upstream's pinned node_modules hash is for its own bun; nixpkgs'
+      # bun 1.4.4 installs a different tree. Re-observe this hash whenever
+      # inputs.opencode or nixpkgs' bun moves. Current pin is observed for
+      # opencode eabc341b and nixpkgs bun 1.4.4.
       opencodePackage =
         let
           source = inputs.opencode.outPath;
           node_modules = pkgs.callPackage "${source}/nix/node_modules.nix" {
             rev = inputs.opencode.shortRev or "dirty";
-            hash = "sha256-rztXjv/279zCboXmo8yQNqLeUwXHYLVfvkEatKQHyBs=";
+            hash = "sha256-lS4rLAyDsSpHBRkHe251v5KVXpbQe9u9ae1U0TkgLhk=";
           };
         in
         pkgs.callPackage "${source}/nix/opencode.nix" { inherit node_modules; };

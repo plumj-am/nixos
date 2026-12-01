@@ -101,7 +101,7 @@
 
       services.gamemode = {
         enable = true;
-        package = grovePkgs.gmrs-daemon;
+        package = grovePkgs.gmrs-daemon-app; # TODO: fix name in grove
         helperPackage = grovePkgs.gmrs-priv;
       };
 
