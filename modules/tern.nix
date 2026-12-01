@@ -338,6 +338,12 @@
                 "ctrl+shift+r" = [ ];
                 "alt+f" = "zoom";
 
+                "alt+shift+=" = "increase_font_size";
+                "alt+shift+-" = "decrease_font_size";
+                "ctrl+=" = "increase_font_size";
+                "ctrl+shift+-" = "decrease_font_size";
+                "ctrl+shift+delete" = "reset_font_size";
+
                 "${prefix}>p" = [ ];
                 "ctrl+shift+left" = [ ];
                 "alt+shift+k" = "previous_tab";
