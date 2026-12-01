@@ -13,7 +13,7 @@
 
       # Tern is a closed-beta Stencil Labs product. There is no public source
       # or download URL yet (build.stencil.so is auth-gated).
-      version = "0.9.40";
+      version = "0.9.42";
 
       # The platforms do not ship the same thing:
       #
@@ -43,11 +43,11 @@
       releases = {
         x86_64-linux = {
           file = "Tern-${version}-linux-x86_64.tar.gz";
-          hash = "sha256-zIjwNJCykSHFYHc68FkYi3mAyR95hMDay9Jxivf86C8=";
+          hash = "sha256-VE5e7/bQyTxytKjOh/PurY5iCr3UY6ZvFdHpO/v9UNw=";
         };
         aarch64-darwin = {
           file = "Tern-${version}-macos-arm64.zip";
-          hash = "sha256-jr7umHcjg8ttok7yhksD+ujiSrWHWg4e5FHqBoGS050=";
+          hash = "sha256-Q+nYGHPSGQD1zQCn61eseFe0ronUlxZEPJg2ShAkf8Y=";
         };
       };
 
