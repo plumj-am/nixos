@@ -175,7 +175,14 @@
 
               native_completion = true;
               native_editing = true;
+
               native_prompt = true;
+              prompt_style = "lean";
+              prompt_parts = {
+                char = "lambda";
+                icons = false;
+                clock = "h24";
+              };
 
               tabs = "Vertical";
               tabs_autohide = false;
@@ -231,7 +238,6 @@
               command_lenses = false; # Disable native views for supported commands.
               program_colors = false; # Use Tern palette.
               composer_text = "Markdown";
-              prompt_style = "imported";
               new_tabs = "Focused";
               new_blocks = "Shell";
               agent_placement = "split";
