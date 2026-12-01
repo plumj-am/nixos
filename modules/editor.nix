@@ -454,6 +454,27 @@
             };
           };
 
+          # Hard gruvbox variants from Helix.
+          "mitos/themes/gruvbox_dark_hard.toml".text = # toml
+            ''
+              inherits = "gruvbox"
+
+              "ui.cursor.primary" = { modifiers = ["reversed"] }
+              "ui.cursor.match"   = { bg = "bg2" }
+              "diagnostic.error"  = { underline = { color = "red0", style = "curl" } }
+
+              [palette]
+              bg0 = "#1d2021" # main background
+            '';
+
+          "mitos/themes/gruvbox_light_hard.toml".text = # toml
+            ''
+              inherits = "gruvbox_light"
+
+              [palette]
+              bg0 = "#f9f5d7" # main background
+            '';
+
           "nufmt/config.nuon".text = # nuon
             ''
               {

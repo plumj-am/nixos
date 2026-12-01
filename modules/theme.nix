@@ -167,10 +167,9 @@ let
           light = "light-theme";
         };
 
-        # TODO: add gruvbox_{dark,light}_hard
         mitos = {
-          dark = "gruvbox";
-          light = "gruvbox_light";
+          dark = "gruvbox_dark_hard";
+          light = "gruvbox_light_hard";
         };
 
         bat = {
