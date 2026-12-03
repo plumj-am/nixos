@@ -2,9 +2,9 @@
   flake.nixosModules.website-plumjam =
     {
       inputs,
+      pkgs,
       lib,
       config,
-      pkgs,
       ...
     }:
     let
@@ -14,14 +14,15 @@
       fqdn = domain;
 
       normal = inputs.plumj-am.packages.${pkgs.system}.normal;
-      siteRoot = "${normal}/share/normal/generated";
 
-      scriptSources = "'self' 'unsafe-inline' 'unsafe-eval' ${domain} *.${domain}";
+      siteRoot = "${normal}";
+
+      scriptSources = "'self' 'unsafe-inline' ${domain} *.${domain}";
       csp =
         # kdl
         ''
           header -Content-Security-Policy
-          header +Content-Security-Policy "script-src ${scriptSources}; script-src-elem ${scriptSources}; img-src 'self' data: https: ghchart.rshah.org;"
+          header +Content-Security-Policy "script-src ${scriptSources}; script-src-elem ${scriptSources}; img-src 'self' data: https:;"
         '';
 
       # The normal site is static HTML: Ferron serves the files directly.
