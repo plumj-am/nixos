@@ -12,9 +12,7 @@
     let
       inherit (lib.lists) singleton;
       inherit (lib.meta) getExe;
-      inherit (lib.modules) mkIf;
       inherit (config) theme;
-      inherit (config.systemInfo) gpu;
 
       canopyBar = getExe inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.canopy-bar;
       canopyClipboard = "";
@@ -34,10 +32,6 @@
 
       shellAliases.ns = "niri-session";
 
-      unfree.allowedNames = mkIf (gpu.vendor == "nVidia Corporation") [
-        "nvidia-x11"
-        "nvidia-settings"
-      ];
       nixpkgs.overlays = [
         # See ./patches/niri-smithay-context-id-fallback.patch
         (_final: prev: {
@@ -268,7 +262,7 @@
                   width 4
                   length total-proportion=1.0
                   position "left"
-                  active-color "${colors.base05}"
+                  active-color "#${colors.base05}"
                   inactive-color "#${colors.base02}"
                   urgent-color "#${colors.base08}"
                 }
@@ -276,7 +270,7 @@
                 border {
                   on
                   width ${toString border.small}
-                  active-gradient from="${colors.base0B}" to="${colors.base09}" angle=45
+                  active-gradient from="#${colors.base0B}" to="#${colors.base09}" angle=45
                   inactive-color "#${colors.base01}"
                   urgent-color "#${colors.base08}"
                 }
