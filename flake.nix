@@ -13,6 +13,7 @@
     comfyui = {
       url = "github:utensils/comfyui-nix";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "flake-parts";
     };
     disko = {
       url = "github:nix-community/disko";
@@ -26,6 +27,7 @@
     fast-nix-gc = {
       url = "github:Mic92/fast-nix-gc";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nix-darwin.follows = "nix-darwin";
     };
     fenix = {
       url = "github:nix-community/fenix";
@@ -38,10 +40,14 @@
     gerrit-autosubmit = {
       url = "git+ssh://forgejo@git.plumj.am/plumjam/gerrit-autosubmit";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.fenix.follows = "fenix";
     };
     grove = {
       url = "git+ssh://git@github.com/grove-systems/grove";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.fenix.follows = "fenix";
+      inputs.kache.follows = "kache";
+      inputs.flake-parts.follows = "flake-parts";
     };
     helium = {
       url = "github:amaanq/helium-flake";
@@ -83,6 +89,7 @@
     kache = {
       url = "github:kunobi-ninja/kache";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.treefmt-nix.follows = "treefmt";
     };
     # Waiting for this: <https://github.com/NixOS/nixpkgs/pull/576743>
     mitos = {
@@ -92,6 +99,7 @@
     nirinit = {
       url = "github:amaanq/nirinit";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.fenix.follows = "fenix";
     };
     nixos-core = {
       url = "github:manic-systems/nixos-core";
@@ -119,6 +127,7 @@
     plumj-am = {
       url = "github:plumj-am/plumj.am";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.fenix.follows = "fenix";
     };
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
@@ -139,6 +148,7 @@
     steam-config = {
       url = "github:different-name/steam-config-nix";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "flake-parts";
     };
     tarmac = {
       url = "github:Mic92/nix-tarmac";
