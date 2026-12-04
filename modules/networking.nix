@@ -16,7 +16,6 @@
         wifi.powersave = false;
       };
 
-      programs.nm-applet.enable = true;
       users.users.jam.extraGroups = singleton "networkmanager";
 
       networking.firewall.enable = true;
@@ -24,6 +23,11 @@
       networking.useDHCP = mkDefault true;
       networking.interfaces = { };
     };
+
+  flake.nixosModules.desktop = self.nixosModules.networking-desktop;
+  flake.nixosModules.networking-desktop = {
+    programs.nm-applet.enable = true;
+  };
 
   flake.nixosModules.dynamic-mac-address = {
     networking.networkmanager.settings.connection = {
