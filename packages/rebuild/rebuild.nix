@@ -3,10 +3,9 @@
   perSystem =
     { pkgs, lib, ... }:
     let
-      inherit (lib.attrsets) getAttr mapAttrs unionOfDisjoint;
+      inherit (lib.attrsets) mapAttrs unionOfDisjoint;
       inherit (lib.meta) getExe;
       inherit (lib.strings) toJSON;
-      inherit (lib.trivial) const;
 
       nom = getExe inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.nom-rs;
     in
@@ -22,9 +21,8 @@
 
             def class-of [host: string] {
               let known = r###'${
-                self.nixosConfigurations or { }
-                |> unionOfDisjoint self.darwinConfigurations or { }
-                |> mapAttrs (const <| getAttr "class")
+                (mapAttrs (_: _: "nixos") <| self.nixosConfigurations or { })
+                |> unionOfDisjoint (mapAttrs (_: _: "darwin") <| self.darwinConfigurations or { })
                 |> toJSON
               }'### | from json
 
