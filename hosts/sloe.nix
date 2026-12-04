@@ -19,6 +19,7 @@ in
         garage
         graft
         graphics
+        inputs-gcroot
         home-assistant
         hermes-plumjam
         mealie

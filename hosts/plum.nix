@@ -21,6 +21,7 @@ in
         gerrit
         goatcounter
         hermes-grove
+        inputs-gcroot
         keeper
         matrix
         opengist
