@@ -1,6 +1,11 @@
 { self, ... }:
 {
-  flake.commonModules.default.imports = [
+  flake.nixosModules.desktop.imports = [
+    self.commonModules.rust
+    self.commonModules.kache
+  ];
+
+  flake.darwinModules.desktop.imports = [
     self.commonModules.rust
     self.commonModules.kache
   ];
@@ -141,9 +146,11 @@
                   {||
                     $env.KACHE_BASE_DIR = (
                       try {
-                        ${getExe pkgs.jujutsu} workspace root err> /dev/null | str trim
+                        ${
+                          getExe inputs.jujutsu.packages.${pkgs.stdenv.hostPlatform.system}.jujutsu
+                        } workspace root err> /dev/null | str trim
                       } catch { try {
-                        ${getExe pkgs.git} rev-parse --show-toplevel err> /dev/null | str trim
+                        ${getExe pkgs.gitMinimal} rev-parse --show-toplevel err> /dev/null | str trim
                       } catch {
                         pwd
                       }}
