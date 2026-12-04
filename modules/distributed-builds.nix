@@ -31,10 +31,10 @@
             {
               hostName = name;
               maxJobs = host.threads;
+              inherit (host) speedFactor system;
               protocol = "ssh-ng";
               sshUser = "build";
               sshKey = "/root/.ssh/id";
-              speedFactor = host.speedFactor;
               supportedFeatures = [
                 "auto-allocate-uids"
                 "benchmark"
@@ -46,7 +46,6 @@
                 "recursive-nix"
                 "uid-range" # For nspawn vm tests.
               ];
-              system = host.system;
             }
           );
       };

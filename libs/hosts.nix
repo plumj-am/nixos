@@ -1,7 +1,7 @@
 # Pure host metadata. Nothing here may read a host's evaluated configuration:
 # every consumer that used to inspect `self.nixosConfigurations` should read
 # these values instead, so evaluating one host never forces another.
-{ ... }:
+_:
 {
   hosts = {
     blackwell = {
