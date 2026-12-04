@@ -94,6 +94,7 @@
             };
 
             widget.network = {
+              stacked = true;
               interface_interval_ms = 30000;
               rate_interval_ms = 5000;
             };
