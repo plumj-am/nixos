@@ -18,7 +18,7 @@
       environment.systemPackages = singleton pkgs.sops;
 
       sops = {
-        defaultSopsFile = ../secrets/all/shared.yaml;
+        defaultSopsFile = ../secrets/shared.yaml;
         useSystemdActivation = true;
         age.sshKeyPaths = [
           "${config.users.users.jam.home}/.ssh/id"
@@ -45,7 +45,7 @@
       environment.systemPackages = singleton pkgs.sops;
 
       sops = {
-        defaultSopsFile = ../secrets/all/shared.yaml;
+        defaultSopsFile = ../secrets/shared.yaml;
         useSystemdActivation = true;
         age.sshKeyPaths = singleton "${config.users.users.jam.home}/.ssh/id";
       };
