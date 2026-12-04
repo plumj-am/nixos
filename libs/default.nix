@@ -1,17 +1,20 @@
 lib:
 let
-  inherit (lib.attrsets) recursiveUpdate;
+  inherit (lib.attrsets) mapAttrs recursiveUpdate unionOfDisjoint;
   inherit (lib.lists) foldl' map;
-in
-lib.extend (
-  final: prev:
-  [
+
+  files = [
     ./constants.nix
     ./generators.nix
     ./modules.nix
     ./options.nix
     ./systems.nix
-  ]
+  ];
+in
+lib.extend (
+  final: prev:
+  files
   |> map (file: import file { self = final; })
-  |> foldl' recursiveUpdate prev
+  |> foldl' recursiveUpdate { }
+  |> mapAttrs (name: unionOfDisjoint (prev.${name} or { }))
 )
