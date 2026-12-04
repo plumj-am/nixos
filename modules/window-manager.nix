@@ -15,17 +15,7 @@
       inherit (config) theme;
 
       canopyBar = getExe inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.canopy-bar;
-      canopyClipboard = "";
-      # getExe
-      #   inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.canopy-clipboard;
-      canopyControl = "";
-      # getExe
-      #   inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.canopy-control;
       canopyLauncher = getExe inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.canopy-launcher;
-      canopyMedia = "";
-      # getExe inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.canopy-media;
-      canopyNotify = "";
-      # getExe inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.canopy-notify;
     in
     {
       imports = singleton inputs.nirinit.nixosModules.nirinit;
@@ -373,10 +363,6 @@
                 Mod+T { spawn-sh "process-monitor"; }
                 Mod+D { spawn-sh "todo-scratchpad"; }
                 Mod+S { spawn-sh "random-scratchpad"; }
-                // Mod+C hotkey-overlay-title="Open clipboard history" { spawn "${canopyClipboard}"; }
-                // Mod+N hotkey-overlay-title="Open notification drawer" { spawn "${canopyNotify}" "drawer"; }
-                // Mod+M hotkey-overlay-title="Open media panel" { spawn "${canopyMedia}" "panel"; }
-                // Mod+Shift+M hotkey-overlay-title="Open control centre" { spawn "${canopyControl}"; }
 
                 XF86MonBrightnessDown { spawn "brightnessctl" "set" "5%-"; }
                 XF86MonBrightnessUp { spawn "brightnessctl" "set" "+5%"; }
@@ -385,8 +371,6 @@
               spawn-at-startup "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1"
               spawn-at-startup "${pkgs.keepassxc}/bin/keepassxc"
               spawn-at-startup "${canopyBar}"
-              // spawn-at-startup "${canopyNotify}" "serve"
-              // spawn-at-startup "${canopyMedia}" "serve"
               spawn-sh-at-startup "sleep 5; awww-daemon"
               spawn-sh-at-startup "sleep 5; gammastep-indicator"
               // --background: tray only, no main window on launch
