@@ -32,7 +32,7 @@
 
       environment.sessionVariables = {
         PROTON_ENABLE_WAYLAND = "1";
-        DVXK_HUD = "compiler";
+        DXVK_HUD = "compiler";
 
         PROTON_LOCAL_SHADER_CACHE = "1";
         __GL_SHADER_DISK_CACHE = "1";
