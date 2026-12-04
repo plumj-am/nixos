@@ -10,7 +10,7 @@
     }:
     let
       inherit (lib.constants) tailnet;
-      inherit (lib.lists) filter foldl' singleton;
+      inherit (lib.lists) filter foldl' map singleton;
       inherit (lib.meta) getExe;
       inherit (lib.modules) merge mkForce;
       inherit (config.networking) domain hostName;
@@ -29,19 +29,13 @@
         let
           mkRemoteBuilder =
             {
-              hostName,
-              maxJobs,
-              speedFactor,
-              system,
-              ...
+              host,
+              name,
             }:
-            singleton {
-              inherit
-                hostName
-                maxJobs
-                speedFactor
-                system
-                ;
+            {
+              hostName = name;
+              maxJobs = host.threads;
+              inherit (host) speedFactor system;
               protocol = "ssh-ng";
               sshUser = "build";
               sshKey = "/root/.ssh/id";
@@ -53,28 +47,15 @@
                 "cgroups"
                 "kvm"
                 "nixos-test"
+                "recursive-nix"
                 "uid-range"
               ];
             };
         in
-        mkRemoteBuilder {
-          hostName = "sloe";
-          maxJobs = 12;
-          speedFactor = 5;
-          system = "x86_64-linux";
-        }
-        ++ mkRemoteBuilder {
-          hostName = "date";
-          maxJobs = 12;
-          speedFactor = 4;
-          system = "x86_64-linux";
-        }
-        ++ mkRemoteBuilder {
-          hostName = "plum";
-          maxJobs = 4;
-          speedFactor = 3;
-          system = "x86_64-linux";
-        };
+        lib.hosts
+        |> lib.attrsets.mapAttrsToList (name: host: { inherit name host; })
+        |> filter ({ host, ... }: host.speedFactor != null)
+        |> map mkRemoteBuilder;
       remote_builders = remote_builders_all |> filter (b: b.hostName != hostName);
     in
     {
@@ -261,11 +242,6 @@
         secretKeyFile = secrets."graft/cache/secret_key".path;
 
         extraParams = "--store ${cfg.config.nix.cache_dir} --priority 42";
-      };
-
-      nix.settings = {
-        extra-substituters = singleton "http://graft-cache.${tailnet}";
-        trusted-public-keys = singleton "graft-cache-1:cJVyGZWQ+v4vG6ajYspWHD5NFvOhJAk7cFbxh/hmSiI=";
       };
 
       services.tailscale.extraUpFlags = singleton "--advertise-tags=tag:server,tag:cache";

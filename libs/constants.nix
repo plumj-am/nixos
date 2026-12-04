@@ -1,5 +1,9 @@
 # deadnix: skip
 { self, ... }:
+let
+  inherit (self.attrsets) attrNames;
+  inherit (self.lists) filter map sort;
+in
 {
   constants = {
     tailnet = "taild29fec.ts.net";
@@ -13,20 +17,22 @@
     # deadline is 30 seconds. Two per host miss it on a cold cache.
     evix = {
       port = 7357;
-      remotes = [
-        {
-          host = "sloe";
-          workers = 1;
-        }
-        {
-          host = "plum";
-          workers = 1;
-        }
-        {
-          host = "date";
-          workers = 1;
-        }
-      ];
+      remotes =
+        let
+          candidates =
+            map (host: {
+              inherit host;
+              inherit (self.hosts.${host}) evixWorkers speedFactor;
+            })
+            <| attrNames self.hosts;
+
+          active = filter (candidate: candidate.evixWorkers > 0) candidates;
+        in
+        map (candidate: {
+          inherit (candidate) host;
+          workers = candidate.evixWorkers;
+        })
+        <| sort (a: b: a.speedFactor > b.speedFactor) active;
     };
 
     systemdHardened = {

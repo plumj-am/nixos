@@ -73,8 +73,14 @@ in
       ...
     }:
     let
-      inherit (lib.attrsets) listToAttrs;
+      inherit (lib.attrsets) attrNames filterAttrs listToAttrs;
       inherit (lib.lists) map singleton;
+      inherit (lib.strings) concatStringsSep;
+
+      hostNames = attrNames lib.hosts;
+      sshBuilders = concatStringsSep " " (
+        attrNames (filterAttrs (_: host: host.speedFactor != null) lib.hosts)
+      );
     in
     {
       imports = [
@@ -118,22 +124,12 @@ in
       programs.ssh.knownHosts =
         let
           keys = config.flake.entities.sshKeys;
-          hosts = [
-            "blackwell"
-            "date"
-            "kiwi"
-            "lime"
-            "pear"
-            "plum"
-            "sloe"
-            "yuzu"
-          ];
         in
         listToAttrs (
           map (name: {
             inherit name;
             value.publicKey = keys.${name};
-          }) hosts
+          }) hostNames
         )
         // {
           "git.plumj.am" = {
@@ -149,7 +145,7 @@ in
           # Remote builders: nix execs ssh with no -o overrides, so this is the
           # only place its connection can be bounded. A dead channel then
           # becomes an error instead of a build that never reports.
-          Host blackwell date sloe plum
+          Host ${sshBuilders}
             ConnectTimeout 10
             ServerAliveInterval 15
             ServerAliveCountMax 3

@@ -49,40 +49,7 @@
           };
         };
 
-        machines = {
-          blackwell = {
-            sshKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGSi4SKhqze7ZzhJFcUF9KW/4nXX1MfvZjUqrYWNDi9c root@blackwell";
-            radicleKey = "";
-          };
-          plum = {
-            sshKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBH1S3dhOYCCltqrseHc3YZFHc9XU90PsvDo7frzUGrr root@plum";
-            radicleKey = "";
-          };
-          pear = {
-            sshKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL2/Pg/5ohT3Dacnzjw9pvkeoQ1hEFwG5l1vRkr3v2sQ root@pear";
-            radicleKey = "";
-          };
-          kiwi = {
-            sshKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIElcSHxI64xqUUKEY83tKyzEH+fYT5JCWn3qCqtw16af root@kiwi";
-            radicleKey = "";
-          };
-          lime = {
-            sshKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPeG5tRLj+z0LlAhH60rQuvRarHWuYE+fYMEgPvGbMrW jam@lime";
-            radicleKey = "";
-          };
-          date = {
-            sshKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEzfoVKZDyiyyMiX1JRFaaTELspG25MlLNq0kI2AANTa root@date";
-            radicleKey = "";
-          };
-          yuzu = {
-            sshKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFDLlddona4PlORWd+QpR/7F5H46/Dic9vV23/YSrZl0 root@yuzu";
-            radicleKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICvRi9abIjDLDqiwxnsWahI7mY+vwTrg2C8UW8c30q0X";
-          };
-          sloe = {
-            sshKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK42xzC/vWHZC9SiU/8IBBd2pn7mggBYFQ8themKAic/ root@sloe";
-            radicleKey = "";
-          };
-        };
+        machines = lib.hosts |> mapAttrs (_: host: { inherit (host) sshKey radicleKey; });
 
         sshKeys =
           (everyone |> mapAttrs (_: { sshKey, ... }: sshKey))
@@ -117,15 +84,7 @@
           );
 
         groveSystemsUsernames =
-          everyone
-          |> filterAttrs (
-            _:
-            {
-              extraGroups ? [ ],
-              ...
-            }:
-            elem "grove-systems" extraGroups
-          )
+          entities.groveSystemsMembers
           |> attrValues
           |> map ({ userName, ... }: userName);
 
