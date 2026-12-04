@@ -18,7 +18,7 @@
           lib.hosts
           |> mapAttrsToList (
             name: host: {
-              inherit name host;
+              inherit host name;
             }
           )
           |> filter (

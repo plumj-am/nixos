@@ -8,8 +8,8 @@
       ...
     }:
     let
-      inherit (lib.lists) singleton;
       inherit (lib.attrsets) optionalAttrs;
+      inherit (lib.lists) singleton;
 
       cfg = config.systemInfo.disks;
     in
@@ -17,7 +17,9 @@
       boot.zswap.enable = true;
 
       swapDevices = singleton (
-        { device = cfg.swap.file.path; }
+        {
+          device = cfg.swap.file.path;
+        }
         // optionalAttrs (cfg.swap.file.size != null) {
           size = cfg.swap.file.size;
         }

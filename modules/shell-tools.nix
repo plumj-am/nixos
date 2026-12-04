@@ -51,12 +51,10 @@
       ];
 
       hjemModule = { osConfig, config, ... }: {
-        environment.sessionVariables =
-          variables
-          // {
-            # can't use `config.directory` - infinite recursion.
-            RIPGREP_CONFIG_PATH = "${osConfig.users.users.${config.user}.home}/.config/ripgrep/ripgreprc";
-          };
+        environment.sessionVariables = variables // {
+          # can't use `config.directory` - infinite recursion.
+          RIPGREP_CONFIG_PATH = "${osConfig.users.users.${config.user}.home}/.config/ripgrep/ripgreprc";
+        };
         xdg.config.files."ripgrep/ripgreprc".text = ''
           --line-number
           --smart-case

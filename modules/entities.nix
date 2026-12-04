@@ -49,7 +49,7 @@
           };
         };
 
-        machines = lib.hosts |> mapAttrs (_: host: { inherit (host) sshKey radicleKey; });
+        machines = lib.hosts |> mapAttrs (_: host: { inherit (host) radicleKey sshKey; });
 
         sshKeys =
           (everyone |> mapAttrs (_: { sshKey, ... }: sshKey))
@@ -84,9 +84,7 @@
           );
 
         groveSystemsUsernames =
-          entities.groveSystemsMembers
-          |> attrValues
-          |> map ({ userName, ... }: userName);
+          entities.groveSystemsMembers |> attrValues |> map ({ userName, ... }: userName);
 
         allExtraGroups =
           everyone

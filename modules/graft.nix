@@ -10,7 +10,12 @@
     }:
     let
       inherit (lib.constants) tailnet;
-      inherit (lib.lists) filter foldl' map singleton;
+      inherit (lib.lists)
+        filter
+        foldl'
+        map
+        singleton
+        ;
       inherit (lib.meta) getExe;
       inherit (lib.modules) merge mkForce;
       inherit (config.networking) domain hostName;
@@ -53,7 +58,7 @@
             };
         in
         lib.hosts
-        |> lib.attrsets.mapAttrsToList (name: host: { inherit name host; })
+        |> lib.attrsets.mapAttrsToList (name: host: { inherit host name; })
         |> filter ({ host, ... }: host.speedFactor != null)
         |> map mkRemoteBuilder;
       remote_builders = remote_builders_all |> filter (b: b.hostName != hostName);

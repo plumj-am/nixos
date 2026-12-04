@@ -404,11 +404,7 @@
           # of this list.
           xdg.config.files."tern/hosts".text =
             concatLines
-            <| filter (
-              name:
-              name != osConfig.networking.hostName
-              && lib.hosts.${name}.tern
-            )
+            <| filter (name: name != osConfig.networking.hostName && lib.hosts.${name}.tern)
             <| attrNames lib.hosts;
 
           xdg.config.files."tern/clawdi/settings.json" = {

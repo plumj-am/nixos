@@ -11,9 +11,7 @@
         nu-helpers =
           pkgs.writers.writeNuBin "helpers" # nu
             ''
-              def main [--help (-h)] {
-                if $help { help main; exit 0 }
-              }
+              def main [] { help main }
 
               def "main nixos-anywhere" [
                 --host: string   # host to build
