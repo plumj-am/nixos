@@ -24,7 +24,7 @@
 
       # Shed runs `nix copy --to s3://...?profile=<alias>`. Nix resolves the
       # profile via $AWS_SHARED_CREDENTIALS_FILE - the shared file is
-      # materialised by the `s3` aspect (s3-credentials.service). Follow the
+      # materialised by the `s3` aspect (sops-install-secrets.service). Follow the
       # default branch so shed tracks grove HEAD, not this host's pin.
       services.deploy.services.shed = {
         flake = "github:grove-systems/grove";
@@ -37,7 +37,7 @@
         settings = {
           environment.AWS_SHARED_CREDENTIALS_FILE = config.s3.credentialsFile;
           supplementary_groups = [ "s3" ];
-          after = [ "s3-credentials.service" ];
+          after = [ "sops-install-secrets.service" ];
         };
       };
 

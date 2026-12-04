@@ -314,7 +314,7 @@
             } -o StrictHostKeyChecking=accept-new";
             # The cache probe (nix path-info --store) runs as graft and
             # needs AWS creds to read the S3 binary caches. The shared file is
-            # materialised by the `s3` aspect (s3-credentials.service).
+            # materialised by the `s3` aspect (sops-install-secrets.service).
             AWS_SHARED_CREDENTIALS_FILE = config.s3.credentialsFile;
           };
           supplementary_groups = [

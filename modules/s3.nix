@@ -7,14 +7,12 @@
 
   flake.nixosModules.s3 =
     {
-      pkgs,
       lib,
       config,
       ...
     }:
     let
       inherit (lib.constants) tailnet;
-      inherit (config.sops) secrets;
 
       caches = {
         garage = {
@@ -35,10 +33,9 @@
         s3 = {
           inherit caches;
 
-          # Materialised by the `s3-credentials` systemd service from the four
-          # sops secrets below; group-readable so every S3 consumer can share
-          # one credentials file.
-          credentialsFile = "/var/lib/s3/.aws/credentials";
+          # Rendered by sops-nix under /run/secrets/rendered;
+          # group-readable so every S3 consumer can share one file.
+          credentialsFile = config.sops.templates."s3-credentials".path;
         };
 
         users.groups.s3 = { };
@@ -48,39 +45,15 @@
           "s3/garage/secret-key".sopsFile = ../secrets/all/s3.yaml;
         };
 
-        # One-time systemd service: reads the four sops-rendered secret files
-        # via $CREDENTIALS_DIRECTORY and writes a combined AWS credentials
-        # file readable by the `s3` group.
-        systemd.services.s3-credentials = {
-          description = "Materialise shared AWS credentials for S3 consumers";
-          wantedBy = [ "multi-user.target" ];
-          serviceConfig = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-            StateDirectory = "s3";
-            StateDirectoryMode = "0755";
-            LoadCredential = [
-              "s3-garage-access-key:${secrets."s3/garage/access-key".path}"
-              "s3-garage-secret-key:${secrets."s3/garage/secret-key".path}"
-            ];
-            ExecStart =
-              let
-                creds = pkgs.writeShellScript "s3-aws-creds" ''
-                  set -eu
-                  mkdir -p /var/lib/s3/.aws
-                  umask 077
-                  cat > /var/lib/s3/.aws/credentials <<EOF
-                  [${caches.garage.alias}]
-                  aws_access_key_id=$(cat "$CREDENTIALS_DIRECTORY/s3-garage-access-key")
-                  aws_secret_access_key=$(cat "$CREDENTIALS_DIRECTORY/s3-garage-secret-key")
-                  region=${caches.garage.region}
-                  EOF
-                  chown root:s3 /var/lib/s3/.aws/credentials
-                  chmod 0640 /var/lib/s3/.aws/credentials
-                '';
-              in
-              "+${creds}";
-          };
+        sops.templates."s3-credentials" = {
+          content = ''
+            [${caches.garage.alias}]
+            aws_access_key_id=${config.sops.placeholder."s3/garage/access-key"}
+            aws_secret_access_key=${config.sops.placeholder."s3/garage/secret-key"}
+            region=${caches.garage.region}
+          '';
+          group = "s3";
+          mode = "0440";
         };
       };
     };
@@ -107,7 +80,6 @@
       garageS3Cache = "s3://${garageBucket}?endpoint=http://${garageEndpoint}&profile=${garageAlias}&region=${garageRegion}${s3SharedArgs}";
 
       setupAwsCreds = pkgs.writeShellScriptBin "setup-aws-creds" ''
-        #!/usr/bin/env bash
         set -euo pipefail
 
         dir=$1
@@ -140,7 +112,6 @@
       # stop awscli2 from sending optional `x-amz-checksum-*` headers and
       # `x-amz-checksum-mode`, which Garage does not use.
       setupAws = pkgs.writeShellScriptBin "setup-aws" ''
-        #!/usr/bin/env bash
         set -euo pipefail
 
         config_dir=$1
@@ -153,8 +124,7 @@
         # Idempotent: rewrite the profile only when its content differs from
         # what we would write, so an unchanged setup is a no-op.
         wanted=$(mktemp)
-        lifecycle=$(mktemp)
-        trap 'rm -f "$wanted" "$lifecycle"' EXIT
+        trap 'rm -f "$wanted"' EXIT
         cat > "$wanted" <<EOF
         [profile ${garageAlias}]
         region = ${garageRegion}
@@ -205,7 +175,6 @@
       '';
 
       setupScript = pkgs.writeShellScriptBin "s3-setup" ''
-        #!/usr/bin/env bash
         set -eu
 
         # jam
@@ -265,7 +234,7 @@
         description = "S3 credential & cache setup";
         after = [
           "network.target"
-          "sops.service"
+          "sops-install-secrets.service"
         ]
         ++ optional (config.s3.backend == "rustfs") "rustfs-bootstrap.service";
         wantedBy = [ "multi-user.target" ];

@@ -35,9 +35,8 @@
 
           # Move each service from multi-user.target -> lazy-start.target.
           # shed is absent: it now starts from the deploy generation, whose
-          # unit orders it after s3-credentials.service on its own.
+          # unit orders it after sops-install-secrets.service on its own.
           systemd.services = flip genAttrs (const { wantedBy = mkForce <| singleton "lazy-start.target"; }) [
-            "s3-credentials"
             "s3-setup"
           ];
 

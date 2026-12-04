@@ -129,7 +129,7 @@
           enable = true;
           interval = "hourly";
         };
-        settings.after = [ "s3-credentials.service" ];
+        settings.after = [ "sops-install-secrets.service" ];
       };
 
       # Only `replaceSubstituters` makes ncp the host's sole cache, so only
