@@ -3,7 +3,6 @@
   flake.nixosModules.nuke = self.nixosModules.nuke-webkitgtk;
   flake.nixosModules.nuke-webkitgtk =
     {
-      pkgs,
       lib,
       ...
     }:
@@ -20,7 +19,7 @@
           # itself, since other consumers may actually want --html.
           yad = prev.yad.overrideAttrs (old: {
             configureFlags = filter (f: f != "--enable-html") old.configureFlags;
-            buildInputs = filter (dep: dep != pkgs.webkitgtk_4_1) old.buildInputs;
+            buildInputs = filter (dep: dep != prev.webkitgtk_4_1) old.buildInputs;
           });
 
           # rnnoise-plugin drags webkitgtk_4_1 into buildInputs purely because
