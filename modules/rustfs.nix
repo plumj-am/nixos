@@ -241,7 +241,7 @@
             wantedBy = [ "multi-user.target" ];
 
             path = [
-              pkgs.coreutils
+              pkgs.uutils-coreutils-noprefix
               pkgs.curl
               rustfsClient
             ];

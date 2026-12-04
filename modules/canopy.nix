@@ -233,7 +233,7 @@
       # hjem relinks the generated configs above on every switch, so ask the bar
       # to re-read them once the user manifest has been applied.
       systemd.services."hjem-activate@".postStart = ''
-        ${getExe' pkgs.procps "pkill"} --signal USR1 canopy-* || true
+        ${getExe' pkgs.uutils-procps "pkill"} --signal USR1 canopy-* || true
       '';
     };
 }

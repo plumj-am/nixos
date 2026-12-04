@@ -422,7 +422,7 @@
               Type = "simple";
               Restart = "on-failure";
               # systemd supervises the daemon, so no --replace; clear stale socket + pid files.
-              ExecStartPre = "${pkgs.coreutils}/bin/rm -f %t/clipcat/grpc.sock %t/clipcatd.pid";
+              ExecStartPre = "${pkgs.uutils-coreutils-noprefix}/bin/rm -f %t/clipcat/grpc.sock %t/clipcatd.pid";
               ExecStart = "${getExe pkgs.clipcat} --no-daemon";
             };
           };

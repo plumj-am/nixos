@@ -2,11 +2,7 @@
 {
   flake.commonModules.default = self.commonModules.mitos;
 
-  flake.nixosModules.default.imports = [
-    self.nixosModules.disable-nano
-    self.nixosModules.mitos-reload
-  ];
-
+  flake.nixosModules.default = self.nixosModules.disable-nano;
   flake.nixosModules.disable-nano = {
     programs.nano.enable = false;
   };
@@ -571,6 +567,7 @@
       ];
     };
 
+  flake.nixosModules.desktop = self.nixosModules.mitos-reload;
   flake.nixosModules.mitos-reload =
     { pkgs, lib, ... }:
     let
@@ -578,7 +575,7 @@
     in
     {
       systemd.services."hjem-activate@".postStart = ''
-        ${getExe' pkgs.procps "pkill"} --signal USR1 --exact ms || true
+        ${getExe' pkgs.uutils-procps "pkill"} --signal USR1 --exact ms || true
       '';
     };
 }

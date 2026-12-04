@@ -284,7 +284,7 @@
 
     };
 
-  flake.nixosModules.default = self.nixosModules.opencode-reload;
+  flake.nixosModules.ai-agents = self.nixosModules.opencode-reload;
   flake.nixosModules.opencode-reload =
     { pkgs, lib, ... }:
     let
@@ -292,7 +292,7 @@
     in
     {
       systemd.services."hjem-activate@".postStart = ''
-        ${getExe' pkgs.procps "pkill"} --signal USR2 --exact opencode || true
+        ${getExe' pkgs.uutils-procps "pkill"} --signal USR2 --exact opencode || true
       '';
     };
 }
