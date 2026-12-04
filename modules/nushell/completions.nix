@@ -9,9 +9,11 @@
     }:
     let
       inherit (lib.meta) getExe;
+
+      bridges = "inshellisense,carapace,zsh,fish,bash";
     in
     {
-      environment.variables.CARAPACE_BRIDGES = "inshellisense,carapace,zsh,fish,bash";
+      environment.variables.CARAPACE_BRIDGES = bridges;
 
       environment.systemPackages = [
         pkgs.bash
@@ -22,6 +24,8 @@
       ];
 
       hjemModule = {
+        environment.sessionVariables.CARAPACE_BRIDGES = bridges;
+
         xdg.config.files."nushell/config.nu".text = # nu
           ''
             $env.config.completions.algorithm = "substring"

@@ -37,6 +37,8 @@
       ];
 
       hjemModule = {
+        environment.sessionVariables.CARGO_NET_GIT_FETCH_WITH_CLI = "true";
+
         xdg.config.files."rustfmt/rustfmt.toml" = {
           generator = pkgs.writers.writeTOML "rustfmt-rustfmt.toml";
           value = {

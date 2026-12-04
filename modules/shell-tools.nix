@@ -18,6 +18,12 @@
       bat = getExe pkgs.bat;
       less = getExe pkgs.less;
       pager = "${bat} --plain --theme ${theme.bat}";
+
+      variables = {
+        MANPAGER = pager;
+        PAGER = pager;
+        BAT_PAGER = "${less} --quit-if-one-screen --RAW-CONTROL-CHARS";
+      };
     in
     {
       shellAliases = {
@@ -26,11 +32,7 @@
         fzf = "sk";
       };
 
-      environment.variables = {
-        MANPAGER = pager;
-        PAGER = pager;
-        BAT_PAGER = "${less} --quit-if-one-screen --RAW-CONTROL-CHARS";
-      };
+      environment.variables = variables;
 
       environment.systemPackages = [
         pkgs.bat
@@ -49,10 +51,12 @@
       ];
 
       hjemModule = { osConfig, config, ... }: {
-        # can't use `config.directory` - infinite recursion.
-        environment.sessionVariables.RIPGREP_CONFIG_PATH = "${
-          osConfig.users.users.${config.user}.home
-        }/.config/ripgrep/ripgreprc";
+        environment.sessionVariables =
+          variables
+          // {
+            # can't use `config.directory` - infinite recursion.
+            RIPGREP_CONFIG_PATH = "${osConfig.users.users.${config.user}.home}/.config/ripgrep/ripgreprc";
+          };
         xdg.config.files."ripgrep/ripgreprc".text = ''
           --line-number
           --smart-case

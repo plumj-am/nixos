@@ -64,6 +64,8 @@
             '';
 
       hjemModule = { config, ... }: {
+        environment.sessionVariables.AGY_CLI_DISABLE_AUTO_UPDATE = "true";
+
         # XDG spec is dead I guess...
         files.".gemini/antigravity-cli/settings.json" = {
           type = "copy";
