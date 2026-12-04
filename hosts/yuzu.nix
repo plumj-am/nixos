@@ -21,7 +21,6 @@ in
       systemInfo = {
         disks.swap.partition = {
           path = "/dev/disk/by-label/swap";
-          size = "34G";
         };
       };
 

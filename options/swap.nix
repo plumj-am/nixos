@@ -35,18 +35,10 @@
     {
       options.systemInfo.disks = {
         swap.partition = {
-          size = mkOption {
-            type = str;
-            default = "34G";
-          };
           path = mkOption {
             type = str;
             default = "/dev/disk/by-label/swap";
           };
-        };
-        diskDevice = mkOption {
-          type = str;
-          default = "/dev/nvme0n1";
         };
       };
     };

@@ -23,7 +23,6 @@ in
 
         disks.swap.partition = {
           path = "/dev/disk/by-label/swap";
-          size = "18G";
         };
       };
 
