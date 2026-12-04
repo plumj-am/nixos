@@ -274,12 +274,14 @@ in
 
   flake.darwinModules.desktop = self.darwinModules.theme-extra-fonts;
 
-  # Builds both variants as a specialisation, so changing the theme switches
-  # between already built systems instead of rebuilding. `tt` activates one
-  # with `rebuild --specialisation <mode>`.
+  # The base system is the light variant; build dark as a specialisation so a
+  # theme switch picks an already built system instead of rebuilding. `tt`
+  # activates either with `rebuild --specialisation <mode>`; light resolves
+  # to the base toplevel.
   flake.nixosModules.theme-variants =
     { lib, config, ... }:
     let
+      inherit (lib.modules) mkForce;
       inherit (lib.strings) toJSON;
     in
     {
@@ -290,10 +292,7 @@ in
         colors = config.theme.withHash;
       };
 
-      specialisation = {
-        dark.configuration.themeMode = lib.mkForce "dark";
-        light.configuration.themeMode = lib.mkForce "light";
-      };
+      specialisation.dark.configuration.themeMode = mkForce "dark";
     };
 
   flake.nixosModules.theme-extra-fonts =

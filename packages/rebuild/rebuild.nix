@@ -133,6 +133,8 @@
               }
 
               if not $exists {
+                # The base system is the light variant.
+                if $specialisation == "light" { return $toplevel }
                 error make $"specialisation ($specialisation) not found in ($toplevel)"
               }
 
