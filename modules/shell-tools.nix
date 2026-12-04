@@ -23,7 +23,7 @@
       shellAliases = {
         jq = "jaq";
         btop = "btm";
-        fzf = "skim";
+        fzf = "sk";
       };
 
       environment.sessionVariables = {
@@ -43,7 +43,9 @@
         pkgs.ripgrep
         pkgs.vivid
 
+        inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.quadrat
         inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.rustle
+        inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.trix
       ];
 
       hjemModule = { osConfig, config, ... }: {
