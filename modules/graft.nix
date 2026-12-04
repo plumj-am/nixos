@@ -209,9 +209,12 @@
 
           oauth = {
             provider = "forgejo";
+            # TODO: This needs to be done better, it's used for determining
+            # which commits to run on as well.
             allowed_users = [
-              "plumjam"
-              "antteheatta"
+              "plumjam" # Forgejo
+              "plumj-am" # GitHub
+              "antteheatta" # Forgejo + GitHub
             ];
             forgejo = {
               client_id = "78af9c96-2e61-4ab8-a3fd-5834020e6c73";
