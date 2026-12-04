@@ -6,6 +6,7 @@ let
   files = [
     ./constants.nix
     ./generators.nix
+    ./hosts.nix
     ./modules.nix
     ./options.nix
     ./systems.nix
