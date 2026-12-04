@@ -1,7 +1,6 @@
 {
   flake.nixosModules.website-radka =
     {
-      inputs,
       lib,
       config,
       ...

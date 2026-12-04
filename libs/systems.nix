@@ -9,7 +9,6 @@ let
   # the secret files are discovered so a host without one stays evaluable.
   hostModule =
     class: hostName:
-    { lib, ... }:
     let
       hostSecrets = ../secrets + "/${hostName}";
       facterReport = ../hosts/facter + "/${hostName}.json";
