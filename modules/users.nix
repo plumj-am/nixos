@@ -37,7 +37,7 @@
         users = {
           root = {
             user = "root";
-            directory = "/home/${cfg.root.user}";
+            directory = config.users.users.root.home;
           };
           jam = {
             user = "jam";
