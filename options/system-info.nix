@@ -14,13 +14,17 @@
         ;
       inherit (config.hardware.facter) report;
 
-      cpu = if (report != { }) then elemAt report.hardware.cpu 0 else { };
+      hardware = report.hardware or { };
+      cpus = hardware.cpu or [ ];
+      gpuCards = hardware.graphics_card or [ ];
+
+      cpu = if cpus != [ ] then elemAt cpus 0 else { };
       cores = cpu.cores or 4;
       threads = cpu.siblings or 4;
 
-      gpu = elemAt report.hardware.graphics_card 0;
-      gpuExists = gpu != [ ];
-      gpuVendor = gpu.vendor.name;
+      gpu = if gpuCards != [ ] then elemAt gpuCards 0 else { };
+      gpuExists = gpuCards != [ ];
+      gpuVendor = (gpu.vendor or { }).name or null;
     in
     {
       options.systemInfo = {
