@@ -80,7 +80,6 @@
             model = "Gemini 4 Neon (High)";
 
             agentMode = "auto";
-            enableTerminalSandbox = true; # needed for auto
             artifactReviewPolicy = "asks-for-review";
             allowNonWorkspaceAccess = true;
             trustedWorkspaces = [
@@ -98,7 +97,7 @@
               );
 
               deny = [
-                "sops"
+                "command(sops)"
                 "read_file(~/.ssh)"
                 "read_file(.env)"
               ];
