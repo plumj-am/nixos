@@ -8,7 +8,7 @@
       ...
     }:
     let
-      inherit (lib.lists) reverseList;
+      inherit (lib.attrsets) optionalAttrs;
       inherit (lib.meta) getExe;
       inherit (lib.modules) mkAfter;
       inherit (lib.strings) concatMapStringsSep hasPrefix;
@@ -19,7 +19,6 @@
         SHELL = getExe pkgs.nushell;
         TERMINAL = "tern";
         TERM_PROGRAM = "tern";
-        SSH_AUTH_SOCK = "/run/user/1000/ssh-agent";
       };
     in
     {
@@ -28,6 +27,7 @@
 
         hjemModule =
           {
+            pkgs,
             osConfig,
             config,
             ...
@@ -38,7 +38,11 @@
             ) osConfig.sessionPath;
           in
           {
-            environment.sessionVariables = variables;
+            environment.sessionVariables =
+              variables
+              // optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+                SSH_AUTH_SOCK = "$XDG_RUNTIME_DIR/ssh-agent";
+              };
 
             xdg.config.files."nushell/config.nu".text =
               mkAfter
@@ -51,7 +55,7 @@
                         $env.PATH = ($env.PATH | append "${toString entry}")
                       ''
                     )
-                    <| reverseList sessionPath
+                    <| sessionPath
                   }
                 '';
           };
