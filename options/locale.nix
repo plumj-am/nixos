@@ -31,7 +31,7 @@
           };
           longitude = mkOption {
             type = float;
-            default = 52.23;
+            default = 21.01;
             description = "approximate longitude of current location";
           };
         };
