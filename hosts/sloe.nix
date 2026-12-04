@@ -41,19 +41,6 @@ in
       };
       disko.devices.disk.disk1.device = "/dev/disk/by-id/wwn-0x5001b448b89708e0";
 
-      sops.secrets = {
-        password = {
-          sopsFile = ../secrets/sloe/password.yaml;
-          neededForUsers = true;
-        };
-        id.sopsFile = ../secrets/sloe/id.yaml;
-
-        nix-store-key = {
-          sopsFile = ../secrets/all/nix-store-keys.yaml;
-          key = "sloe";
-        };
-      };
-
       # Nobody stays logged in here, and the remote Tern service must answer
       # before the first login: keep jam's user manager up from boot.
       tern.remote.linger = true;
@@ -65,9 +52,5 @@ in
         dates = mkForce "*-*-01/14 00:00:00"; # Every 2 weeks.
       };
       nix.settings.min-free = "100G";
-
-      hardware.facter.reportPath = ./facter/sloe.json;
-      nixpkgs.hostPlatform = "x86_64-linux";
-      system.stateVersion = "26.05";
     };
 }

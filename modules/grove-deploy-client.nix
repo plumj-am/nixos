@@ -1,4 +1,6 @@
+{ self, ... }:
 {
+  flake.nixosModules.default = self.nixosModules.grove-deploy-client;
   flake.nixosModules.grove-deploy-client =
     {
       inputs,

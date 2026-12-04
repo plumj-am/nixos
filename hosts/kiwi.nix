@@ -23,23 +23,5 @@ in
           size = 1024 * 2;
         };
       };
-
-      sops.secrets = {
-        password = {
-          sopsFile = ../secrets/kiwi/password.yaml;
-          neededForUsers = true;
-        };
-        id.sopsFile = ../secrets/kiwi/id.yaml;
-
-        nix-store-key = {
-          sopsFile = ../secrets/all/nix-store-keys.yaml;
-          key = "kiwi";
-        };
-
-      };
-
-      hardware.facter.reportPath = ./facter/kiwi.json;
-      nixpkgs.hostPlatform = "x86_64-linux";
-      system.stateVersion = "26.05";
     };
 }

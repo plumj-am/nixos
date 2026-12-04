@@ -27,19 +27,6 @@ in
         };
       };
 
-      sops.secrets = {
-        password = {
-          sopsFile = ../secrets/date/password.yaml;
-          neededForUsers = true;
-        };
-        id.sopsFile = ../secrets/date/id.yaml;
-
-        nix-store-key = {
-          sopsFile = ../secrets/all/nix-store-keys.yaml;
-          key = "date";
-        };
-      };
-
       # Nobody stays logged in here, and the remote Tern service must answer
       # before the first login: keep jam's user manager up from boot.
       tern.remote.linger = true;
@@ -54,9 +41,5 @@ in
 
       # Large disk on a builder: keep a wide margin so a build cannot fill it.
       nix.settings.min-free = "30G";
-
-      hardware.facter.reportPath = ./facter/date.json;
-      nixpkgs.hostPlatform = "x86_64-linux";
-      system.stateVersion = "26.05";
     };
 }

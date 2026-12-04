@@ -25,24 +25,7 @@ in
         };
       };
 
-      sops.secrets = {
-        password = {
-          sopsFile = ../secrets/yuzu/password.yaml;
-          neededForUsers = true;
-        };
-        id.sopsFile = ../secrets/yuzu/id.yaml;
-
-        nix-store-key = {
-          sopsFile = ../secrets/all/nix-store-keys.yaml;
-          key = "yuzu";
-        };
-      };
-
       # Large disk, and the host that runs the VM tests locally: keep a wide margin.
       nix.settings.min-free = "50G";
-
-      hardware.facter.reportPath = ./facter/yuzu.json;
-      nixpkgs.hostPlatform = "x86_64-linux";
-      system.stateVersion = "26.05";
     };
 }

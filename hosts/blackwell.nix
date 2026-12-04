@@ -26,21 +26,6 @@ in
         };
       };
 
-      sops.secrets = {
-        password = {
-          sopsFile = ../secrets/blackwell/password.yaml;
-          neededForUsers = true;
-        };
-        id.sopsFile = ../secrets/blackwell/id.yaml;
-
-        nix-store-key = {
-          sopsFile = ../secrets/all/nix-store-keys.yaml;
-          key = "blackwell";
-        };
-      };
-
       # hardware.facter.reportPath = ./facter/blackwell.json;
-      nixpkgs.hostPlatform = "x86_64-linux";
-      system.stateVersion = "26.05";
     };
 }
