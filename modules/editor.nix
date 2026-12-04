@@ -237,7 +237,6 @@
                       json = "json";
                       jsonc = "jsonc";
                       jsx = "jsx";
-                      markdown = "md";
                       scss = "scss";
                       tsx = "tsx";
                       typescript = "ts";
@@ -316,6 +315,11 @@
                     {
                       name = "markdown";
                       auto-format = true;
+                      formatter.command = "oxfmt";
+                      formatter.args = oxfmtArgs ++ [
+                        "--stdin-filepath"
+                        "%{buffer_name}"
+                      ];
                       language-servers = singleton "markdown-oxide";
                     }
                     {
