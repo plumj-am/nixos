@@ -110,7 +110,7 @@
           dynamic_thumbnails = true;
 
           signing_key_path = secrets."matrix/signing-key".path;
-          registration_shared_secret = secrets."matrix/registration-secret".path;
+          registration_shared_secret_path = secrets."matrix/registration-secret".path;
 
           trusted_key_servers = [ ];
 
