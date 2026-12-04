@@ -102,7 +102,7 @@
       inherit (lib.strings) toJSON;
     in
     {
-      system.activationScripts.text = "${pkgs.writers.writeNu "bat-cache.nu" # nu
+      system.activationScripts.bat-cache.text = "${pkgs.writers.writeNu "bat-cache.nu" # nu
         ''
           print "refreshing bat cache..."
 
