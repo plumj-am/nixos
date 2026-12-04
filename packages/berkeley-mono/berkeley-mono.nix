@@ -3,30 +3,32 @@
     { pkgs, lib, ... }:
     let
       inherit (lib.attrsets) attrValues;
-      inherit (lib.lists) elem singleton;
-      inherit (lib.strings) getName;
+      inherit (lib.lists) singleton;
 
       # `head.fontRevision` of both faces: 131334 / 65536 = 2.004.
       version = "2.004";
 
-      # Flake packages build against the flake-level pkgs, not the host's, so
-      # the host's `unfree.allowedNames` never reaches this derivation. The
-      # gate binds at nixpkgs import time and `pkgs.extend` cannot open it, so
-      # re-import with an allowlist for this package alone.
-      unfreePkgs = import pkgs.path {
-        hostPlatform = pkgs.stdenv.hostPlatform;
-        inherit (pkgs.stdenv.hostPlatform) system;
-        config = pkgs.config // {
-          # `requireFile` marks itself unfree, and its name is the filename.
-          allowUnfreePredicate =
-            name:
-            elem (getName name) [
-              "berkeley-mono-nerd-font"
-              "BerkeleyMonoNerdFont-Regular.ttf"
-              "BerkeleyMonoNerdFont-Medium.ttf"
-            ];
-        };
-      };
+      # A fixed-output derivation accepts the pre-added store path and prints
+      # the instructions when it is missing. The unfree gate only fires when
+      # `mkDerivation` sees an unfree `meta.license`, so no second nixpkgs
+      # import is needed.
+      requireFile =
+        {
+          name,
+          hash,
+          message,
+        }:
+        pkgs.runCommand name
+          {
+            outputHash = hash;
+            outputHashMode = "flat";
+            preferLocalBuild = true;
+            allowSubstitutes = false;
+          }
+          ''
+            printf '%s' ${lib.escapeShellArg message} >&2
+            exit 1
+          '';
 
       # Berkeley Mono is a paid font from https://usgraphics.com and neither it
       # nor the Nerd Fonts patch may be redistributed. The owner adds each
@@ -41,7 +43,7 @@
       # then update its hash below.
       requireSource =
         { file, hash }:
-        unfreePkgs.requireFile {
+        requireFile {
           name = file;
           inherit hash;
           message = ''
@@ -65,35 +67,42 @@
       };
     in
     {
-      packages.berkeley-mono = unfreePkgs.stdenvNoCC.mkDerivation {
-        pname = "berkeley-mono-nerd-font";
-        inherit version;
+      packages.berkeley-mono =
+        let
+          drv = pkgs.stdenvNoCC.mkDerivation {
+            pname = "berkeley-mono-nerd-font";
+            inherit version;
 
-        # Nothing to unpack: each source is already the TTF file itself.
-        srcs = attrValues sources;
-        dontUnpack = true;
-        dontConfigure = true;
-        dontBuild = true;
+            # Nothing to unpack: each source is already the TTF file itself.
+            srcs = attrValues sources;
+            dontUnpack = true;
+            dontConfigure = true;
+            dontBuild = true;
 
-        installPhase = ''
-          runHook preInstall
+            installPhase = ''
+              runHook preInstall
 
-          install -Dm644 ${sources.regular} \
-            "$out/share/fonts/truetype/BerkeleyMonoNerdFont-Regular.ttf"
-          install -Dm644 ${sources.medium} \
-            "$out/share/fonts/truetype/BerkeleyMonoNerdFont-Medium.ttf"
+              install -Dm644 ${sources.regular} \
+                "$out/share/fonts/truetype/BerkeleyMonoNerdFont-Regular.ttf"
+              install -Dm644 ${sources.medium} \
+                "$out/share/fonts/truetype/BerkeleyMonoNerdFont-Medium.ttf"
 
-          runHook postInstall
-        '';
+              runHook postInstall
+            '';
 
-        meta = {
-          description = "Berkeley Mono Nerd Font (Regular and Medium)";
-          homepage = "https://usgraphics.com/products/berkeley-mono";
-          # A commercial licence covers the owner's machines only.
-          license = lib.licenses.unfree;
-          platforms = lib.platforms.all;
-          sourceProvenance = singleton lib.sourceTypes.binaryNativeCode;
+            meta = {
+              description = "Berkeley Mono Nerd Font (Regular and Medium)";
+              homepage = "https://usgraphics.com/products/berkeley-mono";
+              platforms = lib.platforms.all;
+              sourceProvenance = singleton lib.sourceTypes.binaryNativeCode;
+            };
+          };
+        in
+        drv
+        // {
+          meta = drv.meta // {
+            license = lib.licenses.unfree;
+          };
         };
-      };
     };
 }

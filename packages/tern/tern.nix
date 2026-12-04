@@ -8,8 +8,7 @@
     let
       inherit (pkgs.stdenv.hostPlatform) system;
       inherit (lib.attrsets) attrNames getLib;
-      inherit (lib.lists) elem;
-      inherit (lib.strings) concatStringsSep getName makeLibraryPath;
+      inherit (lib.strings) concatStringsSep makeLibraryPath;
 
       # Tern is a closed-beta Stencil Labs product. There is no public source
       # or download URL yet (build.stencil.so is auth-gated).
@@ -163,26 +162,27 @@
         runHook postInstall
       '';
 
-      # Flake packages build against the flake-level pkgs, not the host's, so a
-      # host's `unfree.allowedNames` never reaches this derivation.
-      #
-      # The gate binds at nixpkgs import time, so `pkgs.extend` cannot open it:
-      # only a re-import can, and it gets an allowlist for the two tern names.
-      unfreePkgs = import pkgs.path {
-        hostPlatform = pkgs.stdenv.hostPlatform;
-        inherit system;
-        config = pkgs.config // {
-          # `tern` is the package. `Tern` is the requireFile derivation below:
-          # it is named after the archive, and getName strips the version from
-          # "Tern-<version>-<platform>", leaving "Tern".
-          allowUnfreePredicate =
-            name:
-            elem (getName name) [
-              "tern"
-              "Tern"
-            ];
-        };
-      };
+      # Fixed-output steps do not need a second nixpkgs import: the unfree gate
+      # runs when `mkDerivation` sees an unfree `meta.license`. A local
+      # fixed-output derivation accepts the pre-added store path and prints the
+      # same instructions when it is missing.
+      requireFile =
+        {
+          name,
+          hash,
+          message,
+        }:
+        pkgs.runCommand name
+          {
+            outputHash = hash;
+            outputHashMode = "flat";
+            preferLocalBuild = true;
+            allowSubstitutes = false;
+          }
+          ''
+            printf '%s' ${lib.escapeShellArg message} >&2
+            exit 1
+          '';
 
     in
     {
@@ -190,71 +190,77 @@
         let
           fail = msg: throw "tern: ${msg}";
           release = releases.${system} or { };
+
+          drv = pkgs.stdenvNoCC.mkDerivation {
+            pname = "tern";
+            inherit version;
+
+            src =
+              if releases ? "${system}" then
+                requireFile {
+                  name = release.file;
+                  inherit (release) hash;
+                  message = ''
+                    Tern is a closed-beta release and there is no public download URL.
+
+                    Add ${release.file} to the store, flat, then make it a GC root:
+
+                      nix-store --add-fixed sha256 ~/Downloads/${release.file}
+
+                      sudo ln --symbolic --force --no-dereference \
+                        <PATH> /nix/var/nix/gcroots/per-user/$(id --user)/tern-${system}
+                  '';
+                }
+              else
+                fail "no archive for ${system} (packaged: ${concatStringsSep ", " <| attrNames releases})";
+
+            nativeBuildInputs =
+              if pkgs.stdenv.hostPlatform.isDarwin then
+                [ pkgs.unzip ]
+              else
+                [
+                  pkgs.makeWrapper
+                  pkgs.patchelf
+                  pkgs.binutils
+                ];
+
+            dontConfigure = true;
+            dontBuild = true;
+            # Nothing to configure or build. Strip is a no-op for now but a future
+            # release that does ship symbols will get stripped.
+            #
+            # dontPatchELF keeps the generic fixupPhase from rewriting the RPATH
+            # set below; autoPatchelf has no work to do, because everything
+            # outside libc/libstdc++ is dlopen()'d at runtime.
+            dontPatchELF = true;
+
+            # Darwin: the bundle arrives signed, and fixupPhase has nothing to
+            # normalize here (no shebangs, man pages or desktop files). Its
+            # default stripDebugList covers Applications/, and llvm-strip rewrites
+            # the Mach-O, which invalidates the code signature shipped in the
+            # bundle -- on arm64 an unsigned binary is killed at launch. Skip all
+            # of fixup so the app reaches $out byte-for-byte. `dontFixup` skips
+            # the whole phase, strip included: do not add `dontStrip` here.
+            dontFixup = pkgs.stdenv.hostPlatform.isDarwin;
+
+            # stdenv cannot open zips; the darwin installPhase does it.
+            dontUnpack = pkgs.stdenv.hostPlatform.isDarwin;
+
+            installPhase = if pkgs.stdenv.hostPlatform.isDarwin then darwinInstallPhase else linuxInstallPhase;
+
+            meta = {
+              description = "Rust-native, Kitty-compatible terminal multiplexer";
+              homepage = "https://stencil.so/tern";
+              mainProgram = "tern";
+              platforms = attrNames releases;
+              sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
+            };
+          };
         in
-        unfreePkgs.stdenvNoCC.mkDerivation {
-          pname = "tern";
-          inherit version;
-
-          src =
-            if releases ? "${system}" then
-              unfreePkgs.requireFile {
-                name = release.file;
-                inherit (release) hash;
-                message = ''
-                  Tern is a closed-beta release and there is no public download URL.
-
-                  Add ${release.file} to the store, flat, then make it a GC root:
-
-                    nix-store --add-fixed sha256 ~/Downloads/${release.file}
-
-                    sudo ln --symbolic --force --no-dereference \
-                      <PATH> /nix/var/nix/gcroots/per-user/$(id --user)/tern-${system}
-                '';
-              }
-            else
-              fail "no archive for ${system} (packaged: ${concatStringsSep ", " <| attrNames releases})";
-
-          nativeBuildInputs =
-            if pkgs.stdenv.hostPlatform.isDarwin then
-              [ pkgs.unzip ]
-            else
-              [
-                pkgs.makeWrapper
-                pkgs.patchelf
-                pkgs.binutils
-              ];
-
-          dontConfigure = true;
-          dontBuild = true;
-          # Nothing to configure or build. Strip is a no-op for now but a future
-          # release that does ship symbols will get stripped.
-          #
-          # dontPatchELF keeps the generic fixupPhase from rewriting the RPATH
-          # set below; autoPatchelf has no work to do, because everything
-          # outside libc/libstdc++ is dlopen()'d at runtime.
-          dontPatchELF = true;
-
-          # Darwin: the bundle arrives signed, and fixupPhase has nothing to
-          # normalize here (no shebangs, man pages or desktop files). Its
-          # default stripDebugList covers Applications/, and llvm-strip rewrites
-          # the Mach-O, which invalidates the code signature shipped in the
-          # bundle -- on arm64 an unsigned binary is killed at launch. Skip all
-          # of fixup so the app reaches $out byte-for-byte. `dontFixup` skips
-          # the whole phase, strip included: do not add `dontStrip` here.
-          dontFixup = pkgs.stdenv.hostPlatform.isDarwin;
-
-          # stdenv cannot open zips; the darwin installPhase does it.
-          dontUnpack = pkgs.stdenv.hostPlatform.isDarwin;
-
-          installPhase = if pkgs.stdenv.hostPlatform.isDarwin then darwinInstallPhase else linuxInstallPhase;
-
-          meta = {
-            description = "Rust-native, Kitty-compatible terminal multiplexer";
-            homepage = "https://stencil.so/tern";
+        drv
+        // {
+          meta = drv.meta // {
             license = lib.licenses.unfree;
-            mainProgram = "tern";
-            platforms = attrNames releases;
-            sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
           };
         };
     };
