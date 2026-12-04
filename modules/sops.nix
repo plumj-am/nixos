@@ -46,7 +46,6 @@
 
       sops = {
         defaultSopsFile = ../secrets/shared.yaml;
-        useSystemdActivation = true;
         age.sshKeyPaths = singleton "${config.users.users.jam.home}/.ssh/id";
       };
     };

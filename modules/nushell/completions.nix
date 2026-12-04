@@ -11,7 +11,7 @@
       inherit (lib.meta) getExe;
     in
     {
-      environment.sessionVariables.CARAPACE_BRIDGES = "inshellisense,carapace,zsh,fish,bash";
+      environment.variables.CARAPACE_BRIDGES = "inshellisense,carapace,zsh,fish,bash";
 
       environment.systemPackages = [
         pkgs.bash

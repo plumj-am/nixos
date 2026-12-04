@@ -17,7 +17,7 @@
       ...
     }:
     {
-      environment.sessionVariables.CARGO_NET_GIT_FETCH_WITH_CLI = "true";
+      environment.variables.CARGO_NET_GIT_FETCH_WITH_CLI = "true";
 
       environment.systemPackages = [
         (inputs.fenix.packages.${pkgs.stdenv.hostPlatform.system}.complete.withComponents [

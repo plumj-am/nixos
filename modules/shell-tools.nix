@@ -26,7 +26,7 @@
         fzf = "sk";
       };
 
-      environment.sessionVariables = {
+      environment.variables = {
         MANPAGER = pager;
         PAGER = pager;
         BAT_PAGER = "${less} --quit-if-one-screen --RAW-CONTROL-CHARS";

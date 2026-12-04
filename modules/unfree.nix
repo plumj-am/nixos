@@ -19,7 +19,15 @@
       ];
     };
 
-  flake.darwinModules.unfree = {
-    config.nixpkgs.config.allowUnfree = true; # Only blanket allow is possible on nix-darwin.
-  };
+  flake.darwinModules.default = self.darwinModules.unfree;
+  flake.darwinModules.unfree =
+    { lib, ... }:
+    {
+      options.unfree.allowedNames = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+      };
+
+      config.nixpkgs.config.allowUnfree = true; # Only blanket allow is possible on nix-darwin.
+    };
 }

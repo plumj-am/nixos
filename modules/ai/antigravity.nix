@@ -53,7 +53,7 @@
 
       unfree.allowedNames = singleton "antigravity-cli";
 
-      environment.sessionVariables.AGY_CLI_DISABLE_AUTO_UPDATE = "true";
+      environment.variables.AGY_CLI_DISABLE_AUTO_UPDATE = "true";
 
       environment.systemPackages =
         singleton
