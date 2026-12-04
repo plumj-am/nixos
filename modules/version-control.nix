@@ -682,7 +682,7 @@
           value = {
             fsmonitor = {
               backend = "watchman";
-              fsmonitor.watchman.register-snapshot-trigger = true;
+              watchman.register-snapshot-trigger = true;
             };
           };
         };
