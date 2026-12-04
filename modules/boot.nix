@@ -3,11 +3,6 @@ let
   bootBase = {
     boot = {
       tmp.cleanOnBoot = true;
-      loader.grub = {
-        device = "nodev";
-        efiSupport = true;
-        efiInstallAsRemovable = true;
-      };
       initrd.availableKernelModules = [
         "ahci"
         "nvme"
@@ -42,6 +37,13 @@ in
         (modulesPath + "/installer/scan/not-detected.nix")
         bootBase
       ];
-      boot.loader.systemd-boot.enable = false;
+      boot = {
+        loader.grub = {
+          device = "nodev";
+          efiSupport = true;
+          efiInstallAsRemovable = true;
+        };
+        loader.systemd-boot.enable = false;
+      };
     };
 }
