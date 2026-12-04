@@ -5,9 +5,7 @@
 }:
 let
   inherit (lib.attrsets)
-    collect
     genAttrs
-    isDerivation
     mapAttrs
     ;
 
@@ -246,9 +244,6 @@ in
     in
     {
       config = {
-        # makes switching variants faster if they are all present
-        environment.systemPackages = collect isDerivation theme.apps;
-
         theme =
           theme.designSystem
           // {
@@ -266,11 +261,22 @@ in
       };
     };
 
-  flake.nixosModules.desktop.imports = [
-    self.nixosModules.theme-variants
-    self.nixosModules.theme-extra-fonts
-    self.nixosModules.theme-extra-scripts
-  ];
+  flake.nixosModules.desktop = self.nixosModules.theme-config;
+  flake.nixosModules.theme-config =
+    {
+      lib,
+      config,
+      ...
+    }:
+    {
+      imports = [
+        self.nixosModules.theme-variants
+        self.nixosModules.theme-extra-fonts
+        self.nixosModules.theme-extra-scripts
+      ];
+
+      environment.systemPackages = lib.attrsets.collect lib.attrsets.isDerivation config.theme.apps;
+    };
 
   flake.darwinModules.desktop = self.darwinModules.theme-extra-fonts;
 
