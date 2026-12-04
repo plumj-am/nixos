@@ -6,9 +6,7 @@
       inherit (lib.lists) optional;
     in
     {
-      config.hjem.extraModules =
-        optional (config.hjem.extraModule != null) config.hjem.extraModule
-        ++ optional (config.hjemModule != null) config.hjemModule;
+      config.hjem.extraModules = optional (config.hjemModule != null) config.hjemModule;
 
     };
 
