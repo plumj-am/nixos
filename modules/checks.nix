@@ -21,9 +21,9 @@
       # Evaluate NixOS configurations matching the current system e.g. x86_64-linux as checks.
       nixosMachines =
         mapAttrs' (
-          name: nixosConfig: nameValuePair "nixos-${name}" nixosConfig.config.system.build.toplevel
+          name: _: nameValuePair "nixos-${name}" self.nixosConfigurations.${name}.config.system.build.toplevel
         )
-        <| filterAttrs (_: config: config.pkgs.stdenv.hostPlatform.system == sys) self.nixosConfigurations;
+        <| filterAttrs (_: host: host.class == "nixos" && host.system == sys) lib.hosts;
 
       # Evaluate packages as checks.
       # Need to fix IFD in rsh.

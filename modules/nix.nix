@@ -16,10 +16,10 @@ let
   registryMap = inputs |> filterAttrs (const <| isType "flake");
 
   builderCores =
-    self.nixosConfigurations
+    lib.hosts
     |> attrValues
-    |> filter (host: host.config.systemInfo.distributedBuilder.speedFactor != null)
-    |> map (host: host.config.systemInfo.threads);
+    |> filter (host: host.speedFactor != null)
+    |> map (host: host.threads);
 
   minBuilderCores = if builderCores == [ ] then 0 else foldl' min (head builderCores) builderCores;
 in

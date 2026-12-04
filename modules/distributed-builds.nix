@@ -8,29 +8,33 @@
       ...
     }:
     let
-      inherit (lib.attrsets) attrsToList;
+      inherit (lib.attrsets) mapAttrsToList;
       inherit (lib.lists) filter;
     in
     {
       config = {
         nix.distributedBuilds = true;
         nix.buildMachines =
-          self.nixosConfigurations
-          |> attrsToList
+          lib.hosts
+          |> mapAttrsToList (
+            name: host: {
+              inherit name host;
+            }
+          )
           |> filter (
             # deadnix: skip
-            { name, value }:
-            name != config.networking.hostName && value.config.systemInfo.distributedBuilder.speedFactor != null
+            { name, host }:
+            name != config.networking.hostName && host.speedFactor != null
           )
           |> map (
-            { name, value }:
+            { name, host }:
             {
               hostName = name;
-              maxJobs = value.config.systemInfo.threads;
+              maxJobs = host.threads;
               protocol = "ssh-ng";
               sshUser = "build";
               sshKey = "/root/.ssh/id";
-              speedFactor = value.config.systemInfo.distributedBuilder.speedFactor;
+              speedFactor = host.speedFactor;
               supportedFeatures = [
                 "auto-allocate-uids"
                 "benchmark"
@@ -42,7 +46,7 @@
                 "recursive-nix"
                 "uid-range" # For nspawn vm tests.
               ];
-              system = value.config.nixpkgs.hostPlatform.system;
+              system = host.system;
             }
           );
       };

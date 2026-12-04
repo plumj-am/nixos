@@ -407,9 +407,9 @@
             <| filter (
               name:
               name != osConfig.networking.hostName
-              && (self.nixosConfigurations.${name}.config.tern.installed or false)
+              && lib.hosts.${name}.tern
             )
-            <| attrNames self.nixosConfigurations;
+            <| attrNames lib.hosts;
 
           xdg.config.files."tern/clawdi/settings.json" = {
             generator = pkgs.writers.writeJSON "tern-clawdi-settings.json";
