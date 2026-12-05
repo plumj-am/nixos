@@ -9,6 +9,7 @@
       # Not following our nixpkgs: our `cargo-setup-hook` exports
       # LIBGIT2_NO_VENDOR=1, but autolith's `fff-c` builds vendored git2 and
       # lists no libgit2 input, so the build aborts.
+      inputs.flake-parts.follows = "flake-parts";
     };
     comfyui = {
       url = "github:utensils/comfyui-nix";
@@ -41,6 +42,7 @@
       url = "git+ssh://forgejo@git.plumj.am/plumjam/gerrit-autosubmit";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.fenix.follows = "fenix";
+      inputs.crane.follows = "autolith/crane";
     };
     grove = {
       url = "git+ssh://git@github.com/grove-systems/grove";
@@ -58,6 +60,8 @@
       # the 0.19.2 header-overlap bug, and the patch cannot apply to the older
       # patchelf our channel pins.
       url = "github:NousResearch/hermes-agent";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.home-manager.follows = "";
     };
     hjem = {
       url = "github:feel-co/hjem";
@@ -81,6 +85,7 @@
     jujutsu = {
       url = "github:jj-vcs/jj?ref=refs/tags/v0.46.0";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.rust-overlay.follows = "kache/rust-overlay";
     };
     jj-stack = {
       url = "github:bos/jj-stack?rev=5e7ac3bf753bafeea44d7a91b8fdfffa84e6db6c"; # Track the next release once out (>0.1.8).
@@ -115,10 +120,18 @@
     nixos-wsl = {
       url = "github:nix-community/NixOS-WSL/main";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-compat.follows = "";
     };
     omp = {
       url = "github:can1357/oh-my-pi";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs-darwin-x64.follows = "nixpkgs";
+      inputs.crane.follows = "autolith/crane";
+      inputs.rust-overlay.follows = "kache/rust-overlay";
+      inputs.bun2nix.inputs.flake-parts.follows = "flake-parts";
+      inputs.bun2nix.inputs.treefmt-nix.follows = "treefmt";
+      inputs.bun2nix-darwin-x64.inputs.flake-parts.follows = "flake-parts";
+      inputs.bun2nix-darwin-x64.inputs.treefmt-nix.follows = "treefmt";
     };
     opencode = {
       url = "github:anomalyco/opencode";
@@ -140,6 +153,7 @@
     rustfs = {
       url = "github:rustfs/rustfs/1.0.5";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.rust-overlay.follows = "kache/rust-overlay";
     };
     sops = {
       url = "github:Mic92/sops-nix";
