@@ -92,8 +92,9 @@ Systems are constructed using [`libs/systems.nix`](./libs/systems.nix) helpers i
 
 There are several packages and service modules exposed in this flake which you can use.
 
-> [!NOTE] `inputs.grove` is a private flake input I use for some parts of my configs. If you face
-> any issues using the packages/services below, just set this to ignore it (you won't need it):
+> [!NOTE]
+> `inputs.grove` is a private flake input I use for some parts of my configs. If you face any issues
+> using the packages/services below, just set this to ignore it (you won't need it):
 > `inputs.plumjam.inputs.grove.follows = "";`.
 
 ### Packages
@@ -110,10 +111,10 @@ can consume and use in your own configs:
 
 Custom packages for my own use but also part of this flake:
 
-- rebuild
-- theme
-- pick-wallpaper
-- nu-helpers
+- `default` ([`packages/rebuild`](./packages/rebuild), providing `rebuild` including its `theme`
+  subcommand)
+- `pick-wallpaper`
+- `nu-helpers`
 
 ### Services
 
@@ -133,10 +134,10 @@ All secrets are handled by [sops-nix](https://github.com/mic92/sops-nix).
 ### Imports
 
 Imports are handled by an `importTree` function in [`outputs.nix`](./outputs.nix). It automatically
-imports all nix files in the specified directories ([`hosts/`](./hosts), [`libs/`](./libs),
-[`modules/`](./modules), [`packages/`](./packages), and [`services/`](./services) in my case).
-Directories and files prefixed with `_` are excluded e.g. `_scripts/` or `_private.nix` would be
-excluded.
+imports all nix files in the specified directories ([`hosts/`](./hosts), [`options/`](./options),
+[`modules/`](./modules), [`packages/`](./packages), and [`services/`](./services) in my case;
+[`libs/`](./libs) is loaded directly into `nixpkgs.lib.extend`). Directories and files prefixed with
+`_` are excluded e.g. `_scripts/` or `_private.nix` would be excluded.
 
 ### Library
 
