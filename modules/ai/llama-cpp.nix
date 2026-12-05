@@ -1,3 +1,4 @@
+{ self, ... }:
 {
   flake.nixosModules.llama-cpp =
     {
@@ -7,7 +8,7 @@
       ...
     }:
     let
-      inherit (lib.modules) mkIf;
+      inherit (lib.lists) singleton;
       inherit (lib.trivial) warnIf;
 
       isGpu = config.systemInfo.gpu.exists;
@@ -82,27 +83,7 @@
       );
     in
     {
-      unfree.allowedNames = mkIf isNvidiaGpu [
-        "cccl"
-        "cuda_crt"
-        "cuda_cudart"
-        "cuda_nvcc"
-        "cuda_nvml_dev"
-        "libcublas"
-        "libnvvm"
-        "cuda_nvrtc"
-      ];
-
-      nix.settings = {
-        extra-substituters = [
-          "https://cache.flox.dev"
-          "https://cache.nixos-cuda.org"
-        ];
-        extra-trusted-public-keys = [
-          "flox-cache-public-1:7F4OyH7ZCnFhcze3fJdfyXYLQw/aV7GEed86nQ7IsOs="
-          "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
-        ];
-      };
+      imports = singleton self.nixosModules.cuda;
 
       services.llama-cpp = {
         enable = noGpuWarning "llama-cpp" true;
