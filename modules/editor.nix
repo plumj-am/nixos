@@ -271,6 +271,7 @@
                       auto-format = true;
                       language-servers = [
                         "nil"
+                        "schemix"
                       ];
                       formatter = {
                         command = "organix";
@@ -365,6 +366,10 @@
                     };
                     nixpkgsInputName = "nixpkgs";
                   };
+                };
+                schemix = {
+                  command = "schemix";
+                  args = singleton "lsp";
                 };
 
                 deno = {
@@ -534,6 +539,7 @@
         # Nix
         pkgs.nil
         inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.organix
+        inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.schemix
 
         # YAML
         pkgs.yaml-language-server
