@@ -132,9 +132,9 @@
 
                 main copy-root-ssh --host $host --remote $remote
                 main nixos-anywhere --host $host --remote $remote
-                main copy-user-ssh --host $host
 
                 print "full-nixos-anywhere-setup'ing complete!"
+                print "Only copy jam's personal SSH key manually (helpers copy-user-ssh) on workstation hosts."
                 print "rebuild will not take place automatically, SSH to the machine to verify secrets etc."
               }
 

@@ -46,7 +46,7 @@ creation_rules:
 
     - path_regex: secrets/services/forgejo\.(yaml|json|env|ini)$
       key_groups:
-          - age: [*jam, *plum]
+          - age: [*jam, *plum, *date, *yuzu]
 
     - path_regex: secrets/services/nextcloud\.(yaml|json|env|ini)$
       key_groups:
@@ -54,7 +54,7 @@ creation_rules:
 
     - path_regex: secrets/services/rss\.(yaml|json|env|ini)$
       key_groups:
-          - age: [*jam]
+          - age: [*jam, *plum]
 
     - path_regex: secrets/services/acme\.(yaml|json|env|ini)$
       key_groups:
@@ -66,11 +66,11 @@ creation_rules:
 
     - path_regex: secrets/services/tailscale\.(yaml|json|env|ini)$
       key_groups:
-          - age: [*jam]
+          - age: [*jam, *blackwell, *date, *kiwi, *pear, *plum, *sloe, *yuzu]
 
     - path_regex: secrets/services/radicle\.(yaml|json|env|ini)$
       key_groups:
-          - age: [*jam]
+          - age: [*jam, *date, *lime, *yuzu]
 
     - path_regex: secrets/services/opengist\.(yaml|json|env|ini)$
       key_groups:
@@ -82,15 +82,19 @@ creation_rules:
 
     - path_regex: secrets/services/tend\.(yaml|json|env|ini)$
       key_groups:
-          - age: [*jam, *plum]
+          - age: [*jam, *plum, *sloe]
 
     - path_regex: secrets/services/graft\.(yaml|json|env|ini)$
       key_groups:
-          - age: [*jam, *date, *kiwi, *plum, *sloe]
+          - age: [*jam, *date, *kiwi, *lime, *plum, *sloe, *yuzu]
+
+    - path_regex: secrets/services/graft-ssh\.(yaml|json|env|ini)$
+      key_groups:
+          - age: [*jam, *sloe]
 
     - path_regex: secrets/services/hermes\.(yaml|json|env|ini)$
       key_groups:
-          - age: [*jam, *kiwi, *plum]
+          - age: [*jam, *kiwi, *plum, *sloe]
 
     - path_regex: secrets/services/github-runner\.(yaml|json|env|ini)$
       key_groups:

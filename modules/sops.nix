@@ -20,11 +20,18 @@
       sops = {
         defaultSopsFile = ../secrets/shared.yaml;
         useSystemdActivation = true;
-        age.sshKeyPaths = [
-          "${config.users.users.jam.home}/.ssh/id"
-          "${config.users.users.root.home}/.ssh/id"
-        ];
+        age.sshKeyPaths = singleton "${config.users.users.root.home}/.ssh/id";
       };
+    };
+
+  flake.nixosModules.desktop = self.nixosModules.sops-desktop;
+  flake.nixosModules.sops-desktop =
+    { lib, config, ... }:
+    let
+      inherit (lib.lists) singleton;
+    in
+    {
+      sops.age.sshKeyPaths = singleton "${config.users.users.jam.home}/.ssh/id";
     };
 
   flake.darwinModules.default = self.darwinModules.sops;
