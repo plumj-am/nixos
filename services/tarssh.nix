@@ -36,12 +36,14 @@
         package = mkPackageOption pkgs "tarssh" { };
 
         listenAddress = mkOption {
-          type = addCheck str (s: !(lib.hasInfix ":" s));
+          type = addCheck str (
+            s: (lib.hasPrefix "[" s && lib.hasSuffix "]" s && !(lib.hasInfix "]:" s)) || !(lib.hasInfix ":" s)
+          );
           default = "0.0.0.0";
           example = "[::]";
           description = ''
             Host to bind to. Must not include a port; use `listenPort`.
-            Tarssh accepts `[::]` for dual-stack and bare IPv6 hosts.
+            Bracket IPv6 addresses (e.g. `[::]` for dual-stack).
           '';
         };
 
