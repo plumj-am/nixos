@@ -268,8 +268,8 @@
             };
           };
 
-          "opencode/tcp-meter.json" = {
-            generator = pkgs.writers.writeJSON "opencode-tui.jsonc";
+          "opencode/tps-meter.json" = {
+            generator = pkgs.writers.writeJSON "opencode-tps-meter.json";
             value = {
               showAverage = false;
               showElapsed = true;
