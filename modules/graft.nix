@@ -1,5 +1,7 @@
 { self, ... }:
 {
+  publicVhosts."graft.plumj.am" = [ "sloe" ];
+
   flake.nixosModules.graft =
     {
       inputs,

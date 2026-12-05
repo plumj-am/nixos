@@ -1,4 +1,6 @@
 {
+  publicVhosts."hass.plumj.am" = [ "sloe" ];
+
   flake.nixosModules.home-assistant =
     {
       pkgs,

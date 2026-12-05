@@ -1,4 +1,6 @@
 {
+  publicVhosts."dr-radka.pl" = [ "kiwi" ];
+
   flake.nixosModules.website-radka =
     {
       lib,

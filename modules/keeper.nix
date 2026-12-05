@@ -1,4 +1,6 @@
 {
+  publicVhosts."grove-keeper.plumj.am" = [ "plum" ];
+
   flake.nixosModules.keeper =
     {
       inputs,

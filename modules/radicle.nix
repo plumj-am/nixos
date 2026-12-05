@@ -29,6 +29,8 @@ let
   ];
 in
 {
+  publicVhosts."rad.plumj.am" = [ "plum" ];
+
   flake.commonModules.desktop = self.commonModules.radicle;
   flake.commonModules.radicle =
     {

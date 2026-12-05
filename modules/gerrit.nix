@@ -1,4 +1,6 @@
 {
+  publicVhosts."gerrit.plumj.am" = [ "plum" ];
+
   flake.nixosModules.gerrit =
     {
       inputs,

@@ -1,4 +1,7 @@
-{ self, ... }:
+{ config, ... }:
+let
+  inherit (config) publicVhosts;
+in
 {
   flake.nixosModules.uptime-kuma =
     {
@@ -10,15 +13,10 @@
     let
       inherit (lib.attrsets)
         attrNames
-        attrValues
         filterAttrs
         mapAttrsToList
         ;
       inherit (lib.lists)
-        concatMap
-        filter
-        groupBy
-        head
         length
         ;
       inherit (lib.meta) getExe;
@@ -26,10 +24,9 @@
       inherit (lib.strings)
         concatMapStringsSep
         concatStrings
-        hasInfix
+        concatStringsSep
         hasPrefix
         optionalString
-        splitString
         ;
       inherit (config.networking) domain;
 
@@ -45,42 +42,17 @@
       # deprecated. So the wanted monitors are written straight into SQLite by
       # a preStart script.
       #
-      # The monitors come from every host in the flake that serves ferron. A
-      # virtual host counts as public when it asks for a TLS certificate,
-      # which is what `merge config.services.ferron.sslTemplate` sets.
+      # The monitors come from the flake-level `publicVhosts` inventory rather
+      # than `self.nixosConfigurations` so evaluating plum never forces other
+      # hosts. Each web-server host asserts its `services.ferronVhosts` matches.
       # Services without a virtual host (postgres, the build machines) need a
       # monitor of their own.
-      servesRoot =
-        vhost:
-        vhost.proxy != null
-        || vhost.root != null
-        || vhost.spaFallback
-        || hasInfix "proxy " vhost.config
-        || hasInfix "root " vhost.config;
-
-      publicVhost = vhost: vhost.tls.cert != null && servesRoot vhost;
-
-      # Virtual host name -> the hosts that serve it, so a name served from two
-      # places stays one monitor. A ferron selector can list aliases
-      # ("a.example, b.example"); the first name is the vhost name.
-      monitored =
-        filterAttrs (name: _: name != fqdn && name != "localhost" && !hasPrefix "*" name)
-        <| groupBy (entry: entry.name)
-        <| concatMap (
-          hostConfig:
-          mapAttrsToList (
-            selector: _: {
-              host = hostConfig.config.networking.hostName;
-              name = head (splitString ", " selector);
-            }
-          )
-          <| filterAttrs (_: publicVhost) (hostConfig.config.services.ferronVhosts or { })
-        )
-        <| filter (hostConfig: hostConfig.config.services.ferron.enable or false)
-        <| attrValues self.nixosConfigurations;
+      monitored = filterAttrs (
+        name: hosts: name != fqdn && name != "localhost" && !hasPrefix "*" name && hosts != [ ]
+      ) publicVhosts;
 
       monitoredNames = attrNames monitored;
-      servingHosts = hosts: concatMapStringsSep ", " (entry: entry.host) hosts;
+      servingHosts = concatStringsSep ", ";
 
       # Any answer from the origin means the name is served: redirects are
       # normal for login pages, 401/403 for auth-gated services and the Garage

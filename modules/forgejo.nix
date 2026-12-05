@@ -1,4 +1,6 @@
 {
+  publicVhosts."git.plumj.am" = [ "plum" ];
+
   flake.nixosModules.forgejo =
     {
       pkgs,

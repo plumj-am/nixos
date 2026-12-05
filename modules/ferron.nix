@@ -1,4 +1,7 @@
-{ self, ... }:
+{ self, config, ... }:
+let
+  inherit (config) publicVhosts;
+in
 {
   flake.nixosModules.web-server = self.nixosModules.ferron;
   flake.nixosModules.ferron =
@@ -10,9 +13,22 @@
       ...
     }:
     let
-      inherit (lib.attrsets) attrNames;
-      inherit (lib.strings) match replaceStrings;
-      inherit (config.networking) domain;
+      inherit (lib.attrsets) attrNames filterAttrs mapAttrsToList;
+      inherit (lib.lists)
+        elem
+        filter
+        head
+        sort
+        unique
+        ;
+      inherit (lib.strings)
+        hasInfix
+        hasPrefix
+        match
+        replaceStrings
+        splitString
+        ;
+      inherit (config.networking) domain hostName;
 
       cfg = config.services.ferron;
 
@@ -119,6 +135,30 @@
       explicitPortHosts = lib.filter (name: match ".*:[0-9]+$" name != null) (
         attrNames config.services.ferronVhosts
       );
+
+      servesRoot =
+        vhost:
+        vhost.proxy != null
+        || vhost.root != null
+        || vhost.spaFallback
+        || hasInfix "proxy " vhost.config
+        || hasInfix "root " vhost.config;
+
+      isMonitoredVhost = vhost: vhost.tls.cert != null && servesRoot vhost;
+
+      actualMonitoredVhosts =
+        config.services.ferronVhosts
+        |> filterAttrs (_: isMonitoredVhost)
+        |> mapAttrsToList (selector: _: head (splitString ", " selector))
+        |> filter (name: name != "uptime.${domain}" && name != "localhost" && !hasPrefix "*" name)
+        |> unique
+        |> sort (a: b: a < b);
+
+      declaredMonitoredVhosts =
+        publicVhosts
+        |> filterAttrs (_: elem hostName)
+        |> attrNames
+        |> sort (a: b: a < b);
     in
     {
       imports = [ inputs.ferron.nixosModules.default ];
@@ -280,6 +320,15 @@
               demo block (${lib.concatStringsSep ", " (attrNames cfg.hosts)}).
               The web-server aspect renders services.ferronVhosts through
               services.ferron.configFile; move host definitions there.
+            '';
+          }
+          {
+            assertion = actualMonitoredVhosts == declaredMonitoredVhosts;
+            message = ''
+              publicVhosts registry does not match services.ferronVhosts on ${hostName}.
+              Actual public vhosts:   ${lib.concatStringsSep ", " actualMonitoredVhosts}
+              Declared publicVhosts:  ${lib.concatStringsSep ", " declaredMonitoredVhosts}
+              Update the flake-level `publicVhosts` declarations in the service modules.
             '';
           }
         ];

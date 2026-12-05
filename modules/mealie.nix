@@ -1,4 +1,6 @@
 {
+  publicVhosts."mealie.plumj.am" = [ "sloe" ];
+
   flake.nixosModules.mealie =
     {
       lib,

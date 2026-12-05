@@ -1,4 +1,6 @@
 {
+  publicVhosts."analytics.plumj.am" = [ "plum" ];
+
   flake.nixosModules.goatcounter =
     { lib, config, ... }:
     let

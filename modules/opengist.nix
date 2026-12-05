@@ -1,4 +1,6 @@
 {
+  publicVhosts."gist.plumj.am" = [ "plum" ];
+
   flake.nixosModules.opengist =
     {
       pkgs,

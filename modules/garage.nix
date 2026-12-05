@@ -1,4 +1,9 @@
 {
+  publicVhosts = {
+    "cdn.plumj.am" = [ "sloe" ];
+    "s3.plumj.am" = [ "sloe" ];
+  };
+
   flake.nixosModules.garage =
     {
       pkgs,

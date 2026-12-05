@@ -1,4 +1,9 @@
 {
+  publicVhosts = {
+    "chat.plumj.am" = [ "plum" ];
+    "matrix.plumj.am" = [ "plum" ];
+  };
+
   flake.nixosModules.matrix =
     { lib, config, ... }:
     let

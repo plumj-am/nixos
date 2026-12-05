@@ -1,4 +1,6 @@
 {
+  publicVhosts."plumj.am" = [ "plum" ];
+
   flake.nixosModules.website-plumjam =
     {
       inputs,
