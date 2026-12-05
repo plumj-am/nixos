@@ -24,6 +24,13 @@ in
         };
       };
 
+      # No wifi use for yuzu. Blacklisting iwlwifi frees the AX211's shared
+      # WLAN/BT antenna -> no coex contention.
+      boot.blacklistedKernelModules = [
+        "iwlwifi"
+        "iwlmvm"
+      ];
+
       # Large disk, and the host that runs the VM tests locally: keep a wide margin.
       nix.settings.min-free = "50G";
     };

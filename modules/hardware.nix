@@ -4,14 +4,8 @@
   flake.nixosModules.hardware-desktop =
     {
       pkgs,
-      lib,
-      config,
       ...
     }:
-    let
-      inherit (lib.modules) mkIf;
-      inherit (config.networking) hostName;
-    in
     {
       hardware = {
         enableRedistributableFirmware = true; # Fixes iwlwifi firmware.
@@ -20,13 +14,6 @@
           powerOnBoot = true;
         };
       };
-
-      # No wifi use for yuzu. Blacklisting iwlwifi frees the AX211's shared
-      # WLAN/BT antenna -> no coex contention.
-      boot.blacklistedKernelModules = mkIf (hostName == "yuzu") [
-        "iwlwifi"
-        "iwlmvm"
-      ];
 
       services.blueman.enable = true;
 
