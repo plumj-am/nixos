@@ -18,42 +18,42 @@
 
       # Home Assistant pulls in pyturbojpeg, whose check phase needs pytest-memray.
       # That suite fails in the sandbox on Python 3.14, so drop its checks.
-      hassPkgs =
-        pkgs.appendOverlays
-        <| singleton (
-          _final: prev: {
-            python314 = prev.python314.override {
-              packageOverrides = _: pyPrev: {
-                pytest-memray = pyPrev.pytest-memray.overridePythonAttrs (_: {
-                  doCheck = false;
-                  doInstallCheck = false;
-                });
+      # Scope overrides to Home Assistant's own Python set instead of
+      # `pkgs.appendOverlays` so we avoid a second nixpkgs instantiation.
+      hassPackage =
+        (pkgs.home-assistant.override {
+          packageOverrides = _: pyPrev: {
+            pytest-memray = pyPrev.pytest-memray.overridePythonAttrs (_: {
+              doCheck = false;
+              doInstallCheck = false;
+            });
 
-                # The `wiz` component declares pywizlight==0.6.3, but nixpkgs ships
-                # 0.6.6, which changed `wizlight.state` from a single PilotParser
-                # into a list. Every WiZ entity then dies on construction with
-                # "'list' object has no attribute 'get_brightness'", so the
-                # integration appears under Settings but registers no devices.
-                # Pin until nixpkgs catches up.
-                pywizlight = fix (
-                  pywizlight:
-                  pyPrev.pywizlight.overridePythonAttrs (_: {
-                    version = "0.6.3";
-                    pyproject = null;
-                    format = "setuptools";
+            # The `wiz` component declares pywizlight==0.6.3, but nixpkgs ships
+            # 0.6.6, which changed `wizlight.state` from a single PilotParser
+            # into a list. Every WiZ entity then dies on construction with
+            # "'list' object has no attribute 'get_brightness'", so the
+            # integration appears under Settings but registers no devices.
+            # Pin until nixpkgs catches up.
+            pywizlight = fix (
+              pywizlight:
+              pyPrev.pywizlight.overridePythonAttrs (_: {
+                version = "0.6.3";
+                pyproject = null;
+                format = "setuptools";
 
-                    src = pkgs.fetchFromGitHub {
-                      owner = "sbidy";
-                      repo = "pywizlight";
-                      tag = "v${pywizlight.version}";
-                      hash = "sha256-rCoWdqvFLSLNBAHeFJ6f9kZpIg4WyE8VJLpmsYl+gJM=";
-                    };
-                  })
-                );
-              };
-            };
-          }
-        );
+                src = pkgs.fetchFromGitHub {
+                  owner = "sbidy";
+                  repo = "pywizlight";
+                  tag = "v${pywizlight.version}";
+                  hash = "sha256-rCoWdqvFLSLNBAHeFJ6f9kZpIg4WyE8VJLpmsYl+gJM=";
+                };
+              })
+            );
+          };
+        }).overrideAttrs
+          (_: {
+            doInstallCheck = false;
+          });
 
       fqdn = "hass.${domain}";
       port = 8021;
@@ -95,7 +95,7 @@
           yaml_migration_done = true;
         };
       };
-      hassPython = hassPkgs.home-assistant.python3Packages;
+      hassPython = hassPackage.python3Packages;
 
       # py_mini_racer is not in nixpkgs, and upstream cannot be built from source:
       # its release process builds V8 out-of-band and refuses a plain source
@@ -123,7 +123,7 @@
       # WiZ lights need no custom component: the built-in `wiz` one is enough.
       dreameVacuum = fix (
         dreame:
-        hassPkgs.buildHomeAssistantComponent {
+        pkgs.buildHomeAssistantComponent {
           owner = "Tasshack";
           domain = "dreame_vacuum";
           version = "2.0.0b25";
@@ -172,9 +172,7 @@
 
       services.home-assistant = {
         enable = true;
-        package = hassPkgs.home-assistant.overrideAttrs (_: {
-          doInstallCheck = false;
-        });
+        package = hassPackage;
         extraArgs = [ ];
 
         configDir = "/var/lib/hass";
@@ -190,7 +188,7 @@
         extraPackages = _: [ ];
 
         customComponents = singleton dreameVacuum;
-        customLovelaceModules = with hassPkgs.home-assistant-custom-lovelace-modules; [
+        customLovelaceModules = with pkgs.home-assistant-custom-lovelace-modules; [
           xiaomi-vacuum-map-card
           light-entity-card
         ];
