@@ -50,17 +50,13 @@
         };
       };
 
-      # DT_NEEDED holds only libc/libm/libdl/libpthread/librt/libutil/ libgcc_s,
-      # plus libstdc++ as of 0.4.0. Everything else is dlopen()'d at runtime,
-      # so autoPatchelf would miss it; this set comes from `strings` on the
-      # binary, diffed against the previous release (0.7.0 added
-      # libpulse-simple.so.0): wgpu's Vulkan + EGL/GLES chain, the Wayland and
-      # X11 windows, the WebKitGTK / WPEWebKit bindings for the browser block,
-      # and libpipewire for screen sharing. X11 came with 0.5.0
-      # (STENCIL_DISPLAY_SERVER); tern dlopens libxcb.so.1 there, and
-      # libxkbcommon covers libxkbcommon-x11.so.0 too, since both ship in one
-      # lib/. libX11 itself is still not in the binary -- webkitgtk_4_1 pulls it
-      # in through libsoup and gtk3's X11 backend.
+      # DT_NEEDED holds only libc/libm/libdl/libpthread/librt/libutil/libgcc_s,
+      # plus libstdc++ (0.4.0+); everything else is dlopen()'d, so autoPatchelf
+      # misses it. This set comes from `strings` on the binary, diffed against
+      # the previous release: wgpu's Vulkan/EGL chain, Wayland/X11 (0.5.0,
+      # STENCIL_DISPLAY_SERVER; libxkbcommon covers its x11 lib), WebKitGTK/
+      # WPEWebKit, pipewire, and libpulse-simple (0.7.0). libX11 itself arrives
+      # via webkitgtk_4_1 through libsoup and gtk3's X11 backend.
       runtimeLibs = with pkgs; [
         stdenv.cc.cc.lib
         vulkan-loader
@@ -206,21 +202,17 @@
 
             dontConfigure = true;
             dontBuild = true;
-            # Nothing to configure or build. Strip is a no-op for now but a future
-            # release that does ship symbols will get stripped.
-            #
-            # dontPatchELF keeps the generic fixupPhase from rewriting the RPATH
-            # set below; autoPatchelf has no work to do, because everything
-            # outside libc/libstdc++ is dlopen()'d at runtime.
+            # Strip stays on for a future release that ships symbols.
+            # dontPatchELF keeps fixupPhase from rewriting the RPATH set below;
+            # autoPatchelf has nothing to do, since everything outside
+            # libc/libstdc++ is dlopen()'d.
             dontPatchELF = true;
 
-            # Darwin: the bundle arrives signed, and fixupPhase has nothing to
-            # normalize here (no shebangs, man pages or desktop files). Its
-            # default stripDebugList covers Applications/, and llvm-strip rewrites
-            # the Mach-O, which invalidates the code signature shipped in the
-            # bundle -- on arm64 an unsigned binary is killed at launch. Skip all
-            # of fixup so the app reaches $out byte-for-byte. `dontFixup` skips
-            # the whole phase, strip included: do not add `dontStrip` here.
+            # Darwin: fixupPhase has nothing to normalize (no shebangs, man pages,
+            # desktop files), and its default strip rewrites the Mach-O, which
+            # invalidates the signature the bundle ships (arm64 kills unsigned
+            # binaries). `dontFixup` skips the whole phase, strip included; do
+            # not add `dontStrip` here.
             dontFixup = pkgs.stdenv.hostPlatform.isDarwin;
 
             # stdenv cannot open zips; the darwin installPhase does it.

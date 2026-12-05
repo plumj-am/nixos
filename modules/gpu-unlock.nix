@@ -14,13 +14,11 @@
       boot.initrd.kernelModules = [ "gpu_unlock" ];
       boot.initrd.extraFirmwarePaths = package.firmwarePaths;
 
-      # `boot.initrd.kernelModules` becomes modules-load.d/nixos.conf, whose
-      # order is the alphabet, so "gpu_unlock" only precedes the "nvidia" that
-      # nixpkgs' facter graphics module loads on this host by coincidence of
-      # naming, and udev coldplug can load nvidia on its own before
-      # systemd-modules-load runs at all. A driver that binds first locks the
-      # card until the next cold boot. Modprobe the unlock ahead of both
-      # instead, and keep the modules-load entry above as the fallback.
+      # `boot.initrd.kernelModules` writes modules-load.d/nixos.conf, loaded in
+      # alphabetical order, so gpu_unlock precedes nvidia only by name; udev
+      # coldplug can load nvidia first anyway. A driver that binds first locks
+      # the card until the next cold boot. Modprobe the unlock ahead of both,
+      # and keep the modules-load entry above as the fallback.
       boot.initrd.systemd.services.gpu-unlock = {
         description = "Unlock Ampere cards before the NVIDIA driver binds them";
         wantedBy = [ "initrd.target" ];

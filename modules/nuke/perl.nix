@@ -127,7 +127,7 @@
             }
           );
 
-          # GNU parallel is written in perl.  This stub lets you discover
+          # GNU parallel is written in perl. This stub lets you discover
           # what still pulls it via `nix why-depends`.
           parallel = final.writeShellScriptBin "parallel" ''
             echo "GNU parallel disabled because it requires perl." >&2
@@ -136,7 +136,7 @@
           '';
 
           # FHS envs (Steam, Vial AppImage, etc.) explicitly include perl
-          # in their target package lists.  Strip it out globally.
+          # in their target package lists. Strip it out globally.
           buildFHSEnv =
             args:
             let
@@ -187,10 +187,9 @@
             };
           };
 
-          # winetricks's wrapper embeds perl in PATH for a handful of niche
-          # verbs (mostly font/registry helpers). Scrub the store ref so perl
-          # drops out of the closure; if a verb that needs perl is invoked,
-          # it'll just error at runtime. This should *probably* be fine.
+          # winetricks embeds perl in PATH for niche verbs (font/registry
+          # helpers). Scrub the store ref so perl leaves the closure; a verb that
+          # needs it then errors at runtime.
           winetricks = prev.winetricks.overrideAttrs (old: {
             nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ final.removeReferencesTo ];
             postFixup = (old.postFixup or "") + ''

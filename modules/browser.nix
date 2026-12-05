@@ -182,12 +182,12 @@ let
 
     DeveloperToolsAvailability = 1;
 
-    # "Continue where you left off" can't be set declaratively on a consumer machine:
-    # - Preference `session.restore_on_startup` is HMAC-tracked, writing it externally trips Chromium's reset popup.
-    # - Policy `RestoreOnStartup` is restricted by upstream Chromium to AD-joined / Cloud-Management-enrolled
-    #   devices only (anti-hijack mitigation), so the managed plist value is loaded then ignored.
+    # "Continue where you left off" cannot be set declaratively on a consumer machine:
+    # - `session.restore_on_startup` is HMAC-tracked; external writes trip the reset popup.
+    # - `RestoreOnStartup` only applies to AD-joined or Cloud-Management-enrolled devices,
+    #   so the managed plist value is loaded then ignored.
     #
-    # TODO: Remove this comment when Helium on MacOS gets a toggle to disable these checks with an environment variable.
+    # TODO: Remove when Helium on macOS can disable these checks via an environment variable.
     RestoreOnStartup = 1;
 
     # BOOKMARKS
@@ -410,8 +410,8 @@ let
       standard.Zyyy = theme.font.sans.name;
     };
 
-    # `extensions.settings` is HMAC-tracked. Writing it externally trips Chromium's reset popup warning.
-    # No policy equivalent for per-extension incognito. Toggle manually in helium://extensions for now.
+    # `extensions.settings` is HMAC-tracked; external writes trip the reset
+    # popup. No policy covers per-extension incognito, so toggle it manually.
     #
     # extensions.settings =
     #   extensions |> concatMapAttrs (_: extension: { ${extension.id}.incognito = true; });

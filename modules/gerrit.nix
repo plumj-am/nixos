@@ -285,9 +285,9 @@
             code-owners = {
               # A Code-Review +2 vote is required from a code owner.
               requiredApproval = "Code-Review+2";
-              # The OWNERS check can be overriden using an Owners-Override vote.
+              # A code owner can override the OWNERS check with an Owners-Override vote.
               # overrideApproval = "Owners-Override+1";
-              # People implicitly approve their own changes automatically.
+              # Code owners' own changes are implicitly approved.
               enableImplicitApprovals = "TRUE";
               disabledBranch = "refs/meta/config";
             };

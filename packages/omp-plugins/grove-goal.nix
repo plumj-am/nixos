@@ -4,7 +4,7 @@
     {
       # A single-file extension module. omp auto-discovers `.ts` files under the
       # agent directory's `extensions/`, so this is linked in as
-      # `~/.omp/agent/extensions/theme.ts`.
+      # `~/.omp/agent/extensions/grove-goal.ts`.
       packages.omp-grove-goal =
         pkgs.writeText "omp-grove-goal.ts" # typescript
           ''

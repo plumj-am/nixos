@@ -71,8 +71,7 @@
         };
       };
 
-      # Write models preset to a file and reference it by path.
-      # (The module's `settings.models-preset` expects a file path, not inline INI.)
+      # `settings.models-preset` takes a file path, not inline INI.
       modelsIni = pkgs.writeText "llama-models.ini" (
         lib.generators.toINI { } (
           {
@@ -97,7 +96,6 @@
           flash-attn = "on";
           load-mode = "mmap";
 
-          # Pass path to generated INI file instead of inline content
           models-preset = modelsIni;
         };
       };

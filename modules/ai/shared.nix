@@ -16,7 +16,7 @@
       inherit (config.ai) skills;
 
       # v2.7.0 has no `omp` id in the provider matrix (`--only omp` exits 2 with
-      # "unknown agent: omp"), so the install service dies before caveman — and
+      # "unknown agent: omp"), so the install service dies before caveman - and
       # before every later step. omp support landed on main after the tag; pin
       # the commit until a tagged release ships it.
       cavemanSource = pkgs.fetchFromGitHub {

@@ -9,7 +9,8 @@
 
       inherit (import ./_lib.nix) ideLayout;
 
-      # Inlined into the window half: a hook's budget is too small for a file read. New checkouts land in <workspace_root>/<repo>/<workspace-slug>
+      # Inlined into the window half: a hook's budget is too small for a file
+      # read. New checkouts land in <workspace_root>/<repo>/<workspace-slug>.
       settings = {
         workspace_root = "~/projects/tern-worktrees";
         create_bookmark = false;

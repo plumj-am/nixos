@@ -211,8 +211,7 @@
               git.fetch = [ "origin" ];
               git.push = "origin";
 
-              # NOTE: assumes every space should be split. If using revsets just
-              # remove the spaces between them if possible.
+              # Aliases split on spaces, so write revsets without spaces.
               aliases = mapAttrs (_: splitString " ") {
                 ".." = "edit @-";
                 ",," = "edit @+";
@@ -316,33 +315,29 @@
                 "pending()" = ".. ~ ::tags() ~ ::remote_bookmarks() ~ @ ~ private()";
                 "blacklist()" = "wip() | private()";
 
-                # By default, show the repo trunk, the remote bookmarks, and all remote tags. We
-                # don't want to change these in most cases, but in some repos it's useful.
+                # Trunk, remote bookmarks and remote tags; exclude them in some repos.
                 "immutable_heads()" =
                   ''(present(trunk()) | remote_bookmarks() | tags()) ~ bookmarks(glob:"change/*") ~ bookmarks(glob:"jj-stack/*")'';
 
-                # trunk() by default resolves to the latest 'main'/'master' remote bookmark. May
-                # require customization for repos like nixpkgs.
+                # Latest main/master remote bookmark; repos like nixpkgs need their own.
                 "trunk()" = "latest((present(main) | present(master)) & remote_bookmarks())";
 
-                # Collapsed trunk - removes full ancestry
+                # Collapsed trunk: strips ancestry.
                 "trunk_head()" = "heads(trunk())";
 
                 # All current open stacks of work
                 "work()" = "mine() & mutable() & ~immutable_heads()";
 
-                # Same as above but shows parents for a nice UI view
+                # As work(), plus parents for a readable UI.
                 "work_ui()" = "work() | trunk_head()";
 
-                # All commits in current stack (linearized by @ ancestry)
+                # Current stack, linearized by @ ancestry.
                 # "stack_members()" = "ancestors(@, 1000) & work()";
-                # This version should handle detached commits better and does not assume
-                # @ is somewhere in the stack.
+                # Handles detached commits; does not assume @ is in the stack.
                 "stack_members()" = "ancestors(closest(work()), 1000) & work()";
 
-                # Root of current stack
-                # ::@ & enforces linearity
-                # Otherwise, it can be ambiguous and break if history is not linear.
+                # Root of the current stack; ::@ enforces linearity so it cannot
+                # be ambiguous.
                 "stack_root()" = "roots(::@ & stack_members())";
 
                 # Entire current stack

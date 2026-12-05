@@ -77,13 +77,11 @@
         };
       };
 
-      # dconf sends change signals only for the user database, so swapping the
-      # generation's file-db does not reach running applications or the settings
-      # portal. On a live switch, write the variant into the user database from
-      # this per-user unit: the activation has already swapped the profile, so
-      # the write passes and the service broadcasts it to consumers. A boot has
-      # no session bus, so this step skips there; hjem's theme-dconf user unit
-      # (see below) applies the variant when the session starts.
+      # dconf only signals the user database, so a swapped file-db never
+      # reaches running apps or the settings portal. On a live switch, write
+      # the variant into the user database here (the activation already swapped
+      # the profile). A boot has no session bus, so hjem's theme-dconf unit
+      # (below) applies it at session start.
       systemd.services."hjem-activate@".postStart = ''
         uid=$(id --user)
         if [ -S "/run/user/$uid/bus" ]; then
@@ -107,9 +105,8 @@
       };
 
       hjemModule = {
-        # The hjem-activate post-start hook covers live switches. A boot has
-        # no session bus, so the stored variant can still be stale when the
-        # session starts; this user unit rewrites it from the booted generation.
+        # Live switches are covered above. A boot has no session bus, so this
+        # unit rewrites a possibly stale variant from the booted generation.
         systemd.services.theme-dconf = {
           description = "Write the theme variant into the user dconf database";
           wantedBy = singleton "default.target";

@@ -173,8 +173,7 @@
               "fj wiki view*"
             ];
           in
-          # handle both " *" and "*" endings for allow lists
-          # no harm in doing it here for all agents
+          # Allow both "cmd *" and "cmd*" forms, for every agent.
           commands ++ (commands |> filter (hasSuffix "*") |> map (c: removeSuffix "*" c + " *"));
       };
     };

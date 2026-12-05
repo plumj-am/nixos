@@ -83,7 +83,7 @@ let
 
       # The flake's `default` package is `full`, which already carries these
       # portable extras. `.override` REPLACES extraDependencyGroups instead of
-      # appending, so the list is restated here — keep it in step with upstream
+      # appending, so the list is restated here - keep it in step with upstream
       # nix/packages.nix.
       extraDependencyGroups = [
         "anthropic"
@@ -196,7 +196,7 @@ let
 
       # rtk's Hermes plugin, taken from the same release as the `rtk` binary so the
       # two cannot drift. `extraPlugins` symlinks it into the plugins directory, and
-      # `settings.plugins.enabled` opts in — Hermes plugins are opt-in by default.
+      # `settings.plugins.enabled` opts in - Hermes plugins are opt-in by default.
       rtkHermesPlugin = pkgs.runCommand "rtk-rewrite" { } ''
         mkdir -p $out
         cp -r ${pkgs.rtk.src}/hooks/hermes/rtk-rewrite/. $out/
@@ -668,8 +668,8 @@ let
           package
 
           # pkgs.chromium # TODO: long build, do later
-          # `ld`, so ctypes.util.find_library can resolve libopus for the
-          # Discord voice channels.
+          # binutils supplies `ld`, so ctypes.util.find_library can resolve
+          # libopus for the Discord voice channels.
           pkgs.binutils
           pkgs.curl
           pkgs.dig
@@ -713,7 +713,7 @@ let
 
         # libopus for the Discord voice channels: discord.py resolves it with
         # ctypes.util.find_library, and glibc reads LD_LIBRARY_PATH only at
-        # process start — a `.env` entry is too late for dlopen.
+        # process start - a `.env` entry is too late for dlopen.
         environment.LD_LIBRARY_PATH = lib.makeLibraryPath <| singleton pkgs.libopus;
 
         # NOTE: No `MemoryDenyWriteExecute` - breaks CPython JIT-ish paths
@@ -919,14 +919,11 @@ in
 
       # Nicer experience for non-programmer use.
       #
-      # Never wrap such values in `mkForce`: the upstream `settings` type
-      # (`deepConfigType`) merges definition values with `lib.recursiveUpdate`.
-      # It bypasses the module system's override-marker resolution, so `mkForce`
-      # survives as a literal `{ _type = "override"; content = ...; priority = 50; }`
-      # attribute set in config.yaml. Hermes then reads a dict where it wants a
-      # string or bool, `_normalize_approval_mode` falls back to "manual".
-      #
-      # This definition is the last one, so plain values win.
+      # Never wrap these in `mkForce`: the upstream `settings` type merges with
+      # `lib.recursiveUpdate`, which ignores override markers. `mkForce` would
+      # survive as a literal `{ _type = "override"; ... }` in config.yaml, and
+      # Hermes reads a dict where it wants a string or bool. These definitions
+      # come last, so plain values win.
       services.hermes-agent.settings = {
         tool_loop_guardrails.non_interactive_hard_stop_enabled = false;
         approvals.mode = "off";

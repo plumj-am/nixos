@@ -10,19 +10,16 @@
     # - https://github.com/NotAShelf/nyx/blob/main/modules/core/common/system/security/kernel.nix
     # - "hsslister" user - raf (NotAShelf) - "I actually forgot the dudes GitHub"
     boot.kernel.sysctl = {
-      # The Magic SysRq key is a key combo that allows users connected to the
-      # system console of a Linux kernel to perform some low-level commands.
-      # Disable it, since we don't need it, and is a potential security concern.
+      # Magic SysRq runs low-level console commands; unused here, and a risk.
       "kernel.sysrq" = 0;
 
-      # Hide kptrs even for processes with CAP_SYSLOG.
-      # Also prevents printing kernel pointers.
+      # Hide kernel pointers from every process, CAP_SYSLOG included.
       "kernel.kptr_restrict" = 2;
 
       # Disable bpf() JIT (to eliminate spray attacks).
       "net.core.bpf_jit_enable" = false;
 
-      # Avoid kernel memory address exposures via dmesg (this value can also be set by CONFIG_SECURITY_DMESG_RESTRICT).
+      # Keep kernel addresses out of dmesg (also settable via CONFIG_SECURITY_DMESG_RESTRICT).
       "kernel.dmesg_restrict" = 1;
 
       # Prevent unintentional fifo writes.
@@ -40,7 +37,7 @@
       # Require CAP_BPF to use bpf.
       "kernel.unprivileged_bpf_disabled" = 1;
 
-      # From plumjam: Prevent "inotify watch limit reached".
+      # Raise the inotify limits; the defaults trip "watch limit reached".
       "fs.inotify.max_user_watches" = 524288;
       "fs.inotify.max_user_instances" = 524288;
       "fs.inotify.max_queued_events" = 524288;
@@ -51,7 +48,7 @@
       # Make stack-based attacks on the kernel harder.
       "randomize_kstack_offset=on"
 
-      # Controls the behavior of vsyscalls. This has been defaulted to none back in 2016 - break really old binaries for security.
+      # Legacy vsyscalls: deprecated since 2016, insecure, and unnecessary.
       "vsyscall=none"
 
       # Reduce most of the exposure of a heap attack to a single cache.
@@ -74,13 +71,13 @@
       # Enable buddy allocator free poisoning.
       "page_poison=1"
 
-      # Performance improvement for direct-mapped memory-side-cache utilization, reduces the predictability of page allocations.
+      # Shuffle page allocations to reduce memory-side-cache predictability.
       "page_alloc.shuffle=1"
 
-      # Disable sysrq keys. sysrq is seful for debugging, but also insecure.
+      # Keep sysrq off: useful for debugging, but insecure.
       "sysrq_always_enabled=0"
 
-      # Ignore access time (atime) updates on files, except when they coincide with updates to the ctime or mtime.
+      # Skip atime updates, except when ctime or mtime changes in the same update.
       "rootflags=noatime"
 
       # Linux security modules. This list is inert: nixpkgs' `security.lsm`
@@ -99,7 +96,7 @@
       "af_802154" # IEEE 802.15.4
       "appletalk" # Appletalk
       "atm" # ATM
-      "ax25" # Amatuer X.25
+      "ax25" # Amateur X.25
       "can" # Controller Area Network
       "dccp" # Datagram Congestion Control Protocol
       "decnet" # DECnet

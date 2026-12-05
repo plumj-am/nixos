@@ -183,7 +183,8 @@ in
       "nixpkgs=${inputs.nixpkgs}"
     ];
 
-    # A full store turns every fsync-heavy step into a multi-second stall, which dominated the VM-test timings. Hosts with a large store raise the floor.
+    # A full store turns every fsync-heavy step into a multi-second stall (it
+    # dominated the VM-test timings); hosts with a large store raise the floor.
     nix.settings = {
       min-free = lib.mkDefault "3G";
       min-free-check-interval = lib.mkDefault 60;

@@ -77,7 +77,7 @@
             # loop back through compression.
             HEADROOM_EXCLUDE_TOOLS = "read_file,headroom_retrieve";
 
-            # Beta output shaper (only supports claude code for now tho)
+            # Beta output shaper; only Claude Code is supported for now.
             HEADROOM_ROLLOUT_CHANNEL = "beta";
             HEADROOM_OUTPUT_SHAPER = "1";
           };

@@ -129,11 +129,10 @@ in
             finalName,
           }:
           let
-            # Extract the actual store path name (without the hash) from a derivation
+            # Store path name without its hash.
             oldStorePathName =
               let
                 base = baseNameOf prev.outPath; # e.g. "hash-util-linux-2.42.2-bin"
-                # Capture everything after the first dash
                 match = lib.strings.match "^[^-]+-(.*)$" base;
               in
               assert match != null;

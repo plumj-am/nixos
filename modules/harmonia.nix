@@ -33,8 +33,7 @@
           bind = "[::]:${toString port}";
           workers = 4;
           max_connection_rate = 256;
-          # Lower priority than nix-community.cachix.org so we only fallback to our
-          # slower caches if necessary.
+          # Below nix-community.cachix.org; use our slower caches only as fallback.
           priority = 42;
           enable_compression = true;
         };

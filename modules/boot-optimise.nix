@@ -41,7 +41,7 @@
           ];
 
           # zswap: in-RAM compressed swap. Configured via boot.zswap (kernel
-          # params + sysfs watchers) — sysctls under vm.zswap.* don't exist on
+          # params + sysfs watchers) - sysctls under vm.zswap.* don't exist on
           # modern kernels and would be silently ignored.
           boot.zswap = {
             enable = true;

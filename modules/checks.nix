@@ -18,14 +18,14 @@
         fileset = fileFilter (file: file.hasExt "nix") ../.;
       };
 
-      # Evaluate NixOS configurations matching the current system e.g. x86_64-linux as checks.
+      # NixOS toplevels for this system.
       nixosMachines =
         mapAttrs' (
           name: _: nameValuePair "nixos-${name}" self.nixosConfigurations.${name}.config.system.build.toplevel
         )
         <| filterAttrs (_: host: host.class == "nixos" && host.system == sys) lib.hosts;
 
-      # Evaluate nix-darwin configurations matching the current system e.g. aarch64-darwin as checks.
+      # nix-darwin toplevels for this system.
       darwinMachines =
         mapAttrs' (
           name: _:
@@ -33,7 +33,7 @@
         )
         <| filterAttrs (_: host: host.class == "darwin" && host.system == sys) lib.hosts;
 
-      # Evaluate packages as checks.
+      # Packages as checks.
       packages = mapAttrs' (n: nameValuePair "package-${n}") <| self.packages.${sys} or { };
     in
     {
