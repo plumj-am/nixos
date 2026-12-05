@@ -14,7 +14,7 @@
       # tool is in the system, so gate on the packages the host actually has
       installedPackages =
         (attrByPath [ "environment" "systemPackages" ] [ ] config)
-        ++ (attrByPath [ "home" "packages" ] [ ] config);
+        ++ (attrByPath [ "hjem" "users" "jam" "packages" ] [ ] config);
       installedSkills =
         entries: filter (entry: all (dep: elem dep installedPackages) (entry.requires or [ ])) entries;
     in
