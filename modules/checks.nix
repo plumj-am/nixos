@@ -9,7 +9,7 @@
     let
       inherit (lib.attrsets) filterAttrs mapAttrs' nameValuePair;
       inherit (lib.fileset) fileFilter toSource;
-      inherit (lib.lists) elem singleton;
+      inherit (lib.lists) singleton;
 
       sys = pkgs.stdenv.hostPlatform.system;
 
@@ -25,13 +25,16 @@
         )
         <| filterAttrs (_: host: host.class == "nixos" && host.system == sys) lib.hosts;
 
+      # Evaluate nix-darwin configurations matching the current system e.g. aarch64-darwin as checks.
+      darwinMachines =
+        mapAttrs' (
+          name: _:
+          nameValuePair "darwin-${name}" self.darwinConfigurations.${name}.config.system.build.toplevel
+        )
+        <| filterAttrs (_: host: host.class == "darwin" && host.system == sys) lib.hosts;
+
       # Evaluate packages as checks.
-      # Need to fix IFD in rsh.
-      blacklistPackages = [ ];
-      packages =
-        mapAttrs' (n: nameValuePair "package-${n}")
-        <| filterAttrs (n: _: !(elem n blacklistPackages))
-        <| self.packages.${sys} or { };
+      packages = mapAttrs' (n: nameValuePair "package-${n}") <| self.packages.${sys} or { };
     in
     {
       checks = {
@@ -60,6 +63,7 @@
             '';
       }
       // nixosMachines
+      // darwinMachines
       // packages;
     };
 }
