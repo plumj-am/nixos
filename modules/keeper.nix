@@ -10,7 +10,6 @@
       ...
     }:
     let
-      inherit (lib.attrsets) mapAttrs' nameValuePair;
       inherit (lib.lists) findFirst singleton;
       inherit (lib.modules) merge;
       inherit (config.networking) domain;
@@ -26,12 +25,7 @@
       modelId = config.ai.defaultModels.small;
       model = findFirst (entry: entry.id == modelId) null config.ai.models;
 
-      modelAttrRenames = {
-        inputTypes = "input";
-        context = "contextWindow";
-        maxOutput = "maxTokens";
-        costPerMillion = "cost";
-      };
+      inherit (import ./ai/_lib.nix lib) toOmpModel;
 
       keeperModels = pkgs.writers.writeYAML "keeper-agent-models.yml" {
         providers.${provider.name} = {
@@ -42,8 +36,7 @@
         }
         // {
           api = "openai-completions";
-          models =
-            singleton <| mapAttrs' (name: value: nameValuePair (modelAttrRenames.${name} or name) value) model;
+          models = singleton <| toOmpModel model;
         };
       };
     in

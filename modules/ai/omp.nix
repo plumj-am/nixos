@@ -208,18 +208,9 @@
             value = {
               providers =
                 let
-                  modelAttrRenames = {
-                    inputTypes = "input";
-                    context = "contextWindow";
-                    maxOutput = "maxTokens";
-                    costPerMillion = "cost";
-                  };
+                  inherit (import ./_lib.nix lib) toOmpModel;
 
-                  models =
-                    config.ai.models
-                    |> map (
-                      model: mapAttrs' (name: value: nameValuePair (modelAttrRenames.${name} or name) value) model
-                    );
+                  models = map toOmpModel config.ai.models;
                 in
                 config.ai.providers
                 |> mapAttrs' (
