@@ -2,62 +2,56 @@
 {
   flake.nixosModules.rustic = self.nixosModules.rustic-options;
   flake.nixosModules.rustic-options =
-    {
-      pkgs,
-      lib,
-      config,
-      ...
-    }:
+    { lib, ... }:
     let
-      inherit (lib.attrsets) mapAttrsToList;
       inherit (lib.options) mkOption;
-      inherit (lib.strings) optionalString;
-      inherit (lib.types) anything attrsOf;
-      inherit (config.networking) hostName;
-
-      cfg = config.services.rustic;
+      inherit (lib.types)
+        anything
+        attrsOf
+        nullOr
+        str
+        ;
     in
     {
+      options.services.rustic = {
+        passwordFile = mkOption {
+          type = nullOr str;
+          default = null;
+          description = "Path to a file containing the rustic repository password.";
+        };
+
+        credentialsFile = mkOption {
+          type = nullOr str;
+          default = null;
+          description = "Path to an AWS shared credentials file.";
+        };
+
+        bucket = mkOption {
+          type = str;
+          default = "backups";
+          description = "S3 bucket used for backups.";
+        };
+
+        endpoint = mkOption {
+          type = str;
+          description = "S3 endpoint host (without scheme).";
+        };
+
+        region = mkOption {
+          type = str;
+          description = "S3 region.";
+        };
+
+        alias = mkOption {
+          type = str;
+          description = "AWS profile alias used to look up credentials.";
+        };
+      };
+
       options.helpers.rustic = mkOption {
         type = attrsOf anything;
         default = { };
         description = "Rustic backup creation helpers";
-      };
-
-      config = {
-        assertions = mapAttrsToList (name: backup: {
-          assertion = backup.paths != [ ] || backup.pruneOpts != [ ] || backup.checkOpts != [ ];
-          message = "services.rustic.backups.${name} has nothing to do (no paths, pruneOpts, or checkOpts).";
-        }) cfg.backups;
-
-        helpers.rustic.mkBackup =
-          name: rest:
-          {
-            package = pkgs.rustic;
-            environmentFile =
-              toString
-              <| pkgs.writeText "rustic-s3-env" ''
-                RUSTIC_REPOSITORY="opendal:s3"
-                ${optionalString (cfg.passwordFile != null) ''RUSTIC_PASSWORD_FILE="${cfg.passwordFile}"''}
-
-                OPENDAL_BUCKET="${cfg.bucket}"
-                OPENDAL_ROOT="/${hostName}/${name}"
-                OPENDAL_ENDPOINT="http://${cfg.endpoint}"
-                OPENDAL_REGION="${cfg.region}"
-
-                AWS_PROFILE=${cfg.alias}
-                ${optionalString (cfg.credentialsFile != null) "AWS_SHARED_CREDENTIALS_FILE=${cfg.credentialsFile}"}
-                AWS_REGION=${cfg.region}
-              '';
-            initialize = true;
-            pruneOpts = [
-              "--keep-daily 8"
-              "--keep-weekly 5"
-              "--keep-monthly 3"
-            ];
-            runCheck = true;
-          }
-          // rest;
       };
     };
 }

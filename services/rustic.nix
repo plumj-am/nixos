@@ -33,39 +33,6 @@
     in
     {
       options.services.rustic = {
-        passwordFile = mkOption {
-          type = nullOr str;
-          default = null;
-          description = "Path to a file containing the rustic repository password.";
-        };
-
-        credentialsFile = mkOption {
-          type = nullOr str;
-          default = null;
-          description = "Path to an AWS shared credentials file.";
-        };
-
-        bucket = mkOption {
-          type = str;
-          default = "backups";
-          description = "S3 bucket used for backups.";
-        };
-
-        endpoint = mkOption {
-          type = str;
-          description = "S3 endpoint host (without scheme).";
-        };
-
-        region = mkOption {
-          type = str;
-          description = "S3 region.";
-        };
-
-        alias = mkOption {
-          type = str;
-          description = "AWS profile alias used to look up credentials.";
-        };
-
         backups = mkOption {
           type =
             attrsOf
@@ -148,6 +115,11 @@
       };
 
       config = {
+        assertions = mapAttrsToList (name: backup: {
+          assertion = backup.paths != [ ] || backup.pruneOpts != [ ] || backup.checkOpts != [ ];
+          message = "services.rustic.backups.${name} has nothing to do (no paths, pruneOpts, or checkOpts).";
+        }) cfg.backups;
+
         systemd.services = mapAttrs' (
           name: backup:
           let
