@@ -1,12 +1,47 @@
 # deadnix: skip
 { self, ... }:
 let
-  inherit (self.attrsets) attrNames;
+  inherit (self.attrsets) attrNames attrValues mapAttrsToList;
   inherit (self.lists) filter map sort;
 in
 {
   constants = {
     tailnet = "taild29fec.ts.net";
+
+    storePublicKeys =
+      self.hosts
+      |> attrValues
+      |> map (host: host.storePublicKey)
+      |> filter (key: key != null);
+
+    # Remote build machine entries derived from `lib.hosts`, excluding `hostName`.
+    buildMachinesFor =
+      hostName:
+      self.hosts
+      |> mapAttrsToList (name: host: { inherit host name; })
+      |> filter ({ name, host }: name != hostName && host.speedFactor != null)
+      |> map (
+        { name, host }:
+        {
+          hostName = name;
+          maxJobs = host.threads;
+          inherit (host) speedFactor system;
+          protocol = "ssh-ng";
+          sshUser = "build";
+          sshKey = "/root/.ssh/id";
+          supportedFeatures = [
+            "auto-allocate-uids"
+            "benchmark"
+            "big-parallel"
+            "ca-derivations"
+            "cgroups"
+            "kvm"
+            "nixos-test"
+            "recursive-nix"
+            "uid-range" # For nspawn vm tests.
+          ];
+        }
+      );
 
     # Hosts that serve `evix worker` over the tailnet, and how many parallel
     # connections the master opens to each. Kept here because the client shim

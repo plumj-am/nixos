@@ -7,47 +7,10 @@
       config,
       ...
     }:
-    let
-      inherit (lib.attrsets) mapAttrsToList;
-      inherit (lib.lists) filter;
-    in
     {
       config = {
         nix.distributedBuilds = true;
-        nix.buildMachines =
-          lib.hosts
-          |> mapAttrsToList (
-            name: host: {
-              inherit host name;
-            }
-          )
-          |> filter (
-            # deadnix: skip
-            { name, host }:
-            name != config.networking.hostName && host.speedFactor != null
-          )
-          |> map (
-            { name, host }:
-            {
-              hostName = name;
-              maxJobs = host.threads;
-              inherit (host) speedFactor system;
-              protocol = "ssh-ng";
-              sshUser = "build";
-              sshKey = "/root/.ssh/id";
-              supportedFeatures = [
-                "auto-allocate-uids"
-                "benchmark"
-                "big-parallel"
-                "ca-derivations"
-                "cgroups"
-                "kvm"
-                "nixos-test"
-                "recursive-nix"
-                "uid-range" # For nspawn vm tests.
-              ];
-            }
-          );
+        nix.buildMachines = lib.constants.buildMachinesFor config.networking.hostName;
       };
     };
 

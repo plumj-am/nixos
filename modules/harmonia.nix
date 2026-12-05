@@ -50,15 +50,7 @@
         trusted-users = [ "harmonia" ];
         extra-substituters =
           map (h: "http://${h}.${tailnet}:${toString port}") <| filter (h: h != hostName) hosts;
-        # TODO: dedupe here and ./s3-upload.nix.
-        trusted-public-keys = [
-          "yuzu-store.plumj.am:rRhcZfgv1nSDQxDhgzaudcpyl/JtqoEf4QOsPble7S8="
-          "plum-store.plumj.am:LBmfncp/ftlagUEZOM0NWK2tTH4fIT0Bk2WEBU48CNM="
-          "kiwi-store.plumj.am:PMlO9Tv8jZf5huFRsKWBD7ejVASjUXnZS1o7xpsN5hw="
-          "sloe-store.plumj.am:1qIquG/lWLGgyeyfFBSNuifrNevsGXFf53Bi0stcsxo="
-          "date-store.plumj.am:1sziS/y3AiWPV8TY8pHtK3tYxiN10ujutWDNpo4O1Fg="
-          "blackwell-store.plumj.am:YmTvW2JngBUxfgWoKHJzxKu7Xhxt4VzK5u3D0Chudn4="
-        ];
+        trusted-public-keys = lib.constants.storePublicKeys;
       };
     };
 }

@@ -11,13 +11,8 @@
       ...
     }:
     let
-      inherit (lib.constants) tailnet;
-      inherit (lib.lists)
-        filter
-        foldl'
-        map
-        singleton
-        ;
+      inherit (lib.constants) buildMachinesFor tailnet;
+      inherit (lib.lists) foldl' singleton;
       inherit (lib.meta) getExe;
       inherit (lib.modules) merge mkForce;
       inherit (config.networking) domain hostName;
@@ -32,38 +27,7 @@
         endpoints."tcp:80" = "http://127.0.0.1:${toString config.services.nix-serve.port}";
       };
 
-      remote_builders_all =
-        let
-          mkRemoteBuilder =
-            {
-              host,
-              name,
-            }:
-            {
-              hostName = name;
-              maxJobs = host.threads;
-              inherit (host) speedFactor system;
-              protocol = "ssh-ng";
-              sshUser = "build";
-              sshKey = "/root/.ssh/id";
-              supportedFeatures = [
-                "auto-allocate-uids"
-                "benchmark"
-                "big-parallel"
-                "ca-derivations"
-                "cgroups"
-                "kvm"
-                "nixos-test"
-                "recursive-nix"
-                "uid-range"
-              ];
-            };
-        in
-        lib.hosts
-        |> lib.attrsets.mapAttrsToList (name: host: { inherit host name; })
-        |> filter ({ host, ... }: host.speedFactor != null)
-        |> map mkRemoteBuilder;
-      remote_builders = remote_builders_all |> filter (b: b.hostName != hostName);
+      remote_builders = buildMachinesFor hostName;
     in
     {
       imports = [

@@ -118,9 +118,7 @@
           garageS3Cache
         ];
 
-        extra-trusted-public-keys = builtins.filter (key: key != null) (
-          builtins.attrValues (builtins.mapAttrs (_: host: host.storePublicKey) lib.hosts)
-        );
+        extra-trusted-public-keys = lib.constants.storePublicKeys;
       }
       // optionalAttrs (secrets ? nix-store-key) {
         secret-key-files = secrets.nix-store-key.path;
