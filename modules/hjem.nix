@@ -1,18 +1,41 @@
 { self, ... }:
 {
-  flake.commonModules.hjem =
-    { lib, config, ... }:
+  flake.nixosModules.default = self.nixosModules.hjem;
+  flake.nixosModules.hjem =
+    {
+      inputs,
+      lib,
+      config,
+      ...
+    }:
     let
-      inherit (lib.lists) optional;
+      inherit (lib.lists) optional singleton;
+
+      userImports = optional (config.hjemModule != null) config.hjemModule;
     in
     {
-      config.hjem.extraModules = optional (config.hjemModule != null) config.hjemModule;
+      imports = singleton inputs.hjem.nixosModules.default;
 
+      hjem.users = {
+        jam.imports = userImports;
+        root.imports = userImports;
+      };
     };
 
-  flake.nixosModules.default = self.nixosModules.hjem;
-  flake.nixosModules.hjem = { inputs, ... }: inputs.hjem.nixosModules.default;
-
   flake.darwinModules.default = self.darwinModules.hjem;
-  flake.darwinModules.hjem = { inputs, ... }: inputs.hjem.darwinModules.default;
+  flake.darwinModules.hjem =
+    {
+      inputs,
+      lib,
+      config,
+      ...
+    }:
+    let
+      inherit (lib.lists) optional singleton;
+    in
+    {
+      imports = singleton inputs.hjem.darwinModules.default;
+
+      hjem.users.jam.imports = optional (config.hjemModule != null) config.hjemModule;
+    };
 }

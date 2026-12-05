@@ -85,7 +85,6 @@
     }:
     let
       inherit (lib.lists) singleton;
-      inherit (lib.modules) mkForce;
       inherit (config.flake) entities;
 
       cfg = config.hjem.users;
@@ -109,11 +108,6 @@
             pkgs.gitMinimal
             pkgs.direnv
           ];
-          xdg.cache.files = mkForce { };
-          xdg.config.files = mkForce { };
-          xdg.data.files = mkForce { };
-          xdg.state.files = mkForce { };
-          files = mkForce { };
           systemd.enable = false;
         };
       };

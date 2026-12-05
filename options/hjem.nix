@@ -12,9 +12,8 @@
         type = nullOr deferredModule;
         default = null;
         description = ''
-          Single module to be evaluated as a part of the users module
-          inside `config.hjem.users.<username>`. Use this instead of
-          `extraModules` when you only have one module to add.
+          Single module evaluated for `hjem.users.jam` (and `hjem.users.root`
+          on NixOS) without leaking dotfiles into non-admin users.
         '';
       };
     };
