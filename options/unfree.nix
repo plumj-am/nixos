@@ -1,7 +1,7 @@
 { self, ... }:
 {
-  flake.nixosModules.unfree = self.nixosModules.unfree-options;
-  flake.nixosModules.unfree-options =
+  flake.commonModules.unfree = self.commonModules.unfree-options;
+  flake.commonModules.unfree-options =
     { lib, ... }:
     let
       inherit (lib.options) mkOption;

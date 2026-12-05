@@ -128,61 +128,6 @@
       # upstream module owns `services.rustfs`.
       disabledModules = [ "services/web-servers/rustfs.nix" ];
 
-      options.rustfs = {
-        enable = lib.mkEnableOption "RustFS, as an alternative to the Garage S3 backend";
-
-        accessKeyFile = lib.mkOption {
-          type = lib.types.path;
-          default = "/run/secrets/rustfs-access-key";
-          description = ''
-            File with the RustFS root access key. This module does not create
-            or decrypt it: render it with sops-nix or another secret mechanism.
-          '';
-        };
-
-        secretKeyFile = lib.mkOption {
-          type = lib.types.path;
-          default = "/run/secrets/rustfs-secret-key";
-          description = ''
-            File with the RustFS root secret key. This module does not create
-            or decrypt it: render it with sops-nix or another secret mechanism.
-          '';
-        };
-
-        apiPort = lib.mkOption {
-          type = lib.types.port;
-          default = 9015;
-          description = "S3 API port. Distinct from Garage's 8015 so both can run.";
-        };
-
-        consolePort = lib.mkOption {
-          type = lib.types.port;
-          default = 9016;
-          description = "Console port. Bound to loopback.";
-        };
-
-        consoleEnable = lib.mkOption {
-          type = lib.types.bool;
-          default = false;
-          description = "Enable the RustFS web console on loopback.";
-        };
-
-        volume = lib.mkOption {
-          type = lib.types.path;
-          default = "/var/lib/rustfs";
-          description = "Data directory owned by the RustFS service user.";
-        };
-
-        buckets = lib.mkOption {
-          type = lib.types.listOf lib.types.str;
-          default = [
-            "nix"
-            "backups"
-          ];
-          description = "Buckets created by the bootstrap service.";
-        };
-      };
-
       config = mkMerge [
         {
           assertions = [

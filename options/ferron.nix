@@ -81,5 +81,141 @@
             header +Permissions-Policy "camera=(), geolocation=(), payment=(), usb=()"
             header +Permissions-Policy "interest-cohort=()"
           '';
+
+      options.services.ferronVhosts = lib.mkOption {
+        default = { };
+        description = ''
+          Ferron host blocks rendered into ferron.conf by the web-server
+          aspect (same schema as the upstream `services.ferron.hosts`, which
+          is bypassed; see the comment in modules/ferron.nix).
+        '';
+        type = lib.types.attrsOf (
+          lib.types.submodule {
+            options = {
+              config = lib.mkOption {
+                type = lib.types.lines;
+                default = "";
+                description = "Verbatim content appended at the end of the host block.";
+              };
+
+              root = lib.mkOption {
+                type = lib.types.nullOr lib.types.str;
+                default = null;
+                description = "Web root (`root <path>`).";
+              };
+
+              index = lib.mkOption {
+                type = lib.types.nullOr (lib.types.listOf lib.types.str);
+                default = null;
+                description = "Directory index files (`index <name>...`).";
+              };
+
+              proxy = lib.mkOption {
+                type = lib.types.nullOr lib.types.str;
+                default = null;
+                description = "Reverse-proxy upstream (`proxy <url>`).";
+              };
+
+              proxyExtraConfig = lib.mkOption {
+                type = lib.types.lines;
+                default = "";
+                description = "Verbatim lines inside the `proxy <url> { ... }` block.";
+              };
+
+              tls = {
+                enable = lib.mkOption {
+                  type = lib.types.bool;
+                  default = true;
+                  description = "Set to false to render `tls false`.";
+                };
+                cert = lib.mkOption {
+                  type = lib.types.nullOr lib.types.str;
+                  default = null;
+                  description = "TLS certificate path for manual TLS.";
+                };
+                key = lib.mkOption {
+                  type = lib.types.nullOr lib.types.str;
+                  default = null;
+                  description = "TLS private key path for manual TLS.";
+                };
+              };
+
+              httpsRedirect = lib.mkOption {
+                type = lib.types.nullOr lib.types.bool;
+                default = null;
+                description = "Renders `https_redirect true|false` when set.";
+              };
+
+              spaFallback = lib.mkOption {
+                type = lib.types.bool;
+                default = false;
+                description = "Single-page-app fallback rewrite for non-file, non-directory requests.";
+              };
+
+              fcgiPhp = lib.mkOption {
+                type = lib.types.nullOr lib.types.str;
+                default = null;
+                description = "PHP-FPM backend (`fcgi_php <url>`).";
+              };
+
+              headers = {
+                set = lib.mkOption {
+                  type = lib.types.attrsOf lib.types.str;
+                  default = { };
+                  description = "Replace (set) response headers.";
+                };
+                add = lib.mkOption {
+                  type = lib.types.attrsOf lib.types.str;
+                  default = { };
+                  description = "Append response headers (allows duplicates).";
+                };
+                unset = lib.mkOption {
+                  type = lib.types.listOf lib.types.str;
+                  default = [ ];
+                  description = "Remove response headers.";
+                };
+              };
+
+              cache = {
+                enable = lib.mkOption {
+                  type = lib.types.bool;
+                  default = false;
+                  description = "Enables HTTP response caching for this host.";
+                };
+                litespeedOverrideCacheControl = lib.mkOption {
+                  type = lib.types.bool;
+                  default = false;
+                  description = "LSCache compatibility (litespeed_override_cache_control).";
+                };
+                emitLitespeedHeaders = lib.mkOption {
+                  type = lib.types.bool;
+                  default = false;
+                  description = "Echo X-LiteSpeed-* headers on cache hits.";
+                };
+                vary = lib.mkOption {
+                  type = lib.types.listOf lib.types.str;
+                  default = [ ];
+                  description = "Response partitioning dimensions (vary ...).";
+                };
+                varyCookies = lib.mkOption {
+                  type = lib.types.listOf lib.types.str;
+                  default = [ ];
+                  description = "Cookie partitioning dimensions (vary_cookies ...).";
+                };
+                ignore = lib.mkOption {
+                  type = lib.types.listOf lib.types.str;
+                  default = [ ];
+                  description = "Cache-control tokens to ignore (ignore ...).";
+                };
+                maxResponseSize = lib.mkOption {
+                  type = lib.types.nullOr lib.types.int;
+                  default = null;
+                  description = "Largest cacheable response body in bytes.";
+                };
+              };
+            };
+          }
+        );
+      };
     };
 }
