@@ -521,6 +521,18 @@ in
 
       environment.etc."chromium/policies/managed/policies.json".text = toJSON policy;
 
+      environment.systemPackages = singleton (
+        pkgs.makeDesktopItem {
+          exec = if theme.isDark then "helium --force-dark-mode" else "helium --force-light-mode";
+          mimeTypes = singleton "image/jpeg";
+          name = "helium";
+          type = "Application";
+          icon = "helium";
+          desktopName = "Helium";
+          genericName = "Web Browser";
+        }
+      );
+
       hjemModule = {
         xdg.config.files."helium/Default/Preferences" = {
           type = "copy";
@@ -547,26 +559,13 @@ in
     };
 
   flake.commonModules.helium =
-    { pkgs, lib, ... }:
-    let
-      inherit (lib.lists) singleton;
-    in
+    { pkgs, ... }:
     {
-      environment.systemPackages = [
-        (inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
+      environment.systemPackages = singleton (
+        inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
           withWidevine = true;
-        })
-
-        (pkgs.makeDesktopItem {
-          exec = "helium --force-light-mode";
-          mimeTypes = singleton "image/jpeg";
-          name = "helium";
-          type = "Application";
-          icon = "helium";
-          desktopName = "Helium";
-          genericName = "Web Browser";
-        })
-      ];
+        }
+      );
     };
 
   flake.commonModules.brave =

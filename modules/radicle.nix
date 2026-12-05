@@ -121,8 +121,8 @@ in
       };
     };
 
-  flake.nixosModules.default = self.commonModules.radicle-node;
-  flake.commonModules.radicle-node =
+  flake.nixosModules.default = self.nixosModules.radicle-node;
+  flake.nixosModules.radicle-node =
     {
       pkgs,
       lib,
