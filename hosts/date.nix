@@ -19,8 +19,6 @@ in
       ];
 
       systemInfo = {
-        distributedBuilder.speedFactor = 4;
-
         disks.swap.partition = {
           path = "/dev/disk/by-label/swap";
         };

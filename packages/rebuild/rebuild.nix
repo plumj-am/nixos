@@ -3,7 +3,7 @@
   perSystem =
     { pkgs, lib, ... }:
     let
-      inherit (lib.attrsets) mapAttrs unionOfDisjoint;
+      inherit (lib.attrsets) mapAttrs;
       inherit (lib.meta) getExe;
       inherit (lib.strings) toJSON;
 
@@ -20,11 +20,7 @@
             const PROFILE = "/nix/var/nix/profiles/system"
 
             def class-of [host: string] {
-              let known = r###'${
-                (mapAttrs (_: _: "nixos") <| self.nixosConfigurations or { })
-                |> unionOfDisjoint (mapAttrs (_: _: "darwin") <| self.darwinConfigurations or { })
-                |> toJSON
-              }'### | from json
+              let known = r###'${lib.hosts |> mapAttrs (_: host: host.class) |> toJSON}'### | from json
 
               if ($host not-in ($known | columns)) {
                 error make $"unknown host ($host); known hosts: ($known | columns | str join ', ')"

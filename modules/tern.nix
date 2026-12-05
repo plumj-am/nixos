@@ -26,9 +26,6 @@
       monoFontBold = "${theme.font.mono.name} Medium,${theme.font.monoFallback.name} Medium";
     in
     {
-      # Marks this host for every other host's `tern remote` host list.
-      tern.installed = true;
-
       # No unfree allowlist: the package opens its own gate, since a host's
       # `unfree.allowedNames` never reaches a flake-level derivation.
       #
@@ -397,11 +394,8 @@
             };
           };
 
-          # The hosts `tern remote` offers to attach to: every other host that
-          # includes this module, read from the marker each one sets. The marker is
-          # a constant, and only this list reads it, so evaluating another host's
-          # configuration stops at that option instead of recursing into its copy
-          # of this list.
+          # The hosts `tern remote` offers to attach to: every other host with
+          # `tern = true` in `libs/hosts.nix`, avoiding cross-host evaluation.
           xdg.config.files."tern/hosts".text =
             concatLines
             <| filter (name: name != osConfig.networking.hostName && lib.hosts.${name}.tern)

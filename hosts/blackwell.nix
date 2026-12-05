@@ -18,8 +18,6 @@ in
       ];
 
       systemInfo = {
-        # distributedBuilder.speedFactor = 1;
-
         disks.swap.file = {
           path = "/swapfile";
           size = 1024 * 2;

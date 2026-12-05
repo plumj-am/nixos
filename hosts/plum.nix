@@ -40,8 +40,6 @@ in
       tern.remote.linger = true;
 
       systemInfo = {
-        distributedBuilder.speedFactor = 3;
-
         disks.swap.file = {
           path = "/swapfile";
           size = 1024 * 8;

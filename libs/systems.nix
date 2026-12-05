@@ -9,16 +9,18 @@ let
   # the secret files are discovered so a host without one stays evaluable.
   hostModule =
     class: hostName:
+    { config, ... }:
     let
+      hostMeta = self.hosts.${hostName};
       hostSecrets = ../secrets + "/${hostName}";
       perHostStoreKey = hostSecrets + "/nix-store-key.yaml";
       legacyStoreKeys = ../secrets/all/nix-store-keys.yaml;
-      hasStoreKey = self.hosts.${hostName}.storePublicKey != null;
+      hasStoreKey = hostMeta.storePublicKey != null;
       facterReport = ../hosts/facter + "/${hostName}.json";
     in
     {
       networking.hostName = hostName;
-      nixpkgs.hostPlatform = mkDefault self.hosts.${hostName}.system;
+      nixpkgs.hostPlatform = mkDefault hostMeta.system;
       # TODO: Maybe this shouldn't be here?
       system.stateVersion = mkDefault (if class == "darwin" then 6 else "26.05");
 
@@ -41,6 +43,22 @@ let
             key = hostName;
           };
         };
+    }
+    // optionalAttrs (class == "nixos") {
+      assertions = [
+        {
+          assertion = (hostMeta.speedFactor != null) == (config.users.users ? build);
+          message = "libs/hosts.nix (${hostName}.speedFactor) is out of sync with the distributed-builder module import.";
+        }
+        {
+          assertion = (hostMeta.evixWorkers > 0) == (config.systemd.services ? evix-worker);
+          message = "libs/hosts.nix (${hostName}.evixWorkers) is out of sync with the evix-worker module import.";
+        }
+        {
+          assertion = hostMeta.tern == (config.hjem.users.jam.xdg.config.files ? "tern/hosts");
+          message = "libs/hosts.nix (${hostName}.tern) is out of sync with the tern module import.";
+        }
+      ];
     }
     // optionalAttrs (class == "nixos" && pathExists facterReport) {
       hardware.facter.reportPath = facterReport;

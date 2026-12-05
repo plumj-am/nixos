@@ -33,8 +33,6 @@ in
       networking.domain = "plumj.am";
 
       systemInfo = {
-        distributedBuilder.speedFactor = 5;
-
         disks.swap.file = {
           path = "/swapfile";
           size = 1024 * 32;
