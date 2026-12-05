@@ -162,27 +162,7 @@
         runHook postInstall
       '';
 
-      # Fixed-output steps do not need a second nixpkgs import: the unfree gate
-      # runs when `mkDerivation` sees an unfree `meta.license`. A local
-      # fixed-output derivation accepts the pre-added store path and prints the
-      # same instructions when it is missing.
-      requireFile =
-        {
-          name,
-          hash,
-          message,
-        }:
-        pkgs.runCommand name
-          {
-            outputHash = hash;
-            outputHashMode = "flat";
-            preferLocalBuild = true;
-            allowSubstitutes = false;
-          }
-          ''
-            printf '%s' ${lib.escapeShellArg message} >&2
-            exit 1
-          '';
+      inherit (import ../_lib.nix { inherit lib pkgs; }) markUnfree requireFile;
 
     in
     {
@@ -257,11 +237,6 @@
             };
           };
         in
-        drv
-        // {
-          meta = drv.meta // {
-            license = lib.licenses.unfree;
-          };
-        };
+        markUnfree drv;
     };
 }

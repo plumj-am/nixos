@@ -4,31 +4,10 @@
     let
       inherit (lib.attrsets) attrValues;
       inherit (lib.lists) singleton;
+      inherit (import ../_lib.nix { inherit lib pkgs; }) markUnfree requireFile;
 
       # `head.fontRevision` of both faces: 131334 / 65536 = 2.004.
       version = "2.004";
-
-      # A fixed-output derivation accepts the pre-added store path and prints
-      # the instructions when it is missing. The unfree gate only fires when
-      # `mkDerivation` sees an unfree `meta.license`, so no second nixpkgs
-      # import is needed.
-      requireFile =
-        {
-          name,
-          hash,
-          message,
-        }:
-        pkgs.runCommand name
-          {
-            outputHash = hash;
-            outputHashMode = "flat";
-            preferLocalBuild = true;
-            allowSubstitutes = false;
-          }
-          ''
-            printf '%s' ${lib.escapeShellArg message} >&2
-            exit 1
-          '';
 
       # Berkeley Mono is a paid font from https://usgraphics.com and neither it
       # nor the Nerd Fonts patch may be redistributed. The owner adds each
@@ -98,11 +77,6 @@
             };
           };
         in
-        drv
-        // {
-          meta = drv.meta // {
-            license = lib.licenses.unfree;
-          };
-        };
+        markUnfree drv;
     };
 }
