@@ -309,7 +309,7 @@
           sendemail.enable = false;
         };
 
-        replicationSettings = (mkIf <| elem builtinPlugins <| singleton "replication") {
+        replicationSettings = (mkIf <| elem "replication" builtinPlugins) {
           gerrit.replicateOnStartup = true;
           replication.updateRefErrorMaxRetries = 3;
           remote.forgejo = {
