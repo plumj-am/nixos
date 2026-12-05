@@ -14,19 +14,22 @@
       inherit (config) theme;
 
       colorScheme = if theme.isDark then "'prefer-dark'" else "'prefer-light'";
+      gtkThemeName = if theme.isDark then "Gruvbox-Dark" else "Adwaita";
+      iconThemeName = if theme.isDark then "Gruvbox-Plus-Dark" else "Papirus-Light";
+      qtStyleName = if theme.isDark then "adwaita-dark" else "adwaita";
 
       gtkCommon = # ini
         ''
           gtk-font-name=${theme.font.sans.name} ${toString theme.font.size.normal}
-          gtk-theme-name=${theme.gtk.name}
-          gtk-icon-theme-name=${theme.icons.name}
+          gtk-theme-name=${gtkThemeName}
+          gtk-icon-theme-name=${iconThemeName}
         '';
 
       gtk2 = # ini
         ''
           gtk-font-name="${theme.font.sans.name} ${toString theme.font.size.normal}"
-          gtk-theme-name="${theme.gtk.name}"
-          gtk-icon-theme-name="${theme.icons.name}"
+          gtk-theme-name="${gtkThemeName}"
+          gtk-icon-theme-name="${iconThemeName}"
         '';
 
       gtk3 = # ini
@@ -59,8 +62,8 @@
       qt = {
         enable = true;
 
-        style = config.theme.qt.name;
-        platformTheme = config.theme.qt.platformTheme;
+        style = qtStyleName;
+        platformTheme = "gnome";
       };
 
       programs.dconf = {
@@ -92,6 +95,10 @@
 
       environment.systemPackages = [
         pkgs.bibata-cursors
+        pkgs.gnome-themes-extra
+        pkgs.gruvbox-dark-gtk
+        pkgs.gruvbox-plus-icons
+        pkgs.papirus-icon-theme
       ];
 
       environment.sessionVariables = {

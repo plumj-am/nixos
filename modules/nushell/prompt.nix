@@ -51,7 +51,7 @@
           xdg.config.files."nushell/config.nu".text = "source ${
             pkgs.writeText "nushell-prompt.nu" # nu
               ''
-                use std/config [${theme.apps.nushell.dark} ${theme.apps.nushell.light}]
+                use std/config [dark-theme light-theme]
 
                 mkdir $"($nu.cache-dir)"
 
@@ -93,16 +93,16 @@
                   $env.THEME_MODE = (if $dark { "dark" } else { "light" })
                   $env.THEME_APPLIED = $state
                   $env.THEME_COLORS = ($THEME_FALLBACK.colors | merge ($state.colors? | default { }))
-                  $env.THEME_BAT = (if $dark { "${theme.apps.bat.dark}" } else { "${theme.apps.bat.light}" })
+                  $env.THEME_BAT = (if $dark { "gruvbox-dark" } else { "gruvbox-light" })
                   $env.config.color_config = (if $dark {
-                    ${theme.apps.nushell.dark}
+                    dark-theme
                   } else {
-                    ${theme.apps.nushell.light}
+                    light-theme
                   })
                   $env.LS_COLORS = (${getExe pkgs.vivid} generate (if $dark {
-                    "${theme.apps.vivid.dark}"
+                    "gruvbox-dark"
                   } else {
-                    "${theme.apps.vivid.light}"
+                    "gruvbox-light"
                   }))
                 }
 

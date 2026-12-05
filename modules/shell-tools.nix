@@ -16,8 +16,9 @@
       inherit (config) theme;
 
       bat = getExe pkgs.bat;
+      batTheme = if theme.isDark then "gruvbox-dark" else "gruvbox-light";
       less = getExe pkgs.less;
-      pager = "${bat} --plain --theme ${theme.bat}";
+      pager = "${bat} --plain --theme ${batTheme}";
 
       variables = {
         MANPAGER = pager;

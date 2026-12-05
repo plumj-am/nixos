@@ -72,7 +72,9 @@
                   # definition to follow the live theme (`$env.THEME_BAT` is set
                   # by nushell-prompt.nu).
                   lib.optionalString (!(aliases' ? cat)) ''
-                    def --wrapped cat [...args] { ${getExe pkgs.bat} --theme ($env.THEME_BAT? | default "${theme.bat}") ...$args }
+                    def --wrapped cat [...args] { ${getExe pkgs.bat} --theme ($env.THEME_BAT? | default "${
+                      if theme.isDark then "gruvbox-dark" else "gruvbox-light"
+                    }") ...$args }
                   ''
                 }
                 ${lib.concatStringsSep "\n" (lib.mapAttrsToList (name: val: "alias ${name} = ${val}") aliases')}

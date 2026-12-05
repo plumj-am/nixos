@@ -64,7 +64,7 @@
           "mitos/config.toml" = {
             generator = pkgs.writers.writeTOML "mitos-config.toml";
             value = {
-              theme = theme.mitos;
+              theme = if theme.isDark then "gruvbox_dark_hard" else "gruvbox_light_hard";
 
               editor = {
                 border-style = "plain";

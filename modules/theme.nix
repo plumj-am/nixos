@@ -4,10 +4,7 @@
   ...
 }:
 let
-  inherit (lib.attrsets)
-    genAttrs
-    mapAttrs
-    ;
+  inherit (lib.attrsets) mapAttrs;
 
   gruvboxColors = {
     dark = {
@@ -153,70 +150,11 @@ let
           normal = 8;
         };
       };
-
-      apps = {
-        vivid = {
-          dark = "gruvbox-dark";
-          light = "gruvbox-light";
-        };
-
-        nushell = {
-          dark = "dark-theme";
-          light = "light-theme";
-        };
-
-        mitos = {
-          dark = "gruvbox_dark_hard";
-          light = "gruvbox_light_hard";
-        };
-
-        bat = {
-          dark = "gruvbox-dark";
-          light = "gruvbox-light";
-        };
-
-        gtk = {
-          dark = {
-            name = "Gruvbox-Dark";
-            package = pkgs.gruvbox-dark-gtk;
-          };
-          light = {
-            name = "Adwaita";
-            package = pkgs.gnome-themes-extra;
-          };
-        };
-
-        qt = {
-          dark = {
-            name = "adwaita-dark";
-            platformTheme = "gnome";
-          };
-          light = {
-            name = "adwaita";
-            platformTheme = "gnome";
-          };
-        };
-
-        icons = {
-          dark = {
-            name = "Gruvbox-Plus-Dark";
-            package = pkgs.gruvbox-plus-icons;
-          };
-          light = {
-            name = "Papirus-Light";
-            package = pkgs.papirus-icon-theme;
-          };
-        };
-      };
-
-      getAppTheme = program: apps.${program}.${variant};
     in
     {
       inherit
-        apps
         colors
         designSystem
-        getAppTheme
         isDark
         palettes
         variant
@@ -232,51 +170,30 @@ in
         inherit pkgs;
         variant = config.themeMode;
       };
-      themedApps = [
-        "icons"
-        "vivid"
-        "nushell"
-        "mitos"
-        "bat"
-        "gtk"
-        "qt"
-      ];
     in
     {
       config = {
-        theme =
-          theme.designSystem
-          // {
-            inherit (theme)
-              apps
-              colors
-              isDark
-              palettes
-              variant
-              ;
+        theme = theme.designSystem // {
+          inherit (theme)
+            colors
+            isDark
+            palettes
+            variant
+            ;
 
-            withHash = mapAttrs (_: v: "#${v}") theme.colors;
-          }
-          // genAttrs themedApps theme.getAppTheme;
+          withHash = mapAttrs (_: v: "#${v}") theme.colors;
+        };
       };
     };
 
   flake.nixosModules.desktop = self.nixosModules.theme-config;
-  flake.nixosModules.theme-config =
-    {
-      lib,
-      config,
-      ...
-    }:
-    {
-      imports = [
-        self.nixosModules.theme-variants
-        self.nixosModules.theme-extra-fonts
-        self.nixosModules.theme-extra-scripts
-      ];
-
-      environment.systemPackages = lib.attrsets.collect lib.attrsets.isDerivation config.theme.apps;
-    };
+  flake.nixosModules.theme-config = {
+    imports = [
+      self.nixosModules.theme-variants
+      self.nixosModules.theme-extra-fonts
+      self.nixosModules.theme-extra-scripts
+    ];
+  };
 
   flake.darwinModules.desktop = self.darwinModules.theme-extra-fonts;
 
@@ -340,7 +257,6 @@ in
       fonts.fontconfig.aliases.${mono.name}.accept = singleton monoFallback.name;
     };
 
-  flake.darwinModules.default = self.darwinModules.theme-extra-fonts;
   flake.darwinModules.theme-extra-fonts =
     { pkgs, config, ... }:
     {
