@@ -2,7 +2,12 @@
 {
   flake.nixosModules.desktop = self.nixosModules.graphics;
   flake.nixosModules.graphics =
-    { config, ... }:
+    { lib, config, ... }:
+    let
+      inherit (lib.modules) mkIf;
+
+      isNvidia = config.systemInfo.gpu.vendor == "nVidia Corporation";
+    in
     {
       hardware.graphics = {
         enable = true;
@@ -10,9 +15,9 @@
       };
 
       # For Wayland.
-      services.xserver.videoDrivers = [ "nvidia" ];
+      services.xserver.videoDrivers = mkIf isNvidia [ "nvidia" ];
 
-      hardware.nvidia = {
+      hardware.nvidia = mkIf isNvidia {
         # Enable modesetting (required for Wayland).
         modesetting.enable = true;
 
@@ -31,14 +36,14 @@
       };
 
       # Environment variables for NVIDIA on Wayland.
-      environment.sessionVariables = {
+      environment.sessionVariables = mkIf isNvidia {
         GBM_BACKEND = "nvidia-drm";
         __GLX_VENDOR_LIBRARY_NAME = "nvidia";
 
         WLR_NO_HARDWARE_CURSORS = "1"; # Cursor fix.
       };
 
-      boot.kernelModules = [
+      boot.kernelModules = mkIf isNvidia [
         "nvidia"
         "nvidia_modeset"
         "nvidia_uvm"
