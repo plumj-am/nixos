@@ -49,13 +49,26 @@
 
         systemd.services.headroom = {
           description = "Headroom compression proxy";
-          wantedBy = singleton "default.target";
+          wantedBy = singleton "multi-user.target";
           wants = singleton "network-online.target";
           after = singleton "network-online.target";
           serviceConfig = {
+            DynamicUser = true;
+            StateDirectory = "headroom";
             ExecStart = "${getExe cfg.package} proxy --port ${toString cfg.port} --openai-api-url ${cfg.openaiApiUrl}";
             Restart = "on-failure";
             RestartSec = 5;
+            NoNewPrivileges = true;
+            PrivateDevices = true;
+            PrivateTmp = true;
+            ProtectHome = true;
+            ProtectSystem = "strict";
+            RestrictAddressFamilies = [
+              "AF_UNIX"
+              "AF_INET"
+              "AF_INET6"
+            ];
+            RestrictSUIDSGID = true;
           };
           environment = {
             HEADROOM_BEACON = "off";
