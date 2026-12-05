@@ -7,12 +7,14 @@
 
   flake.nixosModules.s3 =
     {
+      pkgs,
       lib,
       config,
       ...
     }:
     let
       inherit (lib.constants) tailnet;
+      inherit (lib.lists) singleton;
 
       caches = {
         garage = {
@@ -27,6 +29,21 @@
           region = "garage";
         };
       };
+
+      # aws CLI profile for Garage/RustFS. `endpoint_url`, path-style addressing
+      # and SigV4 are mandatory because Garage is not AWS. The checksum settings
+      # stop awscli2 from sending optional `x-amz-checksum-*` headers and
+      # `x-amz-checksum-mode`, which Garage does not use.
+      awsConfigFile = pkgs.writeText "aws-s3-config" ''
+        [profile ${caches.garage.alias}]
+        region = ${caches.garage.region}
+        endpoint_url = http://${caches.garage.endpoint}
+        s3 =
+            addressing_style = path
+        signature_version = s3v4
+        request_checksum_calculation = when_required
+        response_checksum_validation = when_required
+      '';
     in
     {
       config = {
@@ -36,9 +53,11 @@
           # Rendered by sops-nix under /run/secrets/rendered;
           # group-readable so every S3 consumer can share one file.
           credentialsFile = config.sops.templates."s3-credentials".path;
+          configFile = toString awsConfigFile;
         };
 
         users.groups.s3 = { };
+        users.users.jam.extraGroups = singleton "s3";
 
         sops.secrets = {
           "s3/garage/access-key".sopsFile = ../secrets/all/s3.yaml;
@@ -67,79 +86,68 @@
     }:
     let
       inherit (lib.attrsets) optionalAttrs;
-      inherit (lib.lists) optional;
-      inherit (lib.meta) getExe;
+      inherit (lib.lists) singleton;
       inherit (config.s3.caches) garage;
       inherit (config.sops) secrets;
 
       s3SharedArgs = "&priority=43&multipart-upload=true&multipart-threshold=50M&multipart-chunk-size=10M";
 
-      garageAlias = garage.alias;
-      garageBucket = garage.bucket;
-      garageEndpoint = garage.endpoint;
-      garageRegion = garage.region;
-      garageS3Cache = "s3://${garageBucket}?endpoint=http://${garageEndpoint}&profile=${garageAlias}&region=${garageRegion}${s3SharedArgs}";
+      garageS3Cache = "s3://${garage.bucket}?endpoint=http://${garage.endpoint}&profile=${garage.alias}&region=${garage.region}${s3SharedArgs}";
+    in
+    {
+      environment.systemPackages = singleton pkgs.awscli2;
 
-      setupAwsCreds = pkgs.writeShellScriptBin "setup-aws-creds" ''
+      # Declaratively link the rendered S3 config and sops credentials into
+      # root's and jam's ~/.aws directories instead of copying them at boot.
+      systemd.tmpfiles.rules = [
+        "d ${config.users.users.jam.home}/.aws 0700 jam users -"
+        "L+ ${config.users.users.jam.home}/.aws/config - - - - ${config.s3.configFile}"
+        "L+ ${config.users.users.jam.home}/.aws/credentials - - - - ${config.s3.credentialsFile}"
+        "d /root/.aws 0700 root root -"
+        "L+ /root/.aws/config - - - - ${config.s3.configFile}"
+        "L+ /root/.aws/credentials - - - - ${config.s3.credentialsFile}"
+      ];
+
+      systemd.services.nix-daemon.environment = {
+        AWS_CONFIG_FILE = config.s3.configFile;
+        AWS_SHARED_CREDENTIALS_FILE = config.s3.credentialsFile;
+      };
+
+      nix.settings = {
+        extra-substituters = [
+          garageS3Cache
+        ];
+
+        extra-trusted-public-keys = builtins.filter (key: key != null) (
+          builtins.attrValues (builtins.mapAttrs (_: host: host.storePublicKey) lib.hosts)
+        );
+      }
+      // optionalAttrs (secrets ? nix-store-key) {
+        secret-key-files = secrets.nix-store-key.path;
+      };
+    };
+
+  flake.nixosModules.garage = self.nixosModules.s3-cache-bootstrap;
+  flake.nixosModules.rustfs = self.nixosModules.s3-cache-bootstrap;
+  flake.nixosModules.s3-cache-bootstrap =
+    {
+      pkgs,
+      lib,
+      config,
+      ...
+    }:
+    let
+      inherit (lib.lists) optional;
+      inherit (lib.meta) getExe;
+      inherit (config.s3.caches) garage;
+
+      bootstrapScript = pkgs.writeShellScriptBin "s3-cache-bootstrap" ''
         set -euo pipefail
 
-        dir=$1
-        user=$2
-        group=$3
-        mkdir -p "$dir"
-
-        garageAccessKey=$(cat ${secrets."s3/garage/access-key".path})
-        garageSecretKey=$(cat ${secrets."s3/garage/secret-key".path})
-
-        # Idempotent: rewrite the credentials file only when its content
-        # differs from what we would write (e.g. after secret rotation),
-        # so an unchanged setup is a no-op.
-        wanted=$(mktemp)
-        trap 'rm -f "$wanted"' EXIT
-        cat > "$wanted" <<EOF
-        [${garageAlias}]
-        aws_access_key_id=$garageAccessKey
-        aws_secret_access_key=$garageSecretKey
-        region=${garageRegion}
-        EOF
-
-        if [ ! -f "$dir/credentials" ] || [ "$(md5sum "$wanted" | cut -d' ' -f1)" != "$(md5sum "$dir/credentials" | cut -d' ' -f1)" ]; then
-          install -m 600 -o $user -g $group "$wanted" "$dir/credentials"
-        fi
-      '';
-
-      # aws CLI profile for Garage. `endpoint_url`, path-style addressing and
-      # SigV4 are mandatory because Garage is not AWS. The checksum settings
-      # stop awscli2 from sending optional `x-amz-checksum-*` headers and
-      # `x-amz-checksum-mode`, which Garage does not use.
-      setupAws = pkgs.writeShellScriptBin "setup-aws" ''
-        set -euo pipefail
-
-        config_dir=$1
-        mkdir -p "$config_dir"
-        export AWS_CONFIG_FILE="$config_dir/config"
-        export AWS_SHARED_CREDENTIALS_FILE="$config_dir/credentials"
+        export AWS_CONFIG_FILE="${config.s3.configFile}"
+        export AWS_SHARED_CREDENTIALS_FILE="${config.s3.credentialsFile}"
 
         aws=${getExe pkgs.awscli2}
-
-        # Idempotent: rewrite the profile only when its content differs from
-        # what we would write, so an unchanged setup is a no-op.
-        wanted=$(mktemp)
-        trap 'rm -f "$wanted"' EXIT
-        cat > "$wanted" <<EOF
-        [profile ${garageAlias}]
-        region = ${garageRegion}
-        endpoint_url = http://${garageEndpoint}
-        s3 =
-            addressing_style = path
-        signature_version = s3v4
-        request_checksum_calculation = when_required
-        response_checksum_validation = when_required
-        EOF
-
-        if [ ! -f "$AWS_CONFIG_FILE" ] || [ "$(md5sum "$wanted" | cut -d' ' -f1)" != "$(md5sum "$AWS_CONFIG_FILE" | cut -d' ' -f1)" ]; then
-          install -m 600 "$wanted" "$AWS_CONFIG_FILE"
-        fi
 
         # Ensure a 14-day expiry rule. `put-bucket-lifecycle-configuration`
         # replaces the whole policy, and the bucket carries unrelated rules
@@ -149,14 +157,15 @@
         current=$(mktemp)
         failure=$(mktemp)
         merged=$(mktemp)
-        trap 'rm -f "$wanted" "$current" "$failure" "$merged"' EXIT
+        nix_cache_info=$(mktemp)
+        trap 'rm -f "$current" "$failure" "$merged" "$nix_cache_info"' EXIT
 
         put_rule() {
-          $aws s3api put-bucket-lifecycle-configuration --profile ${garageAlias} --bucket ${garageBucket} \
+          $aws s3api put-bucket-lifecycle-configuration --profile ${garage.alias} --bucket ${garage.bucket} \
             --lifecycle-configuration "file://$merged" || true
         }
 
-        if $aws s3api get-bucket-lifecycle-configuration --profile ${garageAlias} --bucket ${garageBucket} \
+        if $aws s3api get-bucket-lifecycle-configuration --profile ${garage.alias} --bucket ${garage.bucket} \
           > "$current" 2> "$failure"; then
           if ! ${getExe pkgs.jq} -e '.Rules[]? | select(.Expiration.Days == 14)' "$current" >/dev/null; then
             ${getExe pkgs.jq} \
@@ -171,24 +180,9 @@
             > "$merged"
           put_rule
         else
-          echo "s3-setup: cannot read lifecycle policy of ${garageBucket}; leaving it unchanged" >&2
+          echo "s3-cache-bootstrap: cannot read lifecycle policy of ${garage.bucket}; leaving it unchanged" >&2
         fi
-      '';
 
-      setupScript = pkgs.writeShellScriptBin "s3-setup" ''
-        set -eu
-
-        # jam
-        ${getExe setupAwsCreds} ${config.users.users.jam.home}/.aws jam users
-        ${getExe setupAws} ${config.users.users.jam.home}/.aws
-        chown -R jam:users ${config.users.users.jam.home}/.aws
-
-        # root
-        ${getExe setupAwsCreds} /root/.aws root root
-        ${getExe setupAws} /root/.aws
-
-        nix_cache_info=$(mktemp)
-        trap 'rm -f "$nix_cache_info"' EXIT
         cat > "$nix_cache_info" << EOF
         StoreDir: /nix/store
         WantMassQuery: 1
@@ -197,51 +191,32 @@
 
         # Idempotent upload: push nix-cache-info only when the remote
         # object is missing or its content differs.
-        aws=${getExe pkgs.awscli2}
-        export AWS_CONFIG_FILE=/root/.aws/config
-        export AWS_SHARED_CREDENTIALS_FILE=/root/.aws/credentials
         upload_if_changed() {
           local key=$1
           local remote_hash
-          if remote_hash=$($aws s3 cp "s3://${garageBucket}/$key" - --profile ${garageAlias} --only-show-errors | md5sum | cut -d' ' -f1) \
+          if remote_hash=$($aws s3 cp "s3://${garage.bucket}/$key" - --profile ${garage.alias} --only-show-errors | md5sum | cut -d' ' -f1) \
             && [ "$remote_hash" = "$(md5sum "$nix_cache_info" | cut -d' ' -f1)" ]; then
             return 0
           fi
-          $aws s3 cp "$nix_cache_info" "s3://${garageBucket}/$key" --profile ${garageAlias} --only-show-errors
+          $aws s3 cp "$nix_cache_info" "s3://${garage.bucket}/$key" --profile ${garage.alias} --only-show-errors
         }
 
         upload_if_changed nix-cache-info
-
-        echo "S3 setup complete."
-        echo "  Garage Bucket: ${garageAlias}"
-        echo "  Garage Endpoint: ${garageEndpoint}"
-        echo "  Garage Substituter: ${garageS3Cache}"
       '';
     in
     {
-      environment.systemPackages = [
-        pkgs.awscli2
-        setupAwsCreds
-        setupAws
-        setupScript
-      ];
+      key = "nixosModules.s3-cache-bootstrap";
 
-      systemd.tmpfiles.rules = [
-        "d ${config.users.users.jam.home}/.aws 0700 jam users -"
-        "d /root/.aws 0700 root root -"
-      ];
-
-      systemd.services.s3-setup = {
-        description = "S3 credential & cache setup";
+      systemd.services.s3-cache-bootstrap = {
+        description = "S3 binary cache bucket lifecycle and metadata bootstrap";
         after = [
           "network.target"
           "sops-install-secrets.service"
         ]
-        ++ optional (config.s3.backend == "rustfs") "rustfs-bootstrap.service";
+        ++ optional config.services.garage.enable "garage-bootstrap.service"
+        ++ optional config.rustfs.enable "rustfs-bootstrap.service";
         wantedBy = [ "multi-user.target" ];
 
-        # Absolute tool paths live in the scripts; PATH only backs the shell
-        # builtins they use.
         path = [
           pkgs.awscli2
           pkgs.uutils-coreutils-noprefix
@@ -250,22 +225,9 @@
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
-          ExecStart = getExe setupScript;
+          ExecStart = getExe bootstrapScript;
           TimeoutStartSec = "60s";
         };
-      };
-
-      nix.settings = {
-        extra-substituters = [
-          garageS3Cache
-        ];
-
-        extra-trusted-public-keys = builtins.filter (key: key != null) (
-          builtins.attrValues (builtins.mapAttrs (_: host: host.storePublicKey) lib.hosts)
-        );
-      }
-      // optionalAttrs (secrets ? nix-store-key) {
-        secret-key-files = secrets.nix-store-key.path;
       };
     };
 }

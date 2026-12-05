@@ -38,6 +38,11 @@
           default = "/var/lib/s3/.aws/credentials";
           description = "Shared S3 credentials file";
         };
+        configFile = mkOption {
+          type = str;
+          default = "/var/lib/s3/.aws/config";
+          description = "Shared AWS CLI profile config file for the S3 cache";
+        };
       };
     };
 }

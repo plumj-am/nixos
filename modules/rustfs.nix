@@ -62,8 +62,8 @@
       );
 
       # Creates the buckets and the scoped service account that the rest of
-      # the repo already uses. The s3-setup service (modules/s3.nix) runs
-      # after this and adds nix-cache-info and the 14-day ILM rule.
+      # the repo already uses. The s3-cache-bootstrap service (modules/s3.nix)
+      # runs after this and adds nix-cache-info and the 14-day ILM rule.
       rustfsBootstrap = pkgs.writeShellScript "rustfs-bootstrap" ''
         set -euo pipefail
 
