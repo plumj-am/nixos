@@ -1,4 +1,12 @@
 { self, ... }:
+let
+  evixRemoteTokenSecret = {
+    sopsFile = ../secrets/all/evix.yaml;
+    key = "remote-token";
+    group = "wheel";
+    mode = "0440";
+  };
+in
 {
   # evix evaluates a flake's derivation graph through the Nix C API in worker
   # subprocesses, streams one JSON event per attribute, and keeps the warm
@@ -22,12 +30,7 @@
       imports = [ inputs.evix.nixosModules.default ];
 
       # Clients read the shared remote token.
-      sops.secrets.evix-remote-token = {
-        sopsFile = ../secrets/all/evix.yaml;
-        key = "remote-token";
-        group = "wheel";
-        mode = "0440";
-      };
+      sops.secrets.evix-remote-token = evixRemoteTokenSecret;
 
       # The module puts `evix` and `evixd` in the system profile and runs the
       # daemon as a sandboxed user service on the default socket
@@ -54,6 +57,7 @@
       ...
     }:
     let
+      inherit (lib.constants) evix;
       inherit (lib.meta) getExe;
 
       # The shim adds remote flags to every evaluation subcommand, and
@@ -61,12 +65,7 @@
       upstream = inputs.evix.packages.${pkgs.stdenv.hostPlatform.system}.evix;
     in
     {
-      sops.secrets.evix-remote-token = {
-        sopsFile = ../secrets/all/evix.yaml;
-        key = "remote-token";
-        group = "wheel";
-        mode = "0440";
-      };
+      sops.secrets.evix-remote-token = evixRemoteTokenSecret;
 
       sops.templates."evix-worker-env".content =
         "EVIX_REMOTE_TOKEN=${config.sops.placeholder.evix-remote-token}";
@@ -75,7 +74,7 @@
         description = "evix worker daemon";
         wantedBy = [ "multi-user.target" ];
         serviceConfig = {
-          ExecStart = "${getExe upstream} worker --listen 0.0.0.0:7357";
+          ExecStart = "${getExe upstream} worker --listen 0.0.0.0:${toString evix.port}";
           EnvironmentFile = config.sops.templates."evix-worker-env".path;
           Restart = "on-failure";
           RestartSec = 2;
