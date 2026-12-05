@@ -66,6 +66,7 @@
       ...
     }:
     let
+      inherit (lib.attrsets) optionalAttrs;
       inherit (lib.lists) optional;
       inherit (lib.meta) getExe;
       inherit (config.s3.caches) garage;
@@ -262,7 +263,8 @@
         extra-trusted-public-keys = builtins.filter (key: key != null) (
           builtins.attrValues (builtins.mapAttrs (_: host: host.storePublicKey) lib.hosts)
         );
-
+      }
+      // optionalAttrs (secrets ? nix-store-key) {
         secret-key-files = secrets.nix-store-key.path;
       };
     };

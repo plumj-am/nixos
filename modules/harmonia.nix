@@ -9,7 +9,7 @@
     }:
     let
       inherit (lib.constants) tailnet;
-      inherit (lib.lists) filter singleton;
+      inherit (lib.lists) filter optional;
       inherit (config.networking) hostName;
       inherit (config.sops) secrets;
 
@@ -28,7 +28,7 @@
     {
       services.harmonia.cache = {
         enable = true;
-        signKeyPaths = singleton secrets.nix-store-key.path;
+        signKeyPaths = optional (secrets ? nix-store-key) secrets.nix-store-key.path;
         settings = {
           bind = "[::]:${toString port}";
           workers = 4;

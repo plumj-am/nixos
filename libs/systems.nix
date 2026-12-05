@@ -11,6 +11,9 @@ let
     class: hostName:
     let
       hostSecrets = ../secrets + "/${hostName}";
+      perHostStoreKey = hostSecrets + "/nix-store-key.yaml";
+      legacyStoreKeys = ../secrets/all/nix-store-keys.yaml;
+      hasStoreKey = self.hosts.${hostName}.storePublicKey != null;
       facterReport = ../hosts/facter + "/${hostName}.json";
     in
     {
@@ -29,9 +32,12 @@ let
         // optionalAttrs (pathExists (hostSecrets + "/id.yaml")) {
           id.sopsFile = hostSecrets + "/id.yaml";
         }
-        // {
+        // optionalAttrs (hasStoreKey && pathExists perHostStoreKey) {
+          nix-store-key.sopsFile = perHostStoreKey;
+        }
+        // optionalAttrs (hasStoreKey && !pathExists perHostStoreKey && pathExists legacyStoreKeys) {
           nix-store-key = {
-            sopsFile = ../secrets/all/nix-store-keys.yaml;
+            sopsFile = legacyStoreKeys;
             key = hostName;
           };
         };
