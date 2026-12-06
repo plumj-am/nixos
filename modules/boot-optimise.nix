@@ -4,10 +4,8 @@
   flake.nixosModules.boot-optimise =
     { lib, config, ... }:
     let
-      inherit (lib.attrsets) genAttrs;
       inherit (lib.lists) singleton;
       inherit (lib.modules) mkForce mkIf mkMerge;
-      inherit (lib.trivial) const flip;
       inherit (config.networking) hostName;
     in
     {
@@ -32,13 +30,6 @@
               Unit = "lazy-start.target";
             };
           };
-
-          # Move each service from multi-user.target -> lazy-start.target.
-          # shed is absent: it now starts from the deploy generation, whose
-          # unit orders it after sops-install-secrets.service on its own.
-          systemd.services = flip genAttrs (const { wantedBy = mkForce <| singleton "lazy-start.target"; }) [
-            "s3-setup"
-          ];
 
           # zswap: in-RAM compressed swap. Configured via boot.zswap (kernel
           # params + sysfs watchers) - sysctls under vm.zswap.* don't exist on
