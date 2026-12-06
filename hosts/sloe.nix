@@ -18,6 +18,7 @@ in
         github-runner
         garage
         graft
+        graph
         graphics
         inputs-gcroot
         home-assistant
