@@ -30,6 +30,7 @@ in
         };
         settings.formatter.taplo =
           let
+            # $schema = "https://www.schemastore.org/taplo.json"
             settings = pkgs.writers.writeTOML "taplo.toml" {
               formatting = {
                 align_entries = true;
@@ -64,6 +65,9 @@ in
         settings.formatter.oxfmt =
           let
             configFile = pkgs.writers.writeJSON ".oxfmtrc.json" {
+              "$schema" =
+                "https://raw.githubusercontent.com/oxc-project/oxc/refs/heads/main/npm/oxfmt/configuration_schema.json";
+
               bracketSameLine = true;
               printWidth = 100;
               semi = true;

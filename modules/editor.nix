@@ -32,6 +32,9 @@
       };
 
       oxfmtConfigFile = pkgs.writers.writeJSON ".oxfmtrc.json" {
+        "$schema" =
+          "https://raw.githubusercontent.com/oxc-project/oxc/refs/heads/main/npm/oxfmt/configuration_schema.json";
+
         bracketSameLine = true;
         printWidth = 100;
         proseWrap = "always";
@@ -320,7 +323,8 @@
                       formatter.command = "taplo";
                       formatter.args =
                         let
-                          configFile = (pkgs.formats.toml { }).generate "taplo.toml" {
+                          # $schema = "https://www.schemastore.org/taplo.json"
+                          configFile = pkgs.writers.writeTOML "taplo.toml" {
                             formatting = {
                               align_entries = true;
                               column_width = 100;

@@ -176,6 +176,7 @@
         {
           xdg.config.files."jj/config.toml" = {
             generator = pkgs.writers.writeTOML "jj-config.toml";
+            # $schema = "https://docs.jj-vcs.dev/latest/config-schema.json"
             value = {
               user.name = "plumjam";
               user.email = "git@plumj.am";
@@ -451,6 +452,7 @@
 
         xdg.config.files."jj/config.toml" = {
           generator = mkDefault <| pkgs.writers.writeTOML "jj-config.toml";
+          # $schema = "https://docs.jj-vcs.dev/latest/config-schema.json"
           value = {
             jj-stack.branch_prefix = "jj-stack";
             aliases.stack = [
@@ -592,6 +594,7 @@
       hjemModule = {
         xdg.config.files."jj/config.toml" = {
           generator = mkDefault <| pkgs.writers.writeTOML "jj-config.toml";
+          # $schema = "https://docs.jj-vcs.dev/latest/config-schema.json"
           value = {
             "--scope" = singleton {
               "--when".environments = singleton "JJUI";
@@ -633,6 +636,7 @@
       hjemModule = {
         xdg.config.files."jj/config.toml" = {
           generator = mkDefault <| pkgs.writers.writeTOML "jj-config.toml";
+          # $schema = "https://docs.jj-vcs.dev/latest/config-schema.json"
           value = {
             aliases = {
               resa = [ "resolve-ast" ];
@@ -674,6 +678,7 @@
 
         xdg.config.files."jj/config.toml" = {
           generator = mkDefault <| pkgs.writers.writeTOML "jj-config.toml";
+          # $schema = "https://docs.jj-vcs.dev/latest/config-schema.json"
           value = {
             fsmonitor = {
               backend = "watchman";

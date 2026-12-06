@@ -152,6 +152,7 @@
         ".codex/config.toml" = {
           type = "copy";
           generator = pkgs.writers.writeTOML "codex-config.toml";
+          # $schema = "https://developers.openai.com/codex/config-schema.json"
           value = {
             check_for_update_on_startup = false;
             features.daemon_auto_start = false; # nixpkgs ships no bundled daemon package.
@@ -188,6 +189,7 @@
         name: value:
         nameValuePair ".codex/${name}.config.toml" {
           generator = pkgs.writers.writeTOML "codex-profile-${name}.toml";
+          # $schema = "https://developers.openai.com/codex/config-schema.json"
           inherit value;
         }
       ) profileFiles;

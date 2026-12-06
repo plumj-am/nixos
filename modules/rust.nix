@@ -41,6 +41,7 @@
 
         xdg.config.files."rustfmt/rustfmt.toml" = {
           generator = pkgs.writers.writeTOML "rustfmt-rustfmt.toml";
+          # $schema = "https://www.schemastore.org/rustfmt.json"
           value = {
             attr_fn_like_width = 80;
             condense_wildcard_suffixes = true;
@@ -134,6 +135,7 @@
       hjemModule = {
         files.".cargo/config.toml" = {
           generator = mkDefault <| pkgs.writers.writeTOML "cargo-config.toml";
+          # $schema = "https://www.schemastore.org/cargo-config.json"
           value = {
             build.rustc-wrapper = "kache";
           };

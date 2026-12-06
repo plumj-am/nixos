@@ -85,6 +85,8 @@
           "opencode/opencode.json" = {
             generator = pkgs.writers.writeJSON "opencode-opencode.jsonc";
             value = {
+              "$schema" = "https://opencode.ai/config.json";
+
               autoupdate = false;
               model = modelRefs.big;
               small_model = modelRefs.small;
@@ -253,6 +255,8 @@
           "opencode/tui.json" = {
             generator = pkgs.writers.writeJSON "opencode-tui.jsonc";
             value = {
+              "$schema" = "https://opencode.ai/tui.json";
+
               theme = "gruvbox";
 
               plugin = [

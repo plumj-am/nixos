@@ -414,6 +414,8 @@
             type = "copy";
             generator = pkgs.writers.writeJSON "omp-plugins-package.json";
             value = {
+              "$schema" = "https://raw.githubusercontent.com/mtugb/bun-package-json-schema/main/schema.json";
+
               name = "omp-plugins";
               private = true;
               # Bun blocks install scripts of unlisted deps; node-pty and the
