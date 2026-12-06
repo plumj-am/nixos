@@ -186,6 +186,10 @@
             cache_secret_key_file = secrets."graft/cache/secret_key".path;
           };
 
+          # Share check verdicts and build leases with local `graph check` runs
+          # via the co-located ledger on loopback.
+          graph_ledger.url = "http://127.0.0.1:8027";
+
           nodes.max_retries = 3;
 
           # Sum of the builders actually forwarded to `nix.buildMachines` (the
