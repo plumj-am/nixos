@@ -45,6 +45,14 @@
         "${oxfmtConfigFile}"
       ];
 
+      astGrepLanguageServer = {
+        name = "ast-grep";
+        only-features = [
+          "diagnostics"
+          "code-action"
+        ];
+      };
+
       # nixpkgs' Rust build hook sets AWS_LC_SYS_USE_SYSTEM=1, but upstream's
       # derivation does not list the AWS-LC system library.
       mitosPackage = inputs.mitos.packages.${pkgs.stdenv.hostPlatform.system}.mitos.overrideAttrs (old: {
@@ -213,6 +221,30 @@
                 let
                   languageConfig =
                     name: ext:
+                    let
+                      javascript = elem ext (attrValues oxfmtJsTsLanguages);
+
+                      languageServers =
+                        if ext == "js" then
+                          [
+                            "deno"
+                            astGrepLanguageServer
+                          ]
+                        else if ext == "css" then
+                          [
+                            "vscode-css-language-server"
+                            astGrepLanguageServer
+                          ]
+                        else if ext == "yaml" then
+                          [
+                            "yaml-language-server"
+                            astGrepLanguageServer
+                          ]
+                        else if javascript then
+                          singleton "deno"
+                        else
+                          [ ];
+                    in
                     {
                       inherit name;
                       auto-format = true;
@@ -222,8 +254,8 @@
                         "%{buffer_name}"
                       ];
                     }
-                    // optionalAttrs (elem ext (attrValues oxfmtJsTsLanguages)) {
-                      language-servers = singleton "deno";
+                    // optionalAttrs (languageServers != [ ]) {
+                      language-servers = languageServers;
                     };
 
                   oxfmtLanguages =
@@ -245,10 +277,13 @@
                     {
                       name = "rust";
                       auto-format = true;
-                      language-servers = singleton {
-                        name = "rust-analyzer";
-                        except-features = singleton "inlay-hints";
-                      };
+                      language-servers = [
+                        {
+                          name = "rust-analyzer";
+                          except-features = singleton "inlay-hints";
+                        }
+                        astGrepLanguageServer
+                      ];
                       indent = {
                         tab-width = 3;
                         unit = "   ";
@@ -272,6 +307,7 @@
                       language-servers = [
                         "nil"
                         "schemix"
+                        astGrepLanguageServer
                       ];
                       formatter = {
                         command = "organix";
@@ -317,7 +353,53 @@
                         "--stdin-filepath"
                         "%{buffer_name}"
                       ];
-                      language-servers = singleton "markdown-oxide";
+                      language-servers = [
+                        "markdown-oxide"
+                        astGrepLanguageServer
+                      ];
+                    }
+                    {
+                      name = "bash";
+                      language-servers = [
+                        "bash-language-server"
+                        astGrepLanguageServer
+                      ];
+                    }
+                    {
+                      name = "html";
+                      language-servers = [
+                        {
+                          alternatives = [
+                            "vscode-html-language-server"
+                            "superhtml"
+                          ];
+                        }
+                        astGrepLanguageServer
+                      ];
+                    }
+                    {
+                      name = "python";
+                      language-servers = [
+                        {
+                          alternatives = [
+                            "ty"
+                            "basedpyright"
+                            "pyright"
+                            "pylsp"
+                            "jedi"
+                            "zuban"
+                          ];
+                        }
+                        {
+                          name = "ruff";
+                          only-features = [
+                            "diagnostics"
+                            "code-action"
+                            "format"
+                          ];
+                        }
+                        astGrepLanguageServer
+                      ];
                     }
                     {
                       name = "just";
@@ -370,6 +452,14 @@
                 schemix = {
                   command = "schemix";
                   args = singleton "lsp";
+                };
+                ast-grep = {
+                  command = "ast-grep";
+                  args = singleton "lsp";
+                  required-root-patterns = [
+                    "sgconfig.yml"
+                    "sgconfig.yaml"
+                  ];
                 };
 
                 deno = {
@@ -523,6 +613,9 @@
     }:
     {
       environment.systemPackages = [
+        # Structural linting
+        pkgs.ast-grep
+
         # Rust
         # rust-analyzer is in commonModules/rust.nix
         pkgs.lldb
