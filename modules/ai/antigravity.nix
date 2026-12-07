@@ -48,12 +48,17 @@
             done
           '';
         };
+
+      variables = {
+        AGY_CLI_DISABLE_AUTO_UPDATE = "true";
+        AGY_CLI_AUTO_COMPACT_OVERRIDE = "400000";
+      };
     in
     {
 
       unfree.allowedNames = singleton "antigravity-cli";
 
-      environment.variables.AGY_CLI_DISABLE_AUTO_UPDATE = "true";
+      environment.variables = variables;
 
       environment.systemPackages =
         singleton
@@ -64,7 +69,7 @@
             '';
 
       hjemModule = { config, ... }: {
-        environment.sessionVariables.AGY_CLI_DISABLE_AUTO_UPDATE = "true";
+        environment.sessionVariables = variables;
 
         # XDG spec is dead I guess...
         files.".gemini/antigravity-cli/settings.json" = {
