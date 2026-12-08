@@ -48,7 +48,6 @@
       url = "git+ssh://git@github.com/grove-systems/grove";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.fenix.follows = "fenix";
-      inputs.kache.follows = "kache";
       inputs.flake-parts.follows = "flake-parts";
     };
     helium = {
@@ -59,7 +58,7 @@
       # Not following our nixpkgs: its `pm-packages.nix` patches patchelf for
       # the 0.19.2 header-overlap bug, and the patch cannot apply to the older
       # patchelf our channel pins.
-      url = "github:NousResearch/hermes-agent";
+      url = "github:NousResearch/hermes-agent?ref=refs/tags/v1.0.0";
       inputs.flake-parts.follows = "flake-parts";
       inputs.home-manager.follows = "";
     };
@@ -98,7 +97,7 @@
     };
     # Waiting for this: <https://github.com/NixOS/nixpkgs/pull/576743>
     mitos = {
-      url = "github:mitos-editor/mitos?ref=refs/tags/v0.2.1";
+      url = "github:mitos-editor/mitos?ref=refs/tags/v0.3.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nirinit = {
