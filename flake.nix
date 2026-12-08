@@ -84,16 +84,11 @@
     jujutsu = {
       url = "github:jj-vcs/jj?ref=refs/tags/v0.46.0";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.rust-overlay.follows = "kache/rust-overlay";
+      inputs.rust-overlay.follows = "omp/rust-overlay";
     };
     jj-stack = {
       url = "github:bos/jj-stack?rev=5e7ac3bf753bafeea44d7a91b8fdfffa84e6db6c"; # Track the next release once out (>0.1.8).
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-    kache = {
-      url = "github:kunobi-ninja/kache";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.treefmt-nix.follows = "treefmt";
     };
     # Waiting for this: <https://github.com/NixOS/nixpkgs/pull/576743>
     mitos = {
@@ -126,11 +121,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.nixpkgs-darwin-x64.follows = "nixpkgs";
       inputs.crane.follows = "autolith/crane";
-      inputs.rust-overlay.follows = "kache/rust-overlay";
       inputs.bun2nix.inputs.flake-parts.follows = "flake-parts";
       inputs.bun2nix.inputs.treefmt-nix.follows = "treefmt";
-      inputs.bun2nix-darwin-x64.inputs.flake-parts.follows = "flake-parts";
-      inputs.bun2nix-darwin-x64.inputs.treefmt-nix.follows = "treefmt";
+      # We never build for x86_64-darwin, so the darwin-x64 variant can reuse
+      # the main bun2nix node (its `systems` input is the only difference).
+      inputs.bun2nix-darwin-x64.follows = "omp/bun2nix";
     };
     opencode = {
       url = "github:anomalyco/opencode";
@@ -152,7 +147,7 @@
     rustfs = {
       url = "github:rustfs/rustfs/1.0.5";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.rust-overlay.follows = "kache/rust-overlay";
+      inputs.rust-overlay.follows = "omp/rust-overlay";
     };
     sops = {
       url = "github:Mic92/sops-nix";

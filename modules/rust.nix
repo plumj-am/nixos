@@ -1,15 +1,6 @@
 { self, ... }:
 {
-  flake.nixosModules.desktop.imports = [
-    self.commonModules.rust
-    self.commonModules.kache
-  ];
-
-  flake.darwinModules.desktop.imports = [
-    self.commonModules.rust
-    self.commonModules.kache
-  ];
-
+  flake.commonModules.desktop = self.commonModules.rust;
   flake.commonModules.rust =
     {
       inputs,
@@ -31,9 +22,17 @@
           "rust-std"
           "rust-src"
         ])
+        pkgs.bacon
         pkgs.cargo-binstall
+        pkgs.cargo-careful
+        pkgs.cargo-deny
+        pkgs.cargo-generate
+        pkgs.cargo-machete
         pkgs.cargo-nextest
-        pkgs.sccache
+        pkgs.cargo-outdated
+        pkgs.cargo-workspaces
+        pkgs.evcxr
+        pkgs.kondo
       ];
 
       hjemModule = {
@@ -75,94 +74,17 @@
       };
     };
 
-  flake.commonModules.desktop = self.commonModules.rust-extra-desktop;
-  flake.commonModules.rust-extra-desktop =
+  flake.darwinModules.desktop = self.darwinModules.rust;
+  flake.darwinModules.rust =
     {
       pkgs,
       lib,
-      config,
-      ...
     }:
     let
       inherit (lib.lists) singleton;
-      inherit (lib.modules) mkIf;
       inherit (lib.strings) makeLibraryPath;
     in
     {
-      environment.variables.LIBRARY_PATH =
-        mkIf config.nixpkgs.hostPlatform.isDarwin <| makeLibraryPath <| singleton pkgs.libiconv;
-
-      environment.systemPackages = [
-        pkgs.bacon
-        pkgs.cargo-careful
-        pkgs.cargo-deny
-        pkgs.cargo-generate
-        pkgs.cargo-machete
-        pkgs.cargo-workspaces
-        pkgs.cargo-outdated
-        pkgs.dioxus-cli
-        pkgs.evcxr
-        pkgs.kondo
-      ];
-    };
-
-  flake.commonModules.kache =
-    {
-      inputs,
-      pkgs,
-      lib,
-      ...
-    }:
-    let
-      inherit (lib.lists) singleton;
-      inherit (lib.meta) getExe;
-      inherit (lib.modules) mkBefore mkDefault;
-
-      # The subprocess fixture re-execs the test binary, which does not print
-      # its version line under nixpkgs' cargo test harness.
-      kachePackage =
-        inputs.kache.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs
-          (old: {
-            checkFlags = (old.checkFlags or [ ]) ++ [
-              "--skip=shim_diagnostics::tests::probes_accept_real_or_forwarding_tools_and_stop_bad_chains"
-              "--skip=shim_diagnostics::tests::probes_release_descendants_on_success_and_timeout"
-            ];
-          });
-    in
-    {
-      environment.systemPackages = singleton kachePackage;
-
-      hjemModule = {
-        files.".cargo/config.toml" = {
-          generator = mkDefault <| pkgs.writers.writeTOML "cargo-config.toml";
-          # $schema = "https://www.schemastore.org/cargo-config.json"
-          value = {
-            build.rustc-wrapper = "kache";
-          };
-        };
-
-        xdg.config.files."nushell/config.nu".text =
-          mkBefore
-            # nu
-            ''
-              $env.config.hooks.env_change.PWD = (
-                $env.config.hooks.env_change.PWD? | default [] | append [
-                  {||
-                    $env.KACHE_BASE_DIR = (
-                      try {
-                        ${
-                          getExe inputs.jujutsu.packages.${pkgs.stdenv.hostPlatform.system}.jujutsu
-                        } workspace root err> /dev/null | str trim
-                      } catch { try {
-                        ${getExe pkgs.gitMinimal} rev-parse --show-toplevel err> /dev/null | str trim
-                      } catch {
-                        pwd
-                      }}
-                    )
-                  }
-                ]
-              )
-            '';
-      };
+      environment.variables.LIBRARY_PATH = makeLibraryPath <| singleton pkgs.libiconv;
     };
 }
