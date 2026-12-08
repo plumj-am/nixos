@@ -20,7 +20,7 @@
     {
       imports = singleton inputs.nirinit.nixosModules.nirinit;
 
-      shellAliases.ns = "niri-session";
+      parrot.aliases.ns = "niri-session";
 
       nixpkgs.overlays = [
         # See ./patches/niri-smithay-context-id-fallback.patch

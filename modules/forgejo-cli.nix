@@ -19,7 +19,19 @@
         mode = "600";
       };
 
-      shellAliases.fj = "fj --host https://git.plumj.am";
+      # Elvish functions shadow the command of the same name, so the alias
+      # would call itself there.
+      parrot.aliases.fj = {
+        command = "fj --host https://git.plumj.am";
+        shells = [
+          "bash"
+          "zsh"
+          "fish"
+          "nushell"
+          "tcsh"
+          "xonsh"
+        ];
+      };
 
       environment.systemPackages = singleton pkgs.forgejo-cli;
 

@@ -8,6 +8,7 @@
       ...
     }:
     let
+      inherit (lib.lists) singleton;
       inherit (lib.meta) getExe;
     in
     {
@@ -19,66 +20,55 @@
         }:
         let
           inherit (osConfig) theme;
-
-          # TODO: move to where they are needed
-          aliases = {
-            mp = "mprocs";
-
+        in
+        {
+          # Aliases that need the user's home directory, or only parse in
+          # nushell, stay per-user. Generic aliases live in `modules/parrot.nix`.
+          parrot.aliases = {
             todo = "ms ${config.directory}/notes/todo.md";
             notes = "ms ${config.directory}/notes";
             random = "ms ${config.directory}/notes/random.md";
 
-            rm = "rm --recursive --verbose";
-            cp = "cp --recursive --verbose --progress";
-            mv = "mv --verbose";
-            mk = "mkdir";
+            # These re-invoke the command they shadow. Nushell binds the body
+            # before the alias exists, so that is safe there; fish, tcsh,
+            # xonsh, and elvish recurse.
+            rm = {
+              command = "rm --recursive --verbose";
+              shells = singleton "nushell";
+            };
+            cp = {
+              command = "cp --recursive --verbose --progress";
+              shells = singleton "nushell";
+            };
+            mv = {
+              command = "mv --verbose";
+              shells = singleton "nushell";
+            };
 
-            ls = "eza";
-            sl = "eza";
-            ll = "eza -la";
-            la = "eza -a";
-            lsa = "eza -a";
-            lsl = "eza -l -a";
+            oops = {
+              command = "nix run nixpkgs#sqlite -- ${config.xdg.config.directory}/nushell/history.sqlite3 'DELETE FROM history WHERE rowid IN (SELECT rowid FROM history ORDER BY rowid DESC LIMIT 5);'";
+              shells = singleton "nushell";
+            };
 
-            tree = "eza --tree --git-ignore --group-directories-first";
-
-            oops = "nix run nixpkgs#sqlite -- ${config.xdg.config.directory}/nushell/history.sqlite3 'DELETE FROM history WHERE rowid IN (SELECT rowid FROM history ORDER BY rowid DESC LIMIT 5);'";
-
-            less = "${getExe pkgs.bat} --plain";
-
-            nu-config-reference = "nu -c 'config nu --doc | nu-highlight | bat'";
-
-            # Frequently mistyped:
-            nxi = "nix";
+            nu-config-reference = {
+              command = "nu -c 'config nu --doc | nu-highlight | bat'";
+              shells = singleton "nushell";
+            };
           };
 
-          # `environment.shellAliases` targets POSIX shells. An entry that
-          # re-invokes the command it shadows (`ls = "ls --color=tty"`) is a
-          # parse error in nushell and would take the whole alias file down with
-          # it, so those stay out.
-          inheritableShellAliases = lib.filterAttrs (
-            name: value: (lib.head (lib.splitString " " value)) != name
-          ) osConfig.shellAliases;
-
-          aliases' = aliases // inheritableShellAliases;
-        in
-        {
           xdg.config.files."nushell/config.nu".text =
             # nu
             ''
-              source ${pkgs.writeText "nushell-aliases.nu" ''
-                ${
-                  # Nushell aliases are parsed once, so `cat` has to be a
-                  # definition to follow the live theme (`$env.THEME_BAT` is set
-                  # by nushell-prompt.nu).
-                  lib.optionalString (!(aliases' ? cat)) ''
-                    def --wrapped cat [...args] { ${getExe pkgs.bat} --theme ($env.THEME_BAT? | default "${
-                      if theme.isDark then "gruvbox-dark" else "gruvbox-light"
-                    }") ...$args }
-                  ''
-                }
-                ${lib.concatStringsSep "\n" (lib.mapAttrsToList (name: val: "alias ${name} = ${val}") aliases')}
-              ''}
+              ${
+                # Nushell aliases are parsed once, so `cat` has to be a
+                # definition to follow the live theme (`$env.THEME_BAT` is set
+                # by nushell-prompt.nu).
+                lib.optionalString (!(config.parrot.aliases ? cat)) ''
+                  def --wrapped cat [...args] { ${getExe pkgs.bat} --theme ($env.THEME_BAT? | default "${
+                    if theme.isDark then "gruvbox-dark" else "gruvbox-light"
+                  }") ...$args }
+                ''
+              }
             '';
         };
     };

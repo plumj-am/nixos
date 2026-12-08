@@ -27,7 +27,7 @@
       };
     in
     {
-      shellAliases = {
+      parrot.aliases = {
         jq = "jaq";
         btop = "btm";
         fzf = "sk";

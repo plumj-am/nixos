@@ -82,7 +82,7 @@
       });
     in
     {
-      shellAliases.hx = "ms";
+      parrot.aliases.hx = "ms";
 
       environment.systemPackages = singleton mitosPackage;
 

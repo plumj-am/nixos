@@ -23,7 +23,7 @@
       inherit (lib.meta) getExe;
     in
     {
-      shellAliases.git-graph = ''git log --graph --full-history --pretty=format:"%h%  %d%x20%s"'';
+      parrot.aliases.git-graph = ''git log --graph --full-history --pretty=format:"%h%  %d%x20%s"'';
 
       environment.systemPackages = [
         pkgs.gh

@@ -4,7 +4,7 @@
   flake.commonModules.packages =
     { pkgs, ... }:
     {
-      shellAliases.wrk = "oha";
+      parrot.aliases.wrk = "oha";
 
       environment.systemPackages = [
         pkgs.ast-grep
