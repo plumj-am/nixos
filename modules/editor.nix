@@ -21,7 +21,13 @@
         mapAttrs
         optionalAttrs
         ;
-      inherit (lib.lists) elem singleton;
+      inherit (lib.lists)
+        elem
+        findFirst
+        singleton
+        unique
+        ;
+      inherit (lib.trivial) importTOML;
       inherit (config) theme;
 
       oxfmtJsTsLanguages = {
@@ -55,6 +61,16 @@
           "code-action"
         ];
       };
+
+      # Until this is merged: https://github.com/mitos-editor/mitos/pull/1365
+      mitosLanguages = importTOML (inputs.mitos.outPath + "/languages.toml");
+      starlarkFileTypes =
+        let
+          starlark = findFirst (language: language.name == "starlark") {
+            file-types = [ ];
+          } mitosLanguages.language;
+        in
+        unique (starlark.file-types ++ singleton "sky");
 
       # nixpkgs' Rust build hook sets AWS_LC_SYS_USE_SYSTEM=1, but upstream's
       # derivation does not list the AWS-LC system library.
@@ -436,6 +452,10 @@
                         tab-width = 3;
                         unit = "   ";
                       };
+                    }
+                    {
+                      name = "starlark";
+                      file-types = starlarkFileTypes;
                     }
                   ];
                 in
