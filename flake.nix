@@ -127,10 +127,6 @@
       # the main bun2nix node (its `systems` input is the only difference).
       inputs.bun2nix-darwin-x64.follows = "omp/bun2nix";
     };
-    opencode = {
-      url = "github:anomalyco/opencode";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     plumj-am = {
       url = "github:plumj-am/plumj.am";
       inputs.nixpkgs.follows = "nixpkgs";

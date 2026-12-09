@@ -731,26 +731,6 @@
         "type": "github"
       }
     },
-    "opencode": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796811534,
-        "narHash": "sha256-te/3z2vw6r9RTpZoRB7+Z3/X3etMar2FA4lM/5zMWgc=",
-        "owner": "anomalyco",
-        "repo": "opencode",
-        "rev": "cd317bfd1b912bbd7d1de3dd6e519ce2f57b6fb9",
-        "type": "github"
-      },
-      "original": {
-        "owner": "anomalyco",
-        "repo": "opencode",
-        "type": "github"
-      }
-    },
     "plumj-am": {
       "inputs": {
         "fenix": [
@@ -869,7 +849,6 @@
         "nixos-wsl": "nixos-wsl",
         "nixpkgs": "nixpkgs_3",
         "omp": "omp",
-        "opencode": "opencode",
         "plumj-am": "plumj-am",
         "rex": "rex",
         "rustfs": "rustfs",
