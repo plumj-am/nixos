@@ -7,10 +7,18 @@
       config,
       ...
     }:
+    let
+      inherit (lib.constants) buildMachinesFor;
+      inherit (lib.lists) singleton;
+      inherit (config.networking) hostName;
+    in
     {
       config = {
         nix.distributedBuilds = true;
-        nix.buildMachines = lib.constants.buildMachinesFor config.networking.hostName;
+        nix.buildMachines = buildMachinesFor hostName;
+
+        # Ensure mode is correct, otherwise OpenSSH ignores the key.
+        systemd.tmpfiles.rules = singleton "z /root/.ssh/id 0600 root root -";
       };
     };
 
