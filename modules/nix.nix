@@ -5,23 +5,14 @@
   ...
 }:
 let
-  inherit (lib.attrsets) attrValues filterAttrs mapAttrsToList;
+  inherit (lib.attrsets) filterAttrs mapAttrsToList;
   inherit (lib.constants) tailnet;
-  inherit (lib.lists) filter foldl' head;
   inherit (lib.modules) mkDefault;
   inherit (lib.strings) concatStringsSep;
-  inherit (lib.trivial) const min;
+  inherit (lib.trivial) const;
   inherit (lib.types) isType;
 
   registryMap = inputs |> filterAttrs (const <| isType "flake");
-
-  builderCores =
-    lib.hosts
-    |> attrValues
-    |> filter (host: host.speedFactor != null)
-    |> map (host: host.threads);
-
-  minBuilderCores = if builderCores == [ ] then 0 else foldl' min (head builderCores) builderCores;
 in
 {
   flake.commonModules.default = self.commonModules.nix;
@@ -115,13 +106,7 @@ in
 
         use-cgroups = true;
         max-jobs = "auto";
-        # NIX_BUILD_CORES is not in the drv hash: with `0` Nix substitutes
-        # the builder host's thread count, and rustix (Grove Rust builder)
-        # derives NUM_JOBS from it. The same drv then yields different CA
-        # outputs on hosts with different core counts instead of one shared
-        # output. Pin it to the smallest distributed builder so every builder
-        # agrees.
-        cores = minBuilderCores;
+        cores = 0;
 
         max-silent-time = 1800;
         timeout = 21600;
