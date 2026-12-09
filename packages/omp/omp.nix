@@ -10,7 +10,23 @@
     let
       inherit (lib.meta) getExe;
 
-      omp = inputs.omp.packages.${pkgs.stdenv.hostPlatform.system}.omp;
+      system = pkgs.stdenv.hostPlatform.system;
+      upstream = inputs.omp.packages.${system}.omp;
+      bun2nix = inputs.omp.inputs.bun2nix.packages.${system}.bun2nix;
+
+      # HACK: Upstream's committed `nix/bun.nix` is stale against its own `bun.lock`.
+      rootPackageJson = lib.importJSON "${inputs.omp.outPath}/package.json";
+      patchedDependencies = lib.mapAttrs (_: patch: "${inputs.omp.outPath}/${patch}") (
+        rootPackageJson.patchedDependencies or { }
+      );
+      bunDeps = bun2nix.fetchBunDeps {
+        bunNix = ./_bun.nix;
+        overrides = bun2nix.patchedDependenciesToOverrides { inherit patchedDependencies; };
+      };
+
+      omp = upstream.overrideAttrs (_: {
+        inherit bunDeps;
+      });
     in
     {
       packages.omp-wrapped =
