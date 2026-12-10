@@ -265,27 +265,6 @@
         "type": "github"
       }
     },
-    "garnix-incrementalize": {
-      "inputs": {
-        "nixpkgs": [
-          "grove",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1731087957,
-        "narHash": "sha256-aMKxrcQr6CZlBhtrmOC1GS6gcHacxE71HmBrUTnBngg=",
-        "owner": "garnix-io",
-        "repo": "incrementalize",
-        "rev": "3b21460ce172091482946ea20ef3dcaa4fc0047f",
-        "type": "github"
-      },
-      "original": {
-        "owner": "garnix-io",
-        "repo": "incrementalize",
-        "type": "github"
-      }
-    },
     "gerrit-autosubmit": {
       "inputs": {
         "crane": [
@@ -322,17 +301,16 @@
         "flake-parts": [
           "flake-parts"
         ],
-        "garnix-incrementalize": "garnix-incrementalize",
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1796767925,
-        "narHash": "sha256-koKjZw6IINsC0ZsDU8zTkI3Zh+pzU9htjhkDndO6wRM=",
+        "lastModified": 1796943426,
+        "narHash": "sha256-yYn7k1fry6DNf+/k1w0z+d1t/vAA3m5zc7R/ULmkfKc=",
         "ref": "refs/heads/master",
-        "rev": "618a6e9b9e4ca93368dfeb66e2ce9991fda253b9",
-        "revCount": 2999,
+        "rev": "7b5b0dc22b9d02659565054a3b8be5704a517d87",
+        "revCount": 3037,
         "type": "git",
         "url": "ssh://git@github.com/grove-systems/grove"
       },
