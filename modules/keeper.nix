@@ -1,3 +1,4 @@
+{ self, ... }:
 {
   publicVhosts."grove-keeper.plumj.am" = [ "plum" ];
 
@@ -70,7 +71,7 @@
         nice = null;
         cpuAffinity = null;
 
-        omp.package = inputs.omp.packages.${pkgs.stdenv.hostPlatform.system}.omp;
+        omp.package = self.packages.${pkgs.stdenv.hostPlatform.system}.omp-wrapped;
 
         agent.packages = with pkgs; [
           bash
