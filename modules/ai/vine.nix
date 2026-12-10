@@ -63,11 +63,20 @@
             commandcode = {
               url = "https://api.commandcode.ai/provider/v1";
               order = 10;
+              # Vine ranks model-mapped upstreams above the rest, then by
+              # order. Without a map entry commandcode is only a fallback.
+              model_map."deepseek/deepseek-v4.1-flash" = "deepseek/deepseek-v4.1-flash";
               skip_models = singleton "typesafe/jev";
             };
             commandcode_decision = {
-              url = "https://api.commandcode.ai/provider/v1/systemone";
-              order = 15;
+              # Vine joins the client path onto this base with segment
+              # overlap: base ".../provider/v1" + path "/v1/systemone"
+              # gives ".../provider/v1/systemone", the route the API
+              # answers. Keeping "/systemone" in the base doubles it.
+              url = "https://api.commandcode.ai/provider/v1";
+              # Fallback only: the TypeSafe route is the verified one.
+              order = 25;
+              model_map."typesafe/jev" = "jev-latest";
               only_models = singleton "typesafe/jev";
             };
             typesafe_decision = {

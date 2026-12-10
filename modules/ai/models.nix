@@ -4,6 +4,7 @@
   flake.commonModules.ai-models =
     { lib, ... }:
     let
+      inherit (lib.constants) tailnet;
       inherit (lib.lists) findFirst singleton;
     in
     {
@@ -66,6 +67,9 @@
               xhigh = "high";
               max = "max";
             };
+            # The vine upstreams accept off|low|medium|high|xhigh|max only.
+            # The default off encoding sends "none", which they reject with 400.
+            reasoningDisableMode = "lowest-effort";
             supportsToolChoice = false;
             requiresReasoningContentForToolCalls = true;
             requiresAssistantContentForToolCalls = true;
@@ -214,6 +218,8 @@
         {
           id = "typesafe/jev";
           name = "Typesafe Jev";
+          api = "typesafe";
+          baseUrl = "http://plum.${tailnet}:8023";
           reasoning = false;
           thinking = null;
           inputTypes = [ "text" ];

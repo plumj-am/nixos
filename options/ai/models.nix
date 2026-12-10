@@ -48,6 +48,33 @@
             options = {
               id = mkOption { type = str; };
               name = mkOption { type = str; };
+              # Wire API for a model that is not chat. A chat model leaves
+              # it unset and inherits the provider's OpenAI-compatible API.
+              api = mkOption {
+                type = nullOr (enum [
+                  "openai-completions"
+                  "openai-responses"
+                  "openai-codex-responses"
+                  "azure-openai-responses"
+                  "anthropic-messages"
+                  "bedrock-converse-stream"
+                  "google-generative-ai"
+                  "google-vertex"
+                  "typesafe"
+                  "openrouter-decisions"
+                  "openai-decisions"
+                  "google-decisions"
+                  "workers-ai-systemone"
+                ]);
+                default = null;
+              };
+              # Own base URL for a model that uses another route of the
+              # same host; the typesafe client posts here, then adds
+              # /v1/systemone.
+              baseUrl = mkOption {
+                type = nullOr str;
+                default = null;
+              };
               reasoning = mkOption {
                 type = bool;
                 default = true;
@@ -121,6 +148,24 @@
                     };
                     reasoningEffortMap = mkOption {
                       type = nullOr (attrsOf thinkingLevel);
+                      default = null;
+                    };
+                    # Request shape for a thinking-off call. "none-effort"
+                    # sends reasoning_effort "none", which strict upstreams
+                    # reject; "lowest-effort" sends the lowest level instead.
+                    reasoningDisableMode = mkOption {
+                      type = nullOr (enum [
+                        "omit"
+                        "lowest-effort"
+                        "none-effort"
+                        "openrouter-enabled-false"
+                        "cline-enabled-false"
+                        "venice-disable-thinking"
+                        "zai-thinking-disabled"
+                        "qwen-enable-thinking-false"
+                        "qwen-template-false"
+                        "chat-template-thinking-false"
+                      ]);
                       default = null;
                     };
                     # Request body merged verbatim into every call.
