@@ -67,7 +67,6 @@
             dashboard_url = "https://graft.plumj.am";
             checks_api_enabled = true;
 
-            incrementalize = true;
             cache_url = "http://graft-cache.${tailnet}";
 
             api_token_file = secrets."graft/api/token".path;
