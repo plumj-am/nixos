@@ -84,7 +84,10 @@
               systems = [ "x86_64-linux" ];
               build_timeout_secs = 3600;
               poll_interval_millis = 30000;
-              users = [ "plumjam" ];
+              users = [
+                "plumj-am"
+                "plumjam"
+              ];
             };
 
             fff_hx = {
@@ -108,6 +111,8 @@
               poll_interval_millis = 30000;
               graph_mode = "skip";
               users = [
+                "plumj-am"
+                "grove-keeper"
                 "plumjam"
                 "antteheatta"
               ];
@@ -121,7 +126,10 @@
               systems = [ "x86_64-linux" ];
               build_timeout_secs = 3600;
               poll_interval_millis = 30000;
+              # NOTE: The forge identity, not the dashboard login.
               users = [
+                "plumj-am"
+                "grove-keeper"
                 "plumjam"
                 "antteheatta"
               ];
@@ -140,6 +148,8 @@
               build_timeout_secs = 3600;
               poll_interval_millis = 604800000;
               users = [
+                "plumj-am"
+                "grove-keeper"
                 "plumjam"
                 "antteheatta"
               ];
@@ -160,8 +170,6 @@
 
           oauth = {
             provider = "forgejo";
-            # TODO: This needs to be done better, it's used for determining
-            # which commits to run on as well.
             allowed_users = [
               "plumjam" # Forgejo
               "plumj-am" # GitHub
