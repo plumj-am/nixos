@@ -58,7 +58,11 @@
                   --decrypt
                   $"./secrets/($host)/id.yaml")
                   | from yaml
-                  | get id out> tmp-id-($host).txt
+                  | get id
+                  | str trim
+                  # OpenSSH rejects a PEM key that has no final newline.
+                  | $"($in)\n"
+                  | save --raw --force $"tmp-id-($host).txt"
 
                 print "evaluating the hostPubkey..."
 
