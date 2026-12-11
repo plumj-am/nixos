@@ -23,7 +23,11 @@
         mono_size = 13.0;
         sans_size = 15.0;
 
-        dirs = [ ];
+        # Canopy discovers fontconfig's <dir> entries once and caches them in
+        # ~/.cache/canopy/font-dirs.json.
+        dirs = map (package: "${package}/share/fonts") (
+          config.fonts.packages ++ [ pkgs.dejavu_fonts.minimal ]
+        );
       };
     in
     {
