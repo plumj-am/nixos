@@ -82,7 +82,7 @@
             pickerGrouping = "grouped";
             hideActiveItems = false;
 
-            model = "Gemini 4 Neon (High)";
+            model = "Gemini 4 Neon (Medium)";
 
             agentMode = "auto";
             artifactReviewPolicy = "asks-for-review";
