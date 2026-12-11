@@ -81,14 +81,14 @@
                 # it started keeps its panes.
                 Type = "exec";
                 # No --listen: UDP 8376 on every interface, which only the
-                # tailnet reaches, because the firewall trusts tailscale0
-                # alone. --no-iroh keeps the endpoint id off Stencil's relay:
+                # tailnet reaches, because the firewall trusts ts0 alone.
+                # --relay none keeps the endpoint id off Stencil's relay:
                 # every client reaches this host over the tailnet instead.
                 # No --state-dir either: its default is the config directory,
                 # where the host key clients pin already lives, and
                 # `tern remote doctor --host` reads this line and cannot expand
                 # a specifier.
-                ExecStart = "${getExe flakePackages.tern} remote serve --user --no-iroh";
+                ExecStart = "${getExe flakePackages.tern} remote serve --user --relay none";
                 Restart = "on-failure";
                 RestartSec = 2;
                 # Bad arguments do not fix themselves by restarting.
