@@ -248,7 +248,7 @@
               prefs_width = 440;
 
               agents = {
-                auto_acp = true;
+                auto_acp = false;
                 summon_needs_attention = true;
                 notify_needs_attention = true;
                 notify_turn_finished = true;
