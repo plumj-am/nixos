@@ -12,6 +12,7 @@ in
         server
         web-server
 
+        ai-agents
         distributed-builder
         evix-worker
         forgejo-runner
