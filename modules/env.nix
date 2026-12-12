@@ -38,26 +38,34 @@
             ) osConfig.sessionPath;
           in
           {
-            environment.sessionVariables =
-              variables
-              // optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-                SSH_AUTH_SOCK = "$XDG_RUNTIME_DIR/ssh-agent";
-              };
+            environment.sessionVariables = variables;
 
-            xdg.config.files."nushell/config.nu".text =
-              mkAfter
-                # nu
-                ''
-                  ${
-                    concatMapStringsSep "\n" (
-                      entry: # nu
-                      ''
-                        $env.PATH = ($env.PATH | append "${toString entry}")
-                      ''
-                    )
-                    <| sessionPath
-                  }
-                '';
+            xdg.config.files =
+              optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+                # The user manager does not expand $ variables in
+                # `Environment=`, so a socket path built from
+                # `$XDG_RUNTIME_DIR` there reaches every process as a literal
+                # string and names a socket that never exists. environment.d
+                # expands ${...} against the environment the manager already
+                # has, where pam_systemd set the runtime directory.
+                "environment.d/10-ssh-agent.conf".text = "SSH_AUTH_SOCK=$XDG_RUNTIME_DIR/ssh-agent";
+              }
+              // {
+                "nushell/config.nu".text =
+                  mkAfter
+                    # nu
+                    ''
+                      ${
+                        concatMapStringsSep "\n" (
+                          entry: # nu
+                          ''
+                            $env.PATH = ($env.PATH | append "${toString entry}")
+                          ''
+                        )
+                        <| sessionPath
+                      }
+                    '';
+              };
           };
       };
     };

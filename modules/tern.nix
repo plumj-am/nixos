@@ -55,8 +55,8 @@
         {
           # `tern remote serve` is the network face of the session daemon: a
           # Tern on another machine logs in with a key from
-          # ~/.ssh/authorized_keys and attaches to the sessions this machine
-          # keeps, so its panes outlive the window and the screen.
+          # /etc/ssh/authorized_keys.d/<user> and attaches to the sessions this
+          # machine keeps, so its panes outlive the window and the screen.
           #
           # `tern remote install --user` writes this unit by hand, pinning a
           # store path that `nix store gc` can collect; declare it here so a
@@ -84,11 +84,17 @@
                 # tailnet reaches, because the firewall trusts ts0 alone.
                 # --relay none keeps the endpoint id off Stencil's relay:
                 # every client reaches this host over the tailnet instead.
+                # NixOS writes a user's keys to
+                # /etc/ssh/authorized_keys.d/<user>, not to
+                # ~/.ssh/authorized_keys, and the user-mode policy only lists
+                # keys from the file it is given: without the flag, every
+                # login is refused at hello.
+                #
                 # No --state-dir either: its default is the config directory,
                 # where the host key clients pin already lives, and
                 # `tern remote doctor --host` reads this line and cannot expand
                 # a specifier.
-                ExecStart = "${getExe flakePackages.tern} remote serve --user --relay none";
+                ExecStart = "${getExe flakePackages.tern} remote serve --user --relay none --authorized-keys /etc/ssh/authorized_keys.d/${config.user}";
                 Restart = "on-failure";
                 RestartSec = 2;
                 # Bad arguments do not fix themselves by restarting.
