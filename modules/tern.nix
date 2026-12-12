@@ -362,11 +362,11 @@
 
                 "${prefix}>p" = [ ];
                 "ctrl+shift+left" = [ ];
-                "alt+shift+k" = "previous_tab";
+                "alt+shift+k" = "previous_tab_across_sessions";
 
                 "${prefix}>n" = [ ];
                 "ctrl+shift+right" = [ ];
-                "alt+shift+j" = "next_tab";
+                "alt+shift+j" = "next_tab_across_sessions";
 
                 "${prefix}>ctrl+d" = "split_down";
                 "${prefix}>ctrl+r" = "split_right";
