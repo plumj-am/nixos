@@ -7,7 +7,7 @@
     let
       inherit (pkgs.lib) toJSON;
 
-      inherit (import ./_lib.nix) ideLayout;
+      inherit (import ./_lib.nix) hostlib ideLayout;
 
       # Inlined into the window half: a hook's budget is too small for a file
       # read. New checkouts land in <workspace_root>/<repo>/<workspace-slug>.
@@ -20,6 +20,10 @@
         ide_layout = true;
 
         status_remote = "origin";
+
+        # Override the ssh target per host when the host name is not enough:
+        # { sloe = "jam@sloe"; other = { target = "jam@host"; port = 2222; }; }
+        ssh_targets = { };
       };
 
       settingsLuau = ''
@@ -29,6 +33,7 @@
           post_create = ${toJSON settings.post_create},
           ide_layout = ${if settings.ide_layout then "true" else "false"},
           status_remote = ${toJSON settings.status_remote},
+          ssh_targets = ${toJSON settings.ssh_targets},
         }
       '';
     in
@@ -56,6 +61,8 @@
                   -- !nonstrict
                   ${settingsLuau}
 
+                  ${hostlib}
+
                   ${ideLayout}
 
                   local STATUS_TEMPLATE = table.concat({
@@ -66,15 +73,13 @@
                     'local_bookmarks.map(|b| b.name()).join(" ") ++ "\\n"',
                   })
 
-                  -- Expanded here: a child process gets the tilde literally
+                  -- Kept literal: each host expands ~ against its own home.
                   local workspaceRoot = SETTINGS.workspace_root
-                  if string.sub(workspaceRoot, 1, 2) == "~/" then
-                    workspaceRoot = (tern.getenv("HOME") or "") .. string.sub(workspaceRoot, 2)
-                  end
                   local createBookmark = SETTINGS.create_bookmark
                   local postCreate = SETTINGS.post_create
                   local ideLayoutEnabled = SETTINGS.ide_layout
                   local statusRemote = SETTINGS.status_remote
+                  local sshTargets = SETTINGS.ssh_targets
 
                   local function trim(text)
                     return (string.gsub(text or "", "%s+$", ""))
@@ -125,8 +130,7 @@
 
                   local inflight = 0
 
-                  local jj
-                  local function run_jj(args, opts, on_done)
+                  local function run_jj(host, args, opts, on_done)
                     if type(opts) == "function" then
                       on_done, opts = opts, nil
                     end
@@ -140,7 +144,8 @@
                     if options.timeout_ms == nil then
                       options.timeout_ms = 120000
                     end
-                    tern.process.run(args, options, function(result, cb_cx)
+                    options.ssh_targets = sshTargets
+                    hostlib_run(host, args, options, function(result, cb_cx)
                       if on_done ~= nil then
                         table.insert(reports, { jj_next = on_done, result = result })
                         -- The next step runs the moment the process exits: no settle
@@ -159,51 +164,67 @@
                       end
                     end)
                   end
-                  jj = run_jj
 
-
-                  local function root_of(cwd, cb)
-                    jj({ "jj", "--no-pager", "--ignore-working-copy", "-R", cwd, "workspace", "root" }, function(result)
-                      local root = trim(result.stdout)
-                      if result.status ~= 0 or root == "" then
-                        return nil, cwd
-                      end
-                      return nil, root
-                    end)
-                  end
-
-                local function main_root_of(root)
-                  local pointer = root .. "/.jj/repo"
-                  if not tern.fs.exists(pointer) then
-                    return nil
-                  end
-
-                  local ok, text = pcall(tern.fs.read, pointer)
-                  if ok and text ~= nil then
-                    -- Relative to `<root>/.jj`, not `<root>`
-                    local store = trim(text)
-                    local joined = string.sub(store, 1, 1) == "/" and store or (root .. "/.jj/" .. store)
-
-                    -- Normalised here; tern.fs has no path resolution
-                    local segments = {}
-                    for part in string.gmatch(joined, "[^/]+") do
-                      if part == ".." then
-                        table.remove(segments)
-                      elseif part ~= "." then
-                        table.insert(segments, part)
-                      end
+                local function main_root_of(host, root, cb)
+                  if hostlib_is_local(host) then
+                    local pointer = root .. "/.jj/repo"
+                    if not tern.fs.exists(pointer) then
+                      return cb(nil)
                     end
 
-                    local resolved = "/" .. table.concat(segments, "/")
+                    local ok, text = pcall(tern.fs.read, pointer)
+                    if ok and text ~= nil then
+                      -- Relative to `<root>/.jj`, not `<root>`
+                      local store = trim(text)
+                      local joined = string.sub(store, 1, 1) == "/" and store or (root .. "/.jj/" .. store)
 
+                      -- Normalised here; tern.fs has no path resolution
+                      local segments = {}
+                      for part in string.gmatch(joined, "[^/]+") do
+                        if part == ".." then
+                          table.remove(segments)
+                        elseif part ~= "." then
+                          table.insert(segments, part)
+                        end
+                      end
+
+                      local resolved = "/" .. table.concat(segments, "/")
+
+                      local main = string.match(resolved, "^(.*)/%.jj/repo$")
+                      if main == nil or main == "" then
+                        return cb(nil)
+                      end
+                      return cb(main)
+                    end
+
+                    return cb(root)
+                  end
+
+                  local script = table.concat({
+                    "root=" .. hostlib_quote(root),
+                    "if [ ! -e \"$root/.jj/repo\" ]; then exit 1; fi",
+                    "if [ -d \"$root/.jj/repo\" ]; then printf '%s' \"$root\"; exit 0; fi",
+                    "store=$(cat -- \"$root/.jj/repo\") || exit 1",
+                    "case \"$store\" in",
+                    "  /*) joined=$store ;;",
+                    "  *) joined=$root/.jj/$store ;;",
+                    "esac",
+                    "realpath -m -- \"$joined\"",
+                  }, "\n") .. "\n"
+                  hostlib_sh(host, script, { timeout_ms = 15000, ssh_targets = sshTargets }, function(result)
+                    if result.status ~= 0 then
+                      return cb(nil)
+                    end
+                    local resolved = hostlib_trim(result.stdout)
+                    if resolved == root then
+                      return cb(root)
+                    end
                     local main = string.match(resolved, "^(.*)/%.jj/repo$")
                     if main == nil or main == "" then
-                      return nil
+                      return cb(nil)
                     end
-                    return main
-                  end
-
-                  return root
+                    cb(main)
+                  end)
                 end
 
                   local function repo_name(main_root)
@@ -267,8 +288,9 @@
                     return #leaves > 0
                   end
 
-                  -- Which tab holds the removed workspace: the pane's tab, else the one in that directory.
-                  local function tab_for_workspace(cx, root, pane)
+                  -- Which tab holds the removed workspace: the pane's tab, else the one in
+                  -- that directory on that host.
+                  local function tab_for_workspace(cx, host, root, pane)
                     if pane ~= nil then
                       local from_pane = cx.session:tab_of(pane)
                       if from_pane ~= nil then
@@ -277,28 +299,54 @@
                     end
                     for _, info in ipairs(cx.session:tabs()) do
                       if info.cwd == root then
-                        return info.id
+                        local tab_host = hostlib_host_of_pane(cx, info.pane)
+                        if hostlib_name(tab_host) == hostlib_name(host) then
+                          return info.id
+                        end
                       end
                     end
                     return nil
                   end
 
-                  -- A tab is named repo/workspace.
-                  local function tab_name(root, name)
-                    local main_root = main_root_of(root)
+                  -- A tab is named repo/workspace, or host/repo/workspace when remote.
+                  local function tab_name(host, main_root, name)
                     if main_root == nil then
                       return name
                     end
-                    return repo_name(main_root) .. "/" .. name
+                    local repo = repo_name(main_root)
+                    if hostlib_is_local(host) then
+                      return repo .. "/" .. name
+                    end
+                    return hostlib_name(host) .. "/" .. repo .. "/" .. name
                   end
 
-                  local function open_in(cx, root, name, created)
-                    table.insert(reports, { open = { root = root, name = name, created = created } })
+                  local function open_in(cx, root, name, created, main_root, host)
+                    table.insert(reports, {
+                      open = {
+                        root = root,
+                        name = name,
+                        created = created,
+                        main_root = main_root,
+                        host = host,
+                      },
+                    })
                   end
 
-                  local function rollback(cx, main_root, name, root)
+                  local function rollback(cx, host, main_root, name, root)
+                    local function drop()
+                      hostlib_exists(host, root, function(found)
+                        if not found then
+                          warn(cx, "error", "could not open a tab, so " .. name .. " was rolled back")
+                          return
+                        end
+                        hostlib_rm_rf(host, root, function()
+                          warn(cx, "error", "could not open a tab, so " .. name .. " was rolled back")
+                        end)
+                      end)
+                    end
+
                     local function forget()
-                      jj({
+                      run_jj(host, {
                         "jj",
                         "--no-pager",
                         "--ignore-working-copy",
@@ -312,10 +360,7 @@
                           failed(cx, "forgetting " .. name, result)
                           return
                         end
-                        if tern.fs.exists(root) then
-                          tern.fs.remove(root)
-                        end
-                        warn(cx, "error", "could not open a tab, so " .. name .. " was rolled back")
+                        drop()
                       end)
                     end
 
@@ -324,7 +369,7 @@
                       return
                     end
 
-                    jj({
+                    run_jj(host, {
                       "jj",
                       "--no-pager",
                       "--ignore-working-copy",
@@ -397,8 +442,8 @@
                     )
                   end
 
-                  local function list_workspaces(main_root, cb)
-                    jj({
+                  local function list_workspaces(host, main_root, cb)
+                    run_jj(host, {
                       "jj",
                       "--no-pager",
                       "--ignore-working-copy",
@@ -430,7 +475,7 @@
                           cb(true, items)
                           return
                         end
-                        jj({
+                        run_jj(host, {
                           "jj",
                           "--no-pager",
                           "--ignore-working-copy",
@@ -450,11 +495,11 @@
                     end)
                   end
 
-                local function step_after_add(cx, main_root, name, root, checkout)
-                  open_in(cx, checkout, name, true)
+                local function step_after_add(cx, host, main_root, name, checkout)
+                  open_in(cx, checkout, name, true, main_root, host)
                 end
 
-                local function create(cx, cwd)
+                local function create(cx, cwd, pane, host)
                   ask_prompt(cx, { placeholder = "workspace name" }, function(cx, action, name)
                     if action ~= "ok" or name == nil or name == "" then
                       return
@@ -464,95 +509,100 @@
                       return
                     end
 
-                    jj({ "jj", "--no-pager", "--ignore-working-copy", "-R", cwd, "workspace", "root" }, function(root_result)
+                    run_jj(host, { "jj", "--no-pager", "--ignore-working-copy", "-R", cwd, "workspace", "root" }, function(root_result)
                       local root = trim(root_result.stdout)
                       if root_result.status ~= 0 or root == "" then
                         warn(cx, "error", "not a jj workspace", cwd)
                         return
                       end
-                      local main_root = main_root_of(root)
-                      if main_root == nil then
-                        warn(cx, "error", "could not find the main jj workspace", root)
-                        return
-                      end
-
-                      list_workspaces(main_root, function(ok, items)
-                        if not ok then
+                      main_root_of(host, root, function(main_root)
+                        if main_root == nil then
+                          warn(cx, "error", "could not find the main jj workspace", root)
                           return
                         end
-                        for _, item in ipairs(items) do
-                          if item.name == name then
-                            warn(cx, "error", "jj workspace already exists", name)
+
+                        list_workspaces(host, main_root, function(ok, items)
+                          if not ok then
                             return
                           end
-                        end
-
-                        local checkout = workspaceRoot .. "/" .. repo_name(main_root) .. "/" .. slug(name)
-                        if tern.fs.exists(checkout) then
-                          warn(cx, "error", "checkout path already exists", checkout)
-                          return
-                        end
-
-                        jj({
-                          "jj",
-                          "--no-pager",
-                          "--ignore-working-copy",
-                          "-R",
-                          main_root,
-                          "git",
-                          "fetch",
-                        }, { timeout_ms = 300000 }, function(fetch_result)
-                          if fetch_result.status ~= 0 then
-                            warn(cx, "info", "fetch failed, using the local change", trim(fetch_result.stderr))
-                          end
-
-                          jj({ "mkdir", "-p", "--", checkout }, function(mkdir_result)
-                            if mkdir_result.status ~= 0 then
-                              warn(cx, "error", "could not create " .. checkout, trim(mkdir_result.stderr))
+                          for _, item in ipairs(items) do
+                            if item.name == name then
+                              warn(cx, "error", "jj workspace already exists", name)
                               return
                             end
+                          end
 
-                            jj({
-                              "jj",
-                              "--no-pager",
-                              -- No --ignore-working-copy: this one updates a working copy
-                              "-R",
-                              main_root,
-                              "workspace",
-                              "add",
-                              "--name",
-                              name,
-                              "--revision",
-                              -- heads(trunk() | root()) not @, so a repository with no trunk starts at its root.
-                              "heads(trunk() | root())",
-                              checkout,
-                            }, function(add_result)
-                              if add_result.status ~= 0 then
-                                failed(cx, "jj workspace add " .. name, add_result)
+                          hostlib_expand(host, workspaceRoot, function(expanded)
+                            local checkout = expanded .. "/" .. repo_name(main_root) .. "/" .. slug(name)
+                            hostlib_exists(host, checkout, function(found)
+                              if found then
+                                warn(cx, "error", "checkout path already exists", checkout)
                                 return
                               end
 
-                              if not createBookmark then
-                                step_after_add(cx, main_root, name, root, checkout)
-                                return
-                              end
-
-                              jj({
+                              run_jj(host, {
                                 "jj",
                                 "--no-pager",
                                 "--ignore-working-copy",
                                 "-R",
-                                checkout,
-                                "bookmark",
-                                "create",
-                                name,
-                                "--revision",
-                                "@",
-                              }, function(bookmark_result)
-                                if bookmark_result.status ~= 0 then
-                                  failed(cx, "jj bookmark create " .. name, bookmark_result)
+                                main_root,
+                                "git",
+                                "fetch",
+                              }, { timeout_ms = 300000 }, function(fetch_result)
+                                if fetch_result.status ~= 0 then
+                                  warn(cx, "info", "fetch failed, using the local change", trim(fetch_result.stderr))
                                 end
-                                step_after_add(cx, main_root, name, root, checkout)
+
+                                hostlib_mkdir_p(host, checkout, function(made)
+                                  if not made then
+                                    warn(cx, "error", "could not create " .. checkout)
+                                    return
+                                  end
+
+                                  run_jj(host, {
+                                    "jj",
+                                    "--no-pager",
+                                    -- No --ignore-working-copy: this one updates a working copy
+                                    "-R",
+                                    main_root,
+                                    "workspace",
+                                    "add",
+                                    "--name",
+                                    name,
+                                    "--revision",
+                                    -- heads(trunk() | root()) not @, so a repository with no trunk starts at its root.
+                                    "heads(trunk() | root())",
+                                    checkout,
+                                  }, function(add_result)
+                                    if add_result.status ~= 0 then
+                                      failed(cx, "jj workspace add " .. name, add_result)
+                                      return
+                                    end
+
+                                    if not createBookmark then
+                                      step_after_add(cx, host, main_root, name, checkout)
+                                      return
+                                    end
+
+                                    run_jj(host, {
+                                      "jj",
+                                      "--no-pager",
+                                      "--ignore-working-copy",
+                                      "-R",
+                                      checkout,
+                                      "bookmark",
+                                      "create",
+                                      name,
+                                      "--revision",
+                                      "@",
+                                    }, function(bookmark_result)
+                                      if bookmark_result.status ~= 0 then
+                                        failed(cx, "jj bookmark create " .. name, bookmark_result)
+                                      end
+                                      step_after_add(cx, host, main_root, name, checkout)
+                                    end)
+                                  end)
+                                end)
                               end)
                             end)
                           end)
@@ -562,8 +612,8 @@
                   end)
                 end
 
-                local function open(cx, cwd)
-                  jj({
+                local function open(cx, cwd, pane, host)
+                  run_jj(host, {
                     "jj",
                     "--no-pager",
                     "--ignore-working-copy",
@@ -577,37 +627,42 @@
                       warn(cx, "error", "not a jj workspace", cwd)
                       return
                     end
-                    local main_root = main_root_of(root)
-                    if main_root == nil then
-                      warn(cx, "error", "could not find the main jj workspace", root)
-                      return
-                    end
-
-                    list_workspaces(main_root, function(ok, items)
-                      if not ok then
-                        warn(cx, "error", "jj workspace list failed", main_root)
-                        return
-                      end
-                      if #items == 0 then
-                        warn(cx, "info", "no jj workspaces", main_root)
+                    main_root_of(host, root, function(main_root)
+                      if main_root == nil then
+                        warn(cx, "error", "could not find the main jj workspace", root)
                         return
                       end
 
-                      table.insert(reports, { pick = { items = items, main_root = main_root, current = root } })
+                      list_workspaces(host, main_root, function(ok, items)
+                        if not ok then
+                          warn(cx, "error", "jj workspace list failed", main_root)
+                          return
+                        end
+                        if #items == 0 then
+                          warn(cx, "info", "no jj workspaces", main_root)
+                          return
+                        end
+
+                        table.insert(reports, {
+                          pick = {
+                            items = items,
+                            main_root = main_root,
+                            current = root,
+                            host = host,
+                          },
+                        })
+                      end)
                     end)
                   end)
                 end
 
-                  local function remove(cx, cwd)
-                    -- The pane the command ran from: it holds the tab
-                    -- that the removal closes.
-                    local pane = cx.session:focused()
+                  local function remove(cx, cwd, pane, host)
                     ask_prompt(cx, { placeholder = "remove this jj workspace?" }, function(cx, action)
                       if action ~= "ok" then
                         return
                       end
 
-                      jj({
+                      run_jj(host, {
                         "jj",
                         "--no-pager",
                         "--ignore-working-copy",
@@ -621,90 +676,91 @@
                           warn(cx, "error", "not a jj workspace", cwd)
                           return
                         end
-                        local main_root = main_root_of(root)
-                        if main_root == nil then
-                          warn(cx, "error", "could not find the main jj workspace", root)
-                          return
-                        end
-                        if main_root == root then
-                          warn(cx, "error", "refusing to remove the main jj workspace", root)
-                          return
-                        end
-
-                        jj({
-                          "jj",
-                          "--no-pager",
-                          "--ignore-working-copy",
-                          "-R",
-                          root,
-                          "workspace",
-                          "list",
-                          "-T",
-                          'if(target.current_working_copy(), name ++ "\\n", "")',
-                        }, function(name_result)
-                          local name = trim(name_result.stdout)
-                          if name_result.status ~= 0 or name == "" then
-                            warn(cx, "error", "could not identify the current jj workspace", root)
+                        main_root_of(host, root, function(main_root)
+                          if main_root == nil then
+                            warn(cx, "error", "could not find the main jj workspace", root)
+                            return
+                          end
+                          if main_root == root then
+                            warn(cx, "error", "refusing to remove the main jj workspace", root)
                             return
                           end
 
-                          jj({
+                          run_jj(host, {
                             "jj",
                             "--no-pager",
                             "--ignore-working-copy",
                             "-R",
                             root,
-                            "status",
-                          }, function(status_result)
-                            if status_result.status ~= 0 then
-                              failed(cx, "jj status", status_result)
+                            "workspace",
+                            "list",
+                            "-T",
+                            'if(target.current_working_copy(), name ++ "\\n", "")',
+                          }, function(name_result)
+                            local name = trim(name_result.stdout)
+                            if name_result.status ~= 0 or name == "" then
+                              warn(cx, "error", "could not identify the current jj workspace", root)
                               return
                             end
 
-                            jj({
+                            run_jj(host, {
                               "jj",
                               "--no-pager",
                               "--ignore-working-copy",
                               "-R",
-                              main_root,
-                              "workspace",
-                              "forget",
-                              name,
-                            }, function(forget_result)
-                              if forget_result.status ~= 0 then
-                                failed(cx, "jj workspace forget " .. name, forget_result)
+                              root,
+                              "status",
+                            }, function(status_result)
+                              if status_result.status ~= 0 then
+                                failed(cx, "jj status", status_result)
                                 return
                               end
 
-                              -- Queued: a raw rm callback has no
-                              -- report of its own, so it pumps itself.
-                              tabs[root] = nil
-                              inflight = inflight + 1
-                              table.insert(reports, { close_tab = { root = root, pane = pane } })
-
-                              if not tern.fs.exists(root) then
-                                warn(cx, "success", "forgot " .. name)
-                                return
-                              end
-
-                              tern.process.run({ "rm", "-rf", "--", root }, { timeout_ms = 300000 }, function(rm_result, rm_cx)
-                                if rm_result.status ~= 0 then
-                                  warn(cx, "error", "forgot " .. name .. ", but could not delete its checkout", root)
-                                else
-                                  warn(cx, "success", "removed " .. name, root)
+                              run_jj(host, {
+                                "jj",
+                                "--no-pager",
+                                "--ignore-working-copy",
+                                "-R",
+                                main_root,
+                                "workspace",
+                                "forget",
+                                name,
+                              }, function(forget_result)
+                                if forget_result.status ~= 0 then
+                                  failed(cx, "jj workspace forget " .. name, forget_result)
+                                  return
                                 end
-                                -- Warned before pumping: the toast
-                                -- report must be queued when the
-                                -- pump flushes.
-                                if rm_cx ~= nil then
-                                  pump(rm_cx)
-                                else
-                                  tern.sleep(0):next(function(_, _, fresh)
-                                    if fresh ~= nil then
-                                      pump(fresh)
+
+                                -- Queued: a raw rm callback has no
+                                -- report of its own, so it pumps itself.
+                                tabs[hostlib_key(host, root)] = nil
+                                inflight = inflight + 1
+                                table.insert(reports, {
+                                  close_tab = { host = host, root = root, pane = pane },
+                                })
+
+                                hostlib_exists(host, root, function(found)
+                                  if not found then
+                                    warn(cx, "success", "forgot " .. name)
+                                    return
+                                  end
+
+                                  hostlib_rm_rf(host, root, function(removed)
+                                    if not removed then
+                                      warn(cx, "error", "forgot " .. name .. ", but could not delete its checkout", root)
+                                    else
+                                      warn(cx, "success", "removed " .. name, root)
                                     end
+                                    -- Warned before pumping: the toast
+                                    -- report must be queued when the
+                                    -- pump flushes.
+                                    tern.sleep(0):next(function(_, _, fresh)
+                                      if fresh ~= nil then
+                                        pump(fresh)
+                                      end
+                                    end)
                                   end)
-                                end
+                                end)
                               end)
                             end)
                           end)
@@ -714,12 +770,14 @@
                   end
 
                   local cache = {}
+                  local pane_hosts = {}
 
                   local function status_of(pane)
                     if pane.cwd == nil or pane.cwd == "" then
                       return nil
                     end
-                    local entry = cache[pane.cwd]
+                    local host = pane_hosts[pane.pane]
+                    local entry = cache[hostlib_key(host, pane.cwd)]
                     if type(entry) ~= "table" or entry.segments == nil then
                       return nil
                     end
@@ -756,8 +814,8 @@
                     return { change = (bookmarks ~= nil and bookmarks ~= "") and bookmarks or ("@" .. change), parts = parts, segments = segments, cwd = cwd }
                   end
 
-                  local function read_status(cwd, cb)
-                    jj({
+                  local function read_status(host, cwd, cb)
+                    run_jj(host, {
                       "jj",
                       "--no-pager",
                       "--ignore-working-copy",
@@ -778,8 +836,8 @@
                     end)
                   end
 
-                  local function revset_count(cwd, revset, cb)
-                    jj({
+                  local function revset_count(host, cwd, revset, cb)
+                    run_jj(host, {
                       "jj",
                       "--no-pager",
                       "--ignore-working-copy",
@@ -794,19 +852,19 @@
                     end)
                   end
 
-                  local function with_distance(entry, names, index, done)
+                  local function with_distance(host, entry, names, index, done)
                     if index > #names then
                       done()
                       return
                     end
                     local name = names[index]
                     if name == nil or not string.match(name, "^[%w._/%-]+$") then
-                      with_distance(entry, names, index + 1, done)
+                      with_distance(host, entry, names, index + 1, done)
                       return
                     end
 
-                    revset_count(entry.cwd, name .. "@" .. statusRemote .. ".." .. name, function(ahead)
-                      revset_count(entry.cwd, name .. ".." .. name .. "@" .. statusRemote, function(behind)
+                    revset_count(host, entry.cwd, name .. "@" .. statusRemote .. ".." .. name, function(ahead)
+                      revset_count(host, entry.cwd, name .. ".." .. name .. "@" .. statusRemote, function(behind)
                         local distance = ""
                         if (ahead or 0) > 0 then
                           distance = distance .. "+" .. ahead
@@ -824,56 +882,72 @@
                             table.insert(entry.segments, part)
                           end
                         end
-                        with_distance(entry, names, index + 1, done)
+                        with_distance(host, entry, names, index + 1, done)
                       end)
                     end)
                   end
 
                   local function refresh_status(cx)
-                    local cwds = {}
+                    local pending = {}
+                    local pane_host_map = hostlib_pane_hosts(cx)
                     for _, pane in ipairs(cx.session:panes()) do
-                      if pane.cwd ~= nil and pane.cwd ~= "" and cache[pane.cwd] == nil then
-                        table.insert(cwds, pane.cwd)
+                      if pane.pane ~= nil then
+                        pane_hosts[pane.pane] = nil
+                      end
+                      if pane.cwd ~= nil and pane.cwd ~= "" and pane.pane ~= nil then
+                        local host = pane_host_map[pane.pane]
+                        if host == nil then
+                          host = hostlib_host_of_pane(cx, pane.pane)
+                        end
+                        if host ~= nil then
+                          pane_hosts[pane.pane] = host
+                          local key = hostlib_key(host, pane.cwd)
+                          if cache[key] == nil then
+                            table.insert(pending, { host = host, cwd = pane.cwd, key = key })
+                          end
+                        end
                       end
                     end
-                    if #cwds == 0 then
+                    if #pending == 0 then
                       return
                     end
 
                     local index = 0
                     local function step()
                       index = index + 1
-                      local cwd = cwds[index]
-                      if cwd == nil then
+                      local item = pending[index]
+                      if item == nil then
                         tern.chrome.refresh()
                         return
                       end
-                      read_status(cwd, function(entry)
+                      read_status(item.host, item.cwd, function(entry)
                         if entry == nil then
                           step()
                           return
                         end
-                        cache[cwd] = entry
+                        cache[item.key] = entry
                         local names = {}
                         for name in string.gmatch(entry.change, "%S+") do
                           table.insert(names, name)
                         end
-                        with_distance(entry, names, 1, step)
+                        with_distance(item.host, entry, names, 1, step)
                       end)
                     end
                     step()
                   end
 
-                  local function focused_cwd(cx)
-                    local pane = cx.session:focused()
-                    if pane == nil then
+                  local function focused_target(cx)
+                    local focused = cx.session:focused()
+                    if focused == nil then
                       return nil
                     end
-                    local info = cx.session:pane(pane)
+                    local info = cx.session:pane(focused)
                     if info == nil or info.cwd == nil or info.cwd == "" then
                       return nil
                     end
-                    return info.cwd
+                    -- focused() may be session-qualified; the pane list and
+                    -- host membership use the plain PaneInfo id.
+                    return info.cwd, info.pane, hostlib_host_of_pane(cx, info.pane)
                   end
 
                   -- `pump` is hoisted above the queue: jj callbacks call it.
@@ -885,15 +959,19 @@
                       icon = icon,
                       group = "tern-jj",
                       available = function(cx)
-                        return focused_cwd(cx) ~= nil
+                        return focused_target(cx) ~= nil
                       end,
                       run = function(cx)
-                        local cwd = focused_cwd(cx)
-                        if cwd == nil then
+                        local cwd, pane, host = focused_target(cx)
+                        if cwd == nil or pane == nil then
                           cx:toast("error", "the focused pane has no directory")
                           return
                         end
-                        run(cx, cwd)
+                        if host == nil then
+                          cx:toast("error", "could not resolve the pane's host")
+                          return
+                        end
+                        run(cx, cwd, pane, host)
                         pump(cx)
                       end,
                     })
@@ -966,7 +1044,7 @@
                           warn(answer_cx, "error", "no checkout for " .. choice.name, "the workspace has no directory")
                           return
                         end
-                        open_in(answer_cx, choice.root, choice.name)
+                        open_in(answer_cx, choice.root, choice.name, false, report.pick.main_root, report.pick.host)
                         pump(answer_cx)
                       end)
                       return
@@ -978,7 +1056,7 @@
                     end
                     if report.close_tab ~= nil then
                       inflight = inflight - 1
-                      local tab = tab_for_workspace(cx, report.close_tab.root, report.close_tab.pane)
+                      local tab = tab_for_workspace(cx, report.close_tab.host, report.close_tab.root, report.close_tab.pane)
                       if tab == nil then
                         tern.log.info("tern-jj: no tab held the removed workspace", report.close_tab.root)
                       else
@@ -999,31 +1077,37 @@
 
                       local root = report.open.root
                       local name = report.open.name
+                      local host = report.open.host
 
-                      local tab = tabs[root]
+                      local tab = tabs[hostlib_key(host, root)]
                       if tab ~= nil and focus_tab(cx, tab) then
                         show(cx, "info", "focused " .. name, root)
                       else
+                        local current = hostlib_current(cx)
+                        if current ~= nil and hostlib_name(current) ~= hostlib_name(host) then
+                          show(
+                            cx,
+                            "error",
+                            "workspace " .. name .. " is on " .. hostlib_name(host),
+                            "switch to that host to open it"
+                          )
+                          return
+                        end
                         -- new_tab takes a launch that carries no name, and answers with its pane, not its tab.
-                        local label = tab_name(root, name)
+                        local label = tab_name(host, report.open.main_root, name)
                         local opened = cx.layout:new_tab({ cwd = root })
                         local tab = opened ~= nil and cx.session:tab_of(opened) or nil
                         if tab ~= nil then
                           cx.layout:name_tab(tab, label)
                         end
                         if opened == nil then
-                          if report.open.created then
-                            local main_root = main_root_of(root)
-                            if main_root ~= nil then
-                              rollback(cx, main_root, name, root)
-                            else
-                              show(cx, "error", "could not open a tab for " .. name, root)
-                            end
+                          if report.open.created and report.open.main_root ~= nil then
+                            rollback(cx, host, report.open.main_root, name, root)
                           else
                             show(cx, "error", "could not open a tab for " .. name, root)
                           end
                         else
-                          tabs[root] = tab
+                          tabs[hostlib_key(host, root)] = tab
 
                           -- post_create first, while the tab is one pane, so the layout's splits
                           -- inherit its setup. Typed straight away: a fresh pane's pty buffers
@@ -1087,6 +1171,12 @@
 
                   tern.on("title", function(_ev, cx)
                     pump(cx)
+                  end)
+
+                  tern.on("pane_closed", function(ev)
+                    if ev ~= nil and ev.pane ~= nil then
+                      pane_hosts[ev.pane] = nil
+                    end
                   end)
 
                   -- Queued: the focus hook's 50 ms budget cannot cover refresh_status spawning jj.
