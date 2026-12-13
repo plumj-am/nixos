@@ -92,7 +92,7 @@
                   "xiaomi/mimo-v2.6-pro"
                 ] baseNameOf
                 // {
-                  "deepseek/deepseek-v4.1-flash" = "deepseek-v4.1-flash-eco";
+                  "deepseek/deepseek-v4.1-flash" = "deepseek-v4.1-flash-1214";
                 };
 
               # client-sent ids this upstream does not serve; exact match
