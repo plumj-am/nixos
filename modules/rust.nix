@@ -79,6 +79,7 @@
     {
       pkgs,
       lib,
+      ...
     }:
     let
       inherit (lib.lists) singleton;

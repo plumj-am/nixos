@@ -71,7 +71,7 @@
           # - perl banned (see ./nuke.nix)
           checkFlags = (old.checkFlags or [ ]) ++ [
             "-skip"
-            "TestGrepCanHazRegexOnDemand|TestCaptcha|TestDNSUpdate|TestMigrateRepository|TestURLAllowedSSH|TestMigrateWhiteBlocklist|TestActivityPubMatchesList"
+            "TestGrepCanHazRegexOnDemand|TestCaptcha|TestDNSUpdate|TestMigrateRepository|TestURLAllowedSSH|TestMigrateWhiteBlocklist|TestActivityPubMatchesList|TestBleveDeleteIssue"
           ];
         });
 

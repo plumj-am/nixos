@@ -12,23 +12,7 @@
       inherit (lib.meta) getExe;
       inherit (lib.strings) escapeShellArg;
 
-      system = pkgs.stdenv.hostPlatform.system;
-      upstream = inputs.omp.packages.${system}.omp;
-      bun2nix = inputs.omp.inputs.bun2nix.packages.${system}.bun2nix;
-
-      # HACK: Upstream's committed `nix/bun.nix` is stale against its own `bun.lock`.
-      rootPackageJson = lib.importJSON "${inputs.omp.outPath}/package.json";
-      patchedDependencies = lib.mapAttrs (_: patch: "${inputs.omp.outPath}/${patch}") (
-        rootPackageJson.patchedDependencies or { }
-      );
-      bunDeps = bun2nix.fetchBunDeps {
-        bunNix = ./_bun.nix;
-        overrides = bun2nix.patchedDependenciesToOverrides { inherit patchedDependencies; };
-      };
-
-      omp = upstream.overrideAttrs (_: {
-        inherit bunDeps;
-      });
+      omp = inputs.omp.packages.${pkgs.stdenv.hostPlatform.system}.omp;
     in
     {
       # JSON Schema for `config.yml`, generated from the pinned omp via `omp config list --json`.

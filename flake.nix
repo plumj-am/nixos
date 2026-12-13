@@ -5,14 +5,14 @@
 
   inputs = {
     autolith = {
-      url = "github:lambda-symbolics/autolith?ref=refs/tags/v0.72.2";
       # Not following our nixpkgs: our `cargo-setup-hook` exports
       # LIBGIT2_NO_VENDOR=1, but autolith's `fff-c` builds vendored git2 and
       # lists no libgit2 input, so the build aborts.
+      url = "github:lambda-symbolics/autolith?ref=refs/tags/v0.77.0";
       inputs.flake-parts.follows = "flake-parts";
     };
     comfyui = {
-      url = "github:utensils/comfyui-nix";
+      url = "github:utensils/comfyui-nix?ref=refs/tags/v0.49.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
     };
@@ -21,7 +21,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     evix = {
-      # evix links `nixVersions.nix_2_35`; the pinned unstable-small carries it.
       url = "github:manic-systems/evix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
@@ -42,7 +41,7 @@
       url = "git+ssh://forgejo@git.plumj.am/plumjam/gerrit-autosubmit";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.fenix.follows = "fenix";
-      inputs.crane.follows = "autolith/crane";
+      inputs.crane.follows = "omp/crane";
     };
     grove = {
       url = "git+ssh://git@github.com/grove-systems/grove";
@@ -58,7 +57,7 @@
       # Not following our nixpkgs: its `pm-packages.nix` patches patchelf for
       # the 0.19.2 header-overlap bug, and the patch cannot apply to the older
       # patchelf our channel pins.
-      url = "github:NousResearch/hermes-agent?ref=refs/tags/v1.0.0";
+      url = "github:NousResearch/hermes-agent?ref=refs/tags/v1.0.7";
       inputs.flake-parts.follows = "flake-parts";
       inputs.home-manager.follows = "";
     };
@@ -117,10 +116,9 @@
       inputs.flake-compat.follows = "";
     };
     omp = {
-      url = "github:can1357/oh-my-pi";
+      url = "github:can1357/oh-my-pi?ref=refs/tags/v19.8.4";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.nixpkgs-darwin-x64.follows = "nixpkgs";
-      inputs.crane.follows = "autolith/crane";
       inputs.bun2nix.inputs.flake-parts.follows = "flake-parts";
       inputs.bun2nix.inputs.treefmt-nix.follows = "treefmt";
       # We never build for x86_64-darwin, so the darwin-x64 variant can reuse
@@ -141,7 +139,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rustfs = {
-      url = "github:rustfs/rustfs/1.0.5";
+      url = "github:rustfs/rustfs/1.1.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.rust-overlay.follows = "omp/rust-overlay";
     };

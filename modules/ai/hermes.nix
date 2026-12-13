@@ -52,7 +52,13 @@ let
       provider = vineProvider.name;
 
       cfg = config.services.hermes-agent;
-      package = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      # Upstream's Nix package defaults `version` to 0.0.0. Catalog plugins
+      # gate their requires_hermes against the install stamp, so without this
+      # they refuses to install.
+      # Waiting for this: https://github.com/NousResearch/hermes-agent/pull/172514
+      package = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
+        version = "1.0.7";
+      };
 
       hermesEnvFiles = [
         secrets."hermes-shared-env".path
@@ -403,9 +409,11 @@ let
           memory = {
             memory_enabled = true;
             user_profile_enabled = true;
+            # Holographic moved out of core into a catalog plugin. Keep it
+            # selected; Hermes installs the plugin on demand if it is missing.
+            provider = "holographic";
           };
 
-          memory.provider = "holographic";
           plugins.hermes-memory-store.auto_extract = true;
 
           plugins = {
@@ -414,14 +422,14 @@ let
               "discord-platform"
               "disk-cleanup"
               # "email-platform"
-              "homeassistant-platform"
+              "homeassistant"
+              "holographic"
               # "matrix-platform"
               "rtk-rewrite"
               "telegram-platform"
               "web-ddgs"
               "web-exa"
               # "whatsapp-platform"
-              # "spotify"
             ];
             disabled = [ "dingtalk-platform" ];
           };
@@ -486,7 +494,6 @@ let
             "search"
             "session_search"
             "skills"
-            "spotify"
             "terminal"
             "todo"
             "tts"

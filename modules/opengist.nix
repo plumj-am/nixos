@@ -22,6 +22,13 @@
 
       user = "forgejo";
       workDir = "/var/lib/opengist";
+
+      # OpenGist 1.16.0's checkPhase test in internal/web/handlers/api/v1
+      # grows past 20 GiB and never finishes, so the sandbox OOM-kills it.
+      # Runtime does not need the tests; build the package without them.
+      opengist = pkgs.opengist.overrideAttrs (_: {
+        doCheck = false;
+      });
     in
     {
       assertions = singleton {
@@ -52,7 +59,7 @@
           Type = "exec";
           User = user;
           Group = user;
-          ExecStart = "${getExe pkgs.opengist} --config /etc/opengist/config.yml";
+          ExecStart = "${getExe opengist} --config /etc/opengist/config.yml";
           Restart = "always";
           WorkingDirectory = workDir;
           EnvironmentFile = singleton secrets."opengist/environment".path;
