@@ -145,6 +145,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.rust-overlay.follows = "omp/rust-overlay";
     };
+    rust-glancer = {
+      url = "github:rust-glancer/rust-glancer";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     sops = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";

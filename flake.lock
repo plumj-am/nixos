@@ -829,6 +829,7 @@
         "omp": "omp",
         "plumj-am": "plumj-am",
         "rex": "rex",
+        "rust-glancer": "rust-glancer",
         "rustfs": "rustfs",
         "sops": "sops",
         "steam-config": "steam-config",
@@ -851,6 +852,26 @@
         "owner": "rust-lang",
         "ref": "nightly",
         "repo": "rust-analyzer",
+        "type": "github"
+      }
+    },
+    "rust-glancer": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797664139,
+        "narHash": "sha256-9Pk/VHn+wxjXoV0kMpO7J/q4TmW+xdVDdQ+00+zHbMI=",
+        "owner": "rust-glancer",
+        "repo": "rust-glancer",
+        "rev": "9cef84da41a82e02ab275efb20c846c4dba7cbca",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rust-glancer",
+        "repo": "rust-glancer",
         "type": "github"
       }
     },

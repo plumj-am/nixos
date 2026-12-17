@@ -297,8 +297,12 @@
                       name = "rust";
                       auto-format = true;
                       language-servers = [
+                        # {
+                        #   name = "rust-analyzer";
+                        #   except-features = singleton "inlay-hints";
+                        # }
                         {
-                          name = "rust-analyzer";
+                          name = "rust-glancer";
                           except-features = singleton "inlay-hints";
                         }
                         astGrepLanguageServer
@@ -560,6 +564,32 @@
                     };
                   };
                 };
+
+                rust-glancer = {
+                  command = "rust-glancer";
+                  args = singleton "lsp";
+                  config = {
+                    cargo = {
+                      allFeatures = true;
+                      noDefaultFeatures = false;
+                      features = [ ];
+                      overrides = [ ];
+                    };
+                    cfg = {
+                      test = true;
+                      atoms = [ ];
+                    };
+                    diagnostics = {
+                      onStartup = true;
+                      onSave = true;
+                      command = "clippy";
+                      cargoArguments = singleton "--workspace";
+                      extraEnv = { };
+                    };
+                    sysroot.discovery = "auto";
+                  };
+                };
+
                 haskell-language-server = {
                   config.haskell = {
                     plugin = {
@@ -642,6 +672,7 @@
 
         # Rust
         # rust-analyzer is in commonModules/rust.nix
+        inputs.rust-glancer.packages.${pkgs.stdenv.hostPlatform.system}.rust-glancer
         pkgs.lldb
         pkgs.leptosfmt
 
