@@ -38,7 +38,7 @@
 
             grace_secs = 10; # Between SIGTERM and SIGKILL when a job is cancelled.
 
-            log_tail_bytes = 128 * 1024; # 128 MB
+            log_tail_bytes = 512 * 1024; # 512 MB
             max_env_bytes = 1024 * 1024; # 1 GB
 
             retention_days = 7;
@@ -71,16 +71,16 @@
               batch_body = "{ok} ok, {failed} failed";
 
               urgency = {
-                succeeded = "critical";
+                succeeded = "normal";
                 failed = "critical";
                 timed_out = "critical";
                 cancelled = "normal";
               };
 
               expire_ms = {
-                succeeded = 60 * 1000;
-                failed = 60 * 1000;
-                timed_out = 60 * 1000;
+                succeeded = 10 * 1000;
+                failed = 30 * 1000;
+                timed_out = 30 * 1000;
                 cancelled = 10 * 1000;
               };
             };
