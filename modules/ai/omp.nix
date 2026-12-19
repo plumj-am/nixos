@@ -239,9 +239,12 @@
             };
           };
 
+          ".omp/agent/schema.json".source = self.packages.${system}.omp-config-schema;
+
           ".omp/agent/config.yml" = {
             type = "copy"; # Sometimes needs to write to config.
             generator = pkgs.writers.writeYAML "omp-agent-config.yml";
+            # $schema: /home/jam/.omp/agent/schema.json
             value = {
               theme.dark = "dark";
               theme.light = "light";
