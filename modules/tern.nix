@@ -138,7 +138,6 @@
               theme_dark = "dark-gruvbox";
               theme_light = "light-honeycomb"; # gruvbox is ass, way too yellow
               reduce_motion = "system";
-              contrast = "Off"; # automatic contrast correction
               material = "Glass";
               opacity = 70;
               blur = 0;
@@ -151,7 +150,6 @@
               frames_queued = 1;
 
               layout = "Rail";
-              status_bar = true;
               density = "Compact";
               pane_headers = "Never";
               system_title_bar = true;
@@ -172,7 +170,7 @@
               native_surfaces = true;
               surface_headings = null;
               surface_diffs = "Split";
-              surface_fold = false;
+              surface_fold_work = false;
               surface_fold_thinking = true;
               surface_chat = "Reader";
               keep_composer_open = true;
@@ -205,8 +203,6 @@
               font_family_italic = monoFont;
               font_family_bold_italic = monoFontBold;
               code_font = monoFont;
-              browse_font = monoFont;
-              editor_font = monoFont;
               ui_font = theme.font.sans.name;
               font_size = theme.font.size.normal + 1;
               font_weight = theme.font.mono.weight;
@@ -240,7 +236,6 @@
               agent_command = "${getExe flakePackages.omp-wrapped}";
 
               command_lenses = false; # Disable native views for supported commands.
-              program_colors = false; # Use Tern palette.
               composer_text = "Markdown";
               new_tabs = "Focused";
               new_blocks = "Shell";
@@ -251,7 +246,6 @@
               # connect but get sessions of their own.
               share_sessions = true;
               ask_to_move = true;
-              prefs_width = 440;
 
               agents = {
                 auto_acp = false;
@@ -270,8 +264,6 @@
                 attachments = "";
               };
               file_tree = {
-                open = false;
-                width = 256;
                 hidden = true;
                 ignored = true;
                 search_ignored = false;
@@ -304,21 +296,16 @@
                 show_commit_date = true;
                 show_commit_sha = true;
                 encoding = "Utf8";
-                sidebar_folded = [ ];
-                ref_column_width = 180.0;
-                graph_column_width = null;
-                message_column_width = 420.0;
-                inspector_width = 360.0;
                 diff_split = true;
                 diff_file_view = false;
-                diff_hunk_view = false;
-                diff_wrap = false;
-                diff_whitespace = "Exact";
                 path_tree = false;
                 ai_model = "";
               };
 
-              sqlite = { };
+              sqlite = {
+                browse_font = monoFont;
+                editor_font = monoFont;
+              };
 
               notebook = { };
 

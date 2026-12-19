@@ -12,7 +12,7 @@
 
       # Tern is a closed-beta Stencil Labs product. There is no public source
       # or download URL yet (build.stencil.so is auth-gated).
-      version = "0.9.54";
+      version = "0.9.61";
 
       # The platforms do not ship the same thing:
       #
@@ -28,7 +28,7 @@
 
          sudo ln -sfn <PATH> /nix/var/nix/gcroots/per-user/$(id -u)/tern-<platform>
 
-         nix hash file --type sha256 --base64 ~/Downloads/Tern-<version>-<platform>.{tar.gz,zip}
+         nix hash file --type sha256 --sri ~/Downloads/Tern-<version>-<platform>.{tar.gz,zip}
       */
       #
       # then update version and the release's file and hash below.
@@ -42,11 +42,11 @@
       releases = {
         x86_64-linux = {
           file = "Tern-${version}-linux-x86_64.tar.gz";
-          hash = "sha256-fKXt59k1gZwZCwLjXJMJX5N8N5384yqiUbK4i7fISsY=";
+          hash = "sha256-1aBlSNBtQVUuE06mns/UOLn4SsMArVJInf+ZjN9xWQ8=";
         };
         aarch64-darwin = {
           file = "Tern-${version}-macos-arm64.zip";
-          hash = "sha256-i6tcoGrZx1WYVlVrtcvmHWKWXwwZRt2bljQOBLbi1ag=";
+          hash = "sha256-x8FWrf+xGMSUIEoVfxXTmI1qYR0SNYawrGUYSx8IfaQ=";
         };
       };
 
@@ -55,7 +55,8 @@
       # misses it. This set comes from `strings` on the binary, diffed against
       # the previous release: wgpu's Vulkan/EGL chain, Wayland/X11 (0.5.0,
       # STENCIL_DISPLAY_SERVER; libxkbcommon covers its x11 lib), WebKitGTK/
-      # WPEWebKit, pipewire, and libpulse-simple (0.7.0). libX11 itself arrives
+      # WPEWebKit, pipewire, libpulse-simple (0.7.0), and libpulse/libasound
+      # (0.9.61, for live voice device listing). libX11 itself arrives
       # via webkitgtk_4_1 through libsoup and gtk3's X11 backend.
       runtimeLibs = with pkgs; [
         stdenv.cc.cc.lib
@@ -73,7 +74,10 @@
         # to be reachable, not just the daemon.
         pipewire
         # tern dlopens libpulse-simple.so.0 itself as of 0.7.0 (PulseAudio simple
-        # API), so it has to be reachable too.
+        # API), so it has to be reachable too. 0.9.61 also dlopens libpulse.so.0
+        # (pa_context, for source listing) and libasound.so.2 (snd_device_name_hint).
+        libpulseaudio
+        alsa-lib
       ];
 
       # Programs tern runs at runtime: LD_LIBRARY_PATH cannot
