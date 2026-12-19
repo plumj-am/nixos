@@ -1,4 +1,4 @@
-{ self, inputs, ... }:
+{ self, ... }:
 {
   perSystem =
     { pkgs, lib, ... }:
@@ -6,8 +6,6 @@
       inherit (lib.attrsets) mapAttrs;
       inherit (lib.meta) getExe;
       inherit (lib.strings) toJSON;
-
-      nom = getExe inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.nom-rs;
     in
     {
       # Credit for structure and some code: <https://github.com/RGBCube/ncc>
@@ -75,8 +73,9 @@
             }
 
             def build [target: string, class: string, extra: list<string>] {
+              let use_nom = which nom | is-not-empty
 
-              let command = [
+              mut command = [
                 "nix"
                 "build"
                 $"${self}#($class)Configurations.($target).config.system.build.toplevel"
@@ -84,7 +83,13 @@
                 "--keep-going"
                 "--no-link"
                 "--print-out-paths"
-                "--log-format" "internal-json"
+              ]
+              if $use_nom {
+                $command ++= [
+                  "--log-format" "internal-json"
+                ]
+              }
+              $command ++= [
                 "-v"
                 ...$extra
                 "--builders" ""
@@ -95,7 +100,11 @@
               try {
                 print $"building ($target) on (sys host | get hostname)..."
 
-                ^($command | first) ...($command | skip 1) out> $out_file err>| ^${nom}
+                if $use_nom {
+                  ^($command | first) ...($command | skip 1) out> $out_file err>| nom
+                } else {
+                  ^($command | first) ...($command | skip 1) out> $out_file
+                }
               } catch {|e|
                 error make $"building ($target) failed: ($e.msg)"
               }
