@@ -332,10 +332,10 @@
                 "ctrl+alt+k" = "move_pane:up";
                 "ctrl+alt+l" = "move_pane:right";
 
-                "ctrl+alt+shift+h" = "resize_pane:left";
-                "ctrl+alt+shift+j" = "resize_pane:down";
-                "ctrl+alt+shift+k" = "resize_pane:up";
-                "ctrl+alt+shift+l" = "resize_pane:right";
+                "ctrl+alt+shift+h" = "resize_split:left";
+                "ctrl+alt+shift+j" = "resize_split:down";
+                "ctrl+alt+shift+k" = "resize_split:up";
+                "ctrl+alt+shift+l" = "resize_split:right";
 
                 "${prefix}>z" = [ ];
                 "ctrl+shift+r" = [ ];
