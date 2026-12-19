@@ -375,6 +375,8 @@
                 "${prefix}>i" = "inbox";
                 "ctrl+shift+i" = "inbox";
 
+                "ctrl+shift+/" = [ ];
+
                 "${prefix}>a" = "plugin.jj.open";
                 "${prefix}>shift+a" = "plugin.jj.create";
                 "${prefix}>alt+a" = "plugin.jj.remove";
