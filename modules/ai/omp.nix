@@ -193,6 +193,8 @@
         pkgs.bun # Gay but needed for some plugins.
         pkgs.node-gyp # ^
         pkgs.rtk # Rewrites bash commands; install service drops in its extension.
+        # Rust LSP. The built-in rust-analyzer definition is disabled below.
+        self.inputs.rust-glancer.packages.${system}.rust-glancer
       ];
 
       hjemModule = {
@@ -407,6 +409,21 @@
               marketplace.autoUpdate = "notify";
 
               power.sleepPrevention = "off";
+            };
+          };
+
+          ".omp/agent/lsp.json" = {
+            generator = pkgs.writers.writeJSON "omp-agent-lsp.json";
+            value = {
+              servers = {
+                rust-analyzer.disabled = true;
+                rust-glancer = {
+                  command = "rust-glancer";
+                  args = singleton "lsp";
+                  fileTypes = singleton ".rs";
+                  rootMarkers = singleton "Cargo.toml";
+                };
+              };
             };
           };
 
