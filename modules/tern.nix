@@ -135,8 +135,8 @@
               desktop_integration = true;
 
               theme = "System";
-              theme_dark = "dark-gruvbox";
-              theme_light = "light-honeycomb"; # gruvbox is ass, way too yellow
+              theme_dark = "gruvbox";
+              theme_light = "honeycomb"; # gruvbox is ass, way too yellow
               reduce_motion = "system";
               material = "Glass";
               opacity = 70;
@@ -148,6 +148,14 @@
               msaa = "off";
               sync_to_display = false;
               frames_queued = 1;
+
+              hibernate = {
+                enabled = true;
+                idle_minutes = 10;
+                visible_idle_minutes = 20;
+                wake_on_type = false;
+                lazy_restore = false;
+              };
 
               layout = "Rail";
               density = "Compact";
@@ -474,12 +482,6 @@
 
           xdg.config.files."tern/plugins/tab-status/init.luau".source =
             "${flakePackages.tern-tab-status-plugin}/init.luau";
-
-          xdg.config.files."tern/plugins/agent-status/plugin.toml".source =
-            "${flakePackages.tern-agent-status-plugin}/plugin.toml";
-
-          xdg.config.files."tern/plugins/agent-status/init.luau".source =
-            "${flakePackages.tern-agent-status-plugin}/init.luau";
 
           xdg.config.files."tern/plugins/copse-status/plugin.toml".source =
             "${flakePackages.tern-copse-status-plugin}/plugin.toml";
