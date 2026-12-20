@@ -1,10 +1,9 @@
 { self, ... }:
 {
-  # Tern, a closed-beta Stencil Labs multiplexer. Its tarball is x86_64-linux
-  # only, so darwin hosts get no build.
   flake.nixosModules.desktop = self.nixosModules.tern;
   flake.nixosModules.tern =
     {
+      inputs,
       pkgs,
       lib,
       config,
@@ -26,45 +25,15 @@
       monoFontBold = "${theme.font.mono.name} Medium,${theme.font.monoFallback.name} Medium";
     in
     {
-      # No unfree allowlist: the package opens its own gate, since a host's
-      # `unfree.allowedNames` never reaches a flake-level derivation.
-      #
-      environment.systemPackages = singleton flakePackages.tern;
+      environment.systemPackages = singleton inputs.tern.packages.${pkgs.stdenv.hostPlatform.system}.tern;
 
-      # Tern learns the login environment by probing `$SHELL` (see
-      # packages/tern/tern.nix), and it links its own ~/.local/bin/tern and
-      # desktop entries to the binary it runs, so launches skip the package
-      # wrapper. Give the session the login shell itself: modules/env.nix
-      # already sets SHELL for PAM sessions, and the user manager needs its
-      # own copy, because niri (a user service) takes its environment from
-      # there, so every process it starts -- Tern included -- answers the
-      # probe.
       systemd.user.settings.Manager.DefaultEnvironment = [ "SHELL=${getExe pkgs.nushell}" ];
 
-      # The remote service can only answer before anyone logs in if jam's user
-      # manager runs from boot, and that is a host's decision: a server nobody
-      # logs into wants it (hosts/sloe.nix), a desktop has a session whenever
-      # it is used. Off, the manager -- and the service with it -- starts at
-      # the first login and stops when the last session ends. Set explicitly,
-      # not with mkIf: `false` is what makes the activation switch lingering
-      # off, and an unset option leaves it as `loginctl` left it.
       users.users.jam.linger = config.tern.remote.linger;
 
       hjemModule =
         { osConfig, config, ... }:
         {
-          # `tern remote serve` is the network face of the session daemon: a
-          # Tern on another machine logs in with a key from
-          # /etc/ssh/authorized_keys.d/<user> and attaches to the sessions this
-          # machine keeps, so its panes outlive the window and the screen.
-          #
-          # `tern remote install --user` writes this unit by hand, pinning a
-          # store path that `nix store gc` can collect; declare it here so a
-          # package bump carries the unit with it.
-          #
-          # Only for a user with a user manager: root's hjem user exists for
-          # dotfiles and has no session to serve, and a host with another hjem
-          # user (sloe's anamana) turns its manager off.
           systemd.services = optionalAttrs (config.user != "root" && config.systemd.enable) {
             tern-remote = {
               wantedBy = singleton "default.target";
@@ -76,28 +45,12 @@
               };
 
               serviceConfig = {
-                # Tern itself is the main process (the wrapper execs it), so a
-                # stop signals it and it closes its sockets; the session daemon
-                # it started keeps its panes.
                 Type = "exec";
-                # No --listen: UDP 8376 on every interface, which only the
-                # tailnet reaches, because the firewall trusts ts0 alone.
-                # --relay none keeps the endpoint id off Stencil's relay:
-                # every client reaches this host over the tailnet instead.
-                # NixOS writes a user's keys to
-                # /etc/ssh/authorized_keys.d/<user>, not to
-                # ~/.ssh/authorized_keys, and the user-mode policy only lists
-                # keys from the file it is given: without the flag, every
-                # login is refused at hello.
-                #
-                # No --state-dir either: its default is the config directory,
-                # where the host key clients pin already lives, and
-                # `tern remote doctor --host` reads this line and cannot expand
-                # a specifier.
-                ExecStart = "${getExe flakePackages.tern} remote serve --user --relay none --authorized-keys /etc/ssh/authorized_keys.d/${config.user}";
+                ExecStart = "${
+                  getExe inputs.tern.packages.${pkgs.stdenv.hostPlatform.system}.tern
+                } remote serve --user --relay none --authorized-keys /etc/ssh/authorized_keys.d/${config.user}";
                 Restart = "on-failure";
                 RestartSec = 2;
-                # Bad arguments do not fix themselves by restarting.
                 RestartPreventExitStatus = 2;
                 KillMode = "process";
                 TimeoutStopSec = 10;
@@ -105,13 +58,6 @@
             };
           };
 
-          # Tern builds a session's first pane, and every pane it restores,
-          # before its login-environment capture is known, and starts them with
-          # the libc default PATH. Its login probe meets the same PATH.
-          # Nushell answers the probe (`printf` is an external program), and
-          # both the pane and the probe need the profile directories, so put
-          # them back when they are missing -- before carapace.nu (sourced by
-          # modules/nushell/completions.nix) reads $env.PATH.
           xdg.config.files."nushell/config.nu".text =
             mkBefore
               # nu
@@ -398,8 +344,6 @@
             };
           };
 
-          # The hosts `tern remote` offers to attach to: every other host with
-          # `tern = true` in `libs/hosts.nix`, avoiding cross-host evaluation.
           xdg.config.files."tern/hosts".text =
             concatLines
             <| filter (name: name != osConfig.networking.hostName && lib.hosts.${name}.tern)

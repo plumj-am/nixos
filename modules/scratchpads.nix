@@ -3,6 +3,7 @@
   flake.nixosModules.desktop = self.nixosModules.scratchpads;
   flake.commonModules.scratchpads =
     {
+      inputs,
       pkgs,
       lib,
       ...
@@ -42,7 +43,7 @@
             }
 
             if ($existing | is-empty) {
-              (^${getExe self.packages.${pkgs.stdenv.hostPlatform.system}.tern}
+              (^${getExe inputs.tern.packages.${pkgs.stdenv.hostPlatform.system}.tern}
                 --app-id $scratchpad_class
                 --title-placeholder "${name}"
                 --working-dir $notes_dir

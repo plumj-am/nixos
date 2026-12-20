@@ -106,7 +106,6 @@ can consume and use in your own configs:
 - [`maiao`](./packages/maiao) ([source](https://github.com/runetes/maiao))
 - [`omp-plugins`](./packages/omp-plugins) ([source](https://github.com/can1357/oh-my-pi))
 - [`raddebugger`](./packages/raddebugger) ([source](https://github.com/EpicGames/raddebugger))
-- [`tern`](./packages/tern) (currently closed beta - bring your own source)
 - [`tern-plugins`](./packages/tern-plugins)
 
 Custom packages for my own use but also part of this flake:

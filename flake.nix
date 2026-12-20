@@ -160,6 +160,11 @@
       url = "github:Mic92/nix-tarmac";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Waiting for this: https://github.com/stencil-hq/tern/pull/74
+    tern = {
+      url = "github:plumj-am/tern/patch/plumjam-qsynlpqkkqrp";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     treefmt = {
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
