@@ -60,6 +60,7 @@
               $env.config.buffer_editor = "${osConfig.environment.variables.EDITOR}"
               $env.config.show_banner = false
               $env.config.footer_mode = "auto"
+              $env.config.auto_pairs.enable = true
 
               $env.config.use_kitty_protocol = true
               # $env.config.shell_integration.osc2 = true
@@ -115,8 +116,8 @@
               $env.config.explore.config.cursor_color.bg = "yellow"
               $env.config.explore.config.cursor_color.fg = "black"
 
-              # 0.117: assigning `keybindings` replaces the whole list, so
-              # append instead.
+              # Assigning `keybindings` replaces the whole list, so append
+              # instead.
               $env.config.keybindings ++= [
                 {
                   name: quit_shell
