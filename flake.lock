@@ -897,7 +897,6 @@
         "rustfs": "rustfs",
         "sops": "sops",
         "steam-config": "steam-config",
-        "tarmac": "tarmac",
         "tern": "tern",
         "treefmt": "treefmt",
         "ublock": "ublock"
@@ -1089,26 +1088,6 @@
       "original": {
         "owner": "nix-systems",
         "repo": "x86_64-linux",
-        "type": "github"
-      }
-    },
-    "tarmac": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795891175,
-        "narHash": "sha256-AtGyXDNl23JIKhCT9uPzf+Buo98mG2Xz4QZO0YNqyTU=",
-        "owner": "Mic92",
-        "repo": "nix-tarmac",
-        "rev": "7b58282f9b0d382598b5beddea7325a8fa4fb663",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Mic92",
-        "repo": "nix-tarmac",
         "type": "github"
       }
     },
