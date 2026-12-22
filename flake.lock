@@ -357,6 +357,30 @@
         "url": "ssh://forgejo@git.plumj.am/plumjam/gerrit-autosubmit"
       }
     },
+    "git-hooks-nix": {
+      "inputs": {
+        "flake-compat": [
+          "mix"
+        ],
+        "nixpkgs": [
+          "mix",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795742716,
+        "narHash": "sha256-ddfB/7u6gJk6VjxNOZit/MZssPhnFzC8BI5lfp6TuIk=",
+        "owner": "cachix",
+        "repo": "git-hooks.nix",
+        "rev": "26f3f17f0d64137a569aa30ad953a59ab6662be2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "cachix",
+        "repo": "git-hooks.nix",
+        "type": "github"
+      }
+    },
     "grove": {
       "inputs": {
         "advisory-db": "advisory-db",
@@ -589,6 +613,33 @@
         "type": "github"
       }
     },
+    "mix": {
+      "inputs": {
+        "flake-compat": [],
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "git-hooks-nix": "git-hooks-nix",
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "nixpkgs-23-11": "nixpkgs-23-11",
+        "nixpkgs-regression": "nixpkgs-regression"
+      },
+      "locked": {
+        "lastModified": 1797907094,
+        "narHash": "sha256-aRoEnOnnuaIGcnK/g+uyZT/ZNnQ61Cv4XEtAF0d72xA=",
+        "owner": "quality-forks",
+        "repo": "mix",
+        "rev": "a228a15c57bfa2a00d035b8bbe1f82a136210151",
+        "type": "github"
+      },
+      "original": {
+        "owner": "quality-forks",
+        "repo": "mix",
+        "type": "github"
+      }
+    },
     "nirinit": {
       "inputs": {
         "fenix": [
@@ -709,6 +760,38 @@
         "owner": "NixOS",
         "repo": "nixpkgs",
         "rev": "d482ef84049d9b7276b83a06e4e4d76983830097",
+        "type": "github"
+      }
+    },
+    "nixpkgs-23-11": {
+      "locked": {
+        "lastModified": 1717159533,
+        "narHash": "sha256-oamiKNfr2MS6yH64rUn99mIZjc45nGJlj9eGth/3Xuw=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "a62e6edd6d5e1fa0329b8653c801147986f8d446",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "a62e6edd6d5e1fa0329b8653c801147986f8d446",
+        "type": "github"
+      }
+    },
+    "nixpkgs-regression": {
+      "locked": {
+        "lastModified": 1643052045,
+        "narHash": "sha256-uGJ0VXIhWKGXxkeNnq4TvV3CIOkUJ3PAoLZ3HMzNVMw=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "215d4d0fd80ca5163643b03a33fde804a29cc1e2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "215d4d0fd80ca5163643b03a33fde804a29cc1e2",
         "type": "github"
       }
     },
@@ -885,6 +968,7 @@
         "jj-stack": "jj-stack",
         "jujutsu": "jujutsu",
         "mitos": "mitos",
+        "mix": "mix",
         "nirinit": "nirinit",
         "nix-darwin": "nix-darwin",
         "nixos-core": "nixos-core",

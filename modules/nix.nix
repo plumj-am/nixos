@@ -44,7 +44,7 @@ in
         access-tokens = github.com=${config.sops.placeholder."github-token"}
       '';
 
-      nix.package = mkDefault pkgs.nixVersions.latest;
+      nix.package = mkDefault inputs.mix.packages.${pkgs.stdenv.hostPlatform.system}.default;
       nix.channel.enable = false;
 
       # nixpkgs.config.contentAddressedByDefault = true;
@@ -86,6 +86,7 @@ in
           "auto-allocate-uids" # For nspawn vm tests.
           "ca-derivations"
           "cgroups"
+          "dynamic-derivations"
           "fetch-closure"
           "flakes"
           "nix-command"
@@ -134,6 +135,7 @@ in
         system-features = [
           "benchmark"
           "big-parallel"
+          "builder-rpc-v0"
           "kvm"
           "nixos-test"
           "recursive-nix"
@@ -173,6 +175,7 @@ in
     nix.settings = {
       min-free = lib.mkDefault "3G";
       min-free-check-interval = lib.mkDefault 60;
+      transient-store-size = lib.mkDefault (20 * 1024 * 1024 * 1024);
     };
   };
 

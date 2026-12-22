@@ -52,6 +52,7 @@
 
         config = {
           inherit cache_urls;
+          nix.bin = config.nix.package;
           scan_interval_secs = 6 * 3600;
           min_size_bytes = 10240;
           min_caches_to_evict = length cache_urls;

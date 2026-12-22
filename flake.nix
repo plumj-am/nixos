@@ -96,6 +96,12 @@
       url = "github:mitos-editor/mitos?ref=refs/tags/v0.3.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    mix = {
+      url = "github:quality-forks/mix";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.flake-compat.follows = "";
+    };
     nirinit = {
       url = "github:amaanq/nirinit";
       inputs.nixpkgs.follows = "nixpkgs";

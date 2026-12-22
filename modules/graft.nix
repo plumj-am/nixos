@@ -182,7 +182,7 @@
           };
 
           nix = {
-            bin = pkgs.nixVersions.latest;
+            bin = config.nix.package;
             extra_args = [
               "--accept-flake-config"
               "--fallback"

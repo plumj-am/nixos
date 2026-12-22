@@ -33,6 +33,7 @@ in
             "auto-allocate-uids"
             "benchmark"
             "big-parallel"
+            "builder-rpc-v0"
             "ca-derivations"
             "cgroups"
             "kvm"
