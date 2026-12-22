@@ -309,6 +309,7 @@
                       language-servers = [
                         "nil"
                         "schemix"
+                        "critix"
                         astGrepLanguageServer
                       ];
                       formatter = {
@@ -448,6 +449,10 @@
                 };
                 schemix = {
                   command = "schemix";
+                  args = singleton "lsp";
+                };
+                critix = {
+                  command = "critix";
                   args = singleton "lsp";
                 };
                 ast-grep = {
@@ -647,6 +652,7 @@
 
         # Nix
         pkgs.nil
+        inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.critix
         inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.organix
         inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.schemix
 
