@@ -431,7 +431,32 @@ let
               "web-exa"
               # "whatsapp-platform"
             ];
-            disabled = [ "dingtalk-platform" ];
+            # Hermes defers bundled platforms, but _plugin_platform_unknown_to_boot_config()
+            # calls platform_registry.plugin_entries(), which materializes every deferred
+            # adapter at gateway startup. Disable the unused ones so heavy SDK imports
+            # (Slack, Teams, WhatsApp) cannot block the event loop into a watchdog kill.
+            disabled = [
+              "a2a-platform"
+              "bluebubbles-platform"
+              "buzz-platform"
+              "dingtalk-platform"
+              "email-platform"
+              "google_chat-platform"
+              "irc-platform"
+              "line-platform"
+              "matrix-platform"
+              "mattermost-platform"
+              "ntfy-platform"
+              "photon-platform"
+              "raft-platform"
+              "signal-platform"
+              "simplex-platform"
+              "slack-platform"
+              "sms-platform"
+              "teams-platform"
+              "whatsapp-platform"
+              "whatsapp_cloud-platform"
+            ];
           };
 
           # for messaging platforms
@@ -730,7 +755,6 @@ let
           UMask = "0007";
           NoNewPrivileges = true;
           ProtectSystem = "strict";
-          ProtectHome = mkForce true;
           PrivateTmp = true;
           PrivateDevices = true;
           ProtectKernelTunables = true;

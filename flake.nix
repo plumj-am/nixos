@@ -57,7 +57,9 @@
       # Not following our nixpkgs: its `pm-packages.nix` patches patchelf for
       # the 0.19.2 header-overlap bug, and the patch cannot apply to the older
       # patchelf our channel pins.
-      url = "github:NousResearch/hermes-agent?ref=refs/tags/v1.0.7";
+      #
+      # Waiting for: https://github.com/NousResearch/hermes-agent/pull/172514
+      url = "github:plumj-am/hermes-agent/patch/plumjam-ywvmomkvkrxl";
       inputs.flake-parts.follows = "flake-parts";
       inputs.home-manager.follows = "";
     };

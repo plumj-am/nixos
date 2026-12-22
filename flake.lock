@@ -417,16 +417,16 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797570519,
-        "narHash": "sha256-xIsPgLsek3ENd3+cc/o81KDv131vQP8DZAQv9eHuoTA=",
-        "owner": "NousResearch",
+        "lastModified": 1797948281,
+        "narHash": "sha256-9PzNiSBY+4Uzim5UcKj0CZ1j8MvnFNgDscgC8EFiwi0=",
+        "owner": "plumj-am",
         "repo": "hermes-agent",
-        "rev": "364f6582025d4c9c85690e1030924699f175b02d",
+        "rev": "55f977cfced225060d46947c59756e665e9b4586",
         "type": "github"
       },
       "original": {
-        "owner": "NousResearch",
-        "ref": "refs/tags/v1.0.7",
+        "owner": "plumj-am",
+        "ref": "patch/plumjam-ywvmomkvkrxl",
         "repo": "hermes-agent",
         "type": "github"
       }
