@@ -224,7 +224,7 @@
           Type = "oneshot";
           RemainAfterExit = true;
           ExecStart = getExe bootstrapScript;
-          TimeoutStartSec = "60s";
+          TimeoutStartSec = "5min";
         };
       };
     };
