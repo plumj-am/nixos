@@ -218,19 +218,26 @@
                   ] | str join
                 }
 
-                $env.PROMPT_COMMAND                 = {|| prompt }
-                $env.PROMPT_COMMAND_RIGHT           = {|| prompt --right }
-                $env.TRANSIENT_PROMPT_COMMAND       = {|| prompt --transient }
-                $env.TRANSIENT_PROMPT_COMMAND_RIGHT = {|| prompt --right --transient }
-
-                $env.PROMPT_INDICATOR                     = " "
-                $env.PROMPT_INDICATOR_VI_NORMAL           = $env.PROMPT_INDICATOR
-                $env.PROMPT_INDICATOR_VI_INSERT           = $env.PROMPT_INDICATOR
-                $env.PROMPT_MULTILINE_INDICATOR           = $env.PROMPT_INDICATOR
-                $env.TRANSIENT_PROMPT_INDICATOR           = $env.PROMPT_INDICATOR
-                $env.TRANSIENT_PROMPT_INDICATOR_VI_NORMAL = $env.PROMPT_INDICATOR
-                $env.TRANSIENT_PROMPT_INDICATOR_VI_INSERT = $env.PROMPT_INDICATOR
-                $env.TRANSIENT_PROMPT_MULTILINE_INDICATOR = $env.PROMPT_INDICATOR
+                # 0.118 reads `$env.config.prompt`. Deprecated PROMPT_*
+                # environment variables still win if they are set.
+                $env.config.prompt = {
+                  left: {|| prompt }
+                  right: {|| prompt --right }
+                  indicator: " "
+                  vi_insert: " "
+                  vi_normal: " "
+                  vi_visual: " "
+                  multiline: " "
+                  transient: {
+                    left: {|| prompt --transient }
+                    right: {|| prompt --right --transient }
+                    indicator: " "
+                    vi_insert: " "
+                    vi_normal: " "
+                    vi_visual: " "
+                    multiline: " "
+                  }
+                }
               ''
           }";
         };
