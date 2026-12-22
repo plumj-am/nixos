@@ -1,0 +1,33 @@
+# Every rule is off until a preset, a rule entry, or a policy flag turns it on.
+
+# Named presets: "dead", "style", "perf", "module", "workspace", "recommended".
+presets = [ "recommended" ]
+
+# Globs excluded from discovery and analysis.
+exclude = [ "result/**", "**/generated/**" ]
+
+# Run this command on every file a fix modified when `--format-after-fix` is
+# passed or `format_after_fix` is true.
+format_after_fix   = false
+post_fix_formatter = [ "organix" ]
+
+# Per-rule severity overrides: "off", "warn", or "error".
+[rules]
+"dead/unused-let"     = "error"
+"meta/unused-ignore"  = "warn"
+"style/eta-reduction" = "off"
+
+# Policy rule settings.
+[policy]
+forbid_attr_paths     = [ "pkgs.writeScript" ]
+forbid_builtins       = [ "toPath" ]
+forbid_channel_import = true
+forbid_with           = [ "pkgs" ]
+require_get_exe       = true
+
+# Per-path overrides. The first matching entry is used.
+[[overrides]]
+match = [ "nix/tests/**" ]
+
+[overrides.rules]
+"policy/forbid-with" = "off"
