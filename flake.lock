@@ -125,6 +125,21 @@
     },
     "crane_2": {
       "locked": {
+        "lastModified": 1797383977,
+        "narHash": "sha256-u1XjFo2JhkMnUTMTEdR1GiI5LOnFJf24fobt1D9U9OQ=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "d998cece3aa3e1b6bbb405f361af53b7e3682406",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
+    "crane_3": {
+      "locked": {
         "lastModified": 1789760033,
         "narHash": "sha256-jtT4yxZpR8seYnlCMMWSSPlFN92zO6ICuZ8pJrmi86k=",
         "owner": "ipetkov",
@@ -390,17 +405,18 @@
         "flake-parts": [
           "flake-parts"
         ],
+        "iets": "iets",
         "nixpkgs": [
           "nixpkgs"
         ],
         "topcoat": "topcoat"
       },
       "locked": {
-        "lastModified": 1797902962,
-        "narHash": "sha256-OmhHZg546OPWrWPgp0TqcilPda2KXQr1UAZ9vFZeeT8=",
+        "lastModified": 1798150484,
+        "narHash": "sha256-XQjKQNn3pY/JneacJwu69DAJ+aLdKwZGzBwVPAaJAR0=",
         "ref": "refs/heads/master",
-        "rev": "e16607c91511e37e0a18bc6eabea6bd6a467ed0c",
-        "revCount": 3175,
+        "rev": "a0b5b5c504b572fc97caa339716e0bf1b94b16e8",
+        "revCount": 3333,
         "type": "git",
         "url": "ssh://git@github.com/grove-systems/grove"
       },
@@ -542,6 +558,29 @@
       "original": {
         "owner": "homebrew",
         "repo": "homebrew-core",
+        "type": "github"
+      }
+    },
+    "iets": {
+      "inputs": {
+        "crane": "crane_2",
+        "nixpkgs": [
+          "grove",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798065763,
+        "narHash": "sha256-YNp19nYYbH9I+uNQUqLJvmdFiwEiVm0NWLC/Ar4QepM=",
+        "owner": "numtide",
+        "repo": "iets",
+        "rev": "9872dd57fa7db3e1a355680992c261abf3e260d4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "ref": "v0.5.0",
+        "repo": "iets",
         "type": "github"
       }
     },
@@ -831,7 +870,7 @@
           "omp",
           "bun2nix"
         ],
-        "crane": "crane_2",
+        "crane": "crane_3",
         "nix-bun": "nix-bun",
         "nixpkgs": [
           "nixpkgs"
@@ -1183,11 +1222,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797940204,
-        "narHash": "sha256-04jrtPjfcKMxoKLPTyZ3+FvLHUh/Rlu6QgJFpvDgC4I=",
+        "lastModified": 1798053834,
+        "narHash": "sha256-oepVE4JoQOWo7lNsc5L/CJ6wPzN4Ugs2ItiVdSSz/TA=",
         "owner": "plumj-am",
         "repo": "tern",
-        "rev": "33999b7ac8453fe10d48b58e4e19dd3d9fd0af5e",
+        "rev": "d0ac8f2bce4ccb2cd8b4df7d953d57638f47cefb",
         "type": "github"
       },
       "original": {

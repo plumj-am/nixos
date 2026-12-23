@@ -140,7 +140,8 @@ in
           "nixos-test"
           "recursive-nix"
           "uid-range" # For nspawn vm tests.
-        ];
+        ]
+        ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ "veneers" ];
       };
 
       nix.extraOptions = ''
@@ -149,35 +150,50 @@ in
     };
 
   flake.nixosModules.default = self.nixosModules.nix-extra;
-  flake.nixosModules.nix-extra = {
-    imports = [ inputs.fast-nix-gc.nixosModules.default ];
+  flake.nixosModules.nix-extra =
+    {
+      inputs,
+      pkgs,
+      lib,
+      ...
+    }:
+    let
+      inherit (lib.meta) getExe;
+      inherit (lib.modules) mkDefault;
+    in
+    {
+      imports = [ inputs.fast-nix-gc.nixosModules.default ];
 
-    # Replaces the nix-gc/nix-optimise timers. The nix-daemon's own
-    # min-free emergency GC still runs stock nix-collect-garbage.
-    services.fast-nix-gc = {
-      enable = true;
-      automatic = true;
-      dates = "weekly";
-      deleteOlderThan = "7d";
+      # Required for Nix `__veneers` (`fsopen("overlay")`).
+      boot.kernelModules = [ "overlay" ];
+
+      # Replaces the nix-gc/nix-optimise timers. The nix-daemon's own
+      # min-free emergency GC still runs stock nix-collect-garbage.
+      services.fast-nix-gc = {
+        enable = true;
+        automatic = true;
+        dates = "weekly";
+        deleteOlderThan = "7d";
+      };
+
+      services.fast-nix-optimise = {
+        enable = true;
+        automatic = true;
+      };
+
+      nix.nixPath = (registryMap |> mapAttrsToList (name: value: "${name}=${value}")) ++ [
+        "nixpkgs=${inputs.nixpkgs}"
+      ];
+
+      # A full store turns every fsync-heavy step into a multi-second stall (it
+      # dominated the VM-test timings); hosts with a large store raise the floor.
+      nix.settings = {
+        min-free = mkDefault "3G";
+        min-free-check-interval = mkDefault 60;
+        transient-store-size = mkDefault (20 * 1024 * 1024 * 1024);
+        veneer-helper = getExe inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.venix;
+      };
     };
-
-    services.fast-nix-optimise = {
-      enable = true;
-      automatic = true;
-    };
-
-    nix.nixPath = (registryMap |> mapAttrsToList (name: value: "${name}=${value}")) ++ [
-      "nixpkgs=${inputs.nixpkgs}"
-    ];
-
-    # A full store turns every fsync-heavy step into a multi-second stall (it
-    # dominated the VM-test timings); hosts with a large store raise the floor.
-    nix.settings = {
-      min-free = lib.mkDefault "3G";
-      min-free-check-interval = lib.mkDefault 60;
-      transient-store-size = lib.mkDefault (20 * 1024 * 1024 * 1024);
-    };
-  };
 
   flake.darwinModules.default = self.darwinModules.nix-extra;
   flake.darwinModules.nix-extra = {
