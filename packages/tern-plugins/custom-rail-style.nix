@@ -30,13 +30,6 @@
                 html.lay-rail.tabs-v:not(.csd) {
                 	--tn-rail-top: 0px;
                 }
-
-                html.lay-rail.tabs-v #sidebar > nav.tn-vt .nav-row {
-                	height: 24px !important;
-                	min-height: 24px !important;
-                	padding-top: 0 !important;
-                	padding-bottom: 0 !important;
-                }
               '';
         in
         pkgs.runCommand "tern-custom-rail-style-plugin" { } ''
