@@ -24,11 +24,6 @@
       url = "github:manic-systems/evix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    fast-nix-gc = {
-      url = "github:Mic92/fast-nix-gc";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.nix-darwin.follows = "nix-darwin";
-    };
     fenix = {
       url = "github:nix-community/fenix";
       inputs.nixpkgs.follows = "nixpkgs";

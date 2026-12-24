@@ -220,29 +220,6 @@
         "type": "github"
       }
     },
-    "fast-nix-gc": {
-      "inputs": {
-        "nix-darwin": [
-          "nix-darwin"
-        ],
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797511410,
-        "narHash": "sha256-WAp8aaPEaaFMOWQHl/Z52kaxgN6hGRp6KniGzMKQmjE=",
-        "owner": "Mic92",
-        "repo": "fast-nix-gc",
-        "rev": "5d552a66cc7bf355a5381696c133248cb2d6a24e",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Mic92",
-        "repo": "fast-nix-gc",
-        "type": "github"
-      }
-    },
     "fenix": {
       "inputs": {
         "nixpkgs": [
@@ -991,7 +968,6 @@
         "comfyui": "comfyui",
         "disko": "disko",
         "evix": "evix",
-        "fast-nix-gc": "fast-nix-gc",
         "fenix": "fenix",
         "ferron": "ferron",
         "flake-parts": "flake-parts",
