@@ -421,12 +421,6 @@
           xdg.config.files."tern/plugins/links/init.luau".source =
             "${flakePackages.tern-links-plugin}/init.luau";
 
-          xdg.config.files."tern/plugins/tab-status/plugin.toml".source =
-            "${flakePackages.tern-tab-status-plugin}/plugin.toml";
-
-          xdg.config.files."tern/plugins/tab-status/init.luau".source =
-            "${flakePackages.tern-tab-status-plugin}/init.luau";
-
           xdg.config.files."tern/plugins/copse-status/plugin.toml".source =
             "${flakePackages.tern-copse-status-plugin}/plugin.toml";
 
