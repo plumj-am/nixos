@@ -190,6 +190,7 @@
               agent_command = "${getExe flakePackages.omp-wrapped}";
 
               command_lenses = false; # Disable native views for supported commands.
+              command_blocks = true; # Enable native views for shell command outputs.
               composer_text = "Markdown";
               new_tabs = "Focused";
               new_blocks = "Shell";
