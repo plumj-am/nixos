@@ -200,26 +200,6 @@
         "type": "github"
       }
     },
-    "evix": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797261992,
-        "narHash": "sha256-wFaQLdVF7VlidFotHStN7vch8NbQslObYKiLwSLph7E=",
-        "owner": "manic-systems",
-        "repo": "evix",
-        "rev": "bcb381b6ffec5f8722dbf4c3aa361d94a7ecd029",
-        "type": "github"
-      },
-      "original": {
-        "owner": "manic-systems",
-        "repo": "evix",
-        "type": "github"
-      }
-    },
     "fenix": {
       "inputs": {
         "nixpkgs": [
@@ -967,7 +947,6 @@
         "autolith": "autolith",
         "comfyui": "comfyui",
         "disko": "disko",
-        "evix": "evix",
         "fenix": "fenix",
         "ferron": "ferron",
         "flake-parts": "flake-parts",

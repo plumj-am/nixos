@@ -11,7 +11,6 @@ _: {
       radicleKey = "";
       storePublicKey = "blackwell-store.plumj.am:YmTvW2JngBUxfgWoKHJzxKu7Xhxt4VzK5u3D0Chudn4=";
       speedFactor = null;
-      evixWorkers = 0;
       tern = false;
     };
 
@@ -23,7 +22,6 @@ _: {
       radicleKey = "";
       storePublicKey = "date-store.plumj.am:1sziS/y3AiWPV8TY8pHtK3tYxiN10ujutWDNpo4O1Fg=";
       speedFactor = 4;
-      evixWorkers = 1;
       tern = true;
     };
 
@@ -35,7 +33,6 @@ _: {
       radicleKey = "";
       storePublicKey = "kiwi-store.plumj.am:PMlO9Tv8jZf5huFRsKWBD7ejVASjUXnZS1o7xpsN5hw=";
       speedFactor = null;
-      evixWorkers = 0;
       tern = false;
     };
 
@@ -48,7 +45,6 @@ _: {
       radicleKey = "";
       storePublicKey = null;
       speedFactor = null;
-      evixWorkers = 0;
       tern = false;
     };
 
@@ -60,7 +56,6 @@ _: {
       radicleKey = "";
       storePublicKey = null;
       speedFactor = null;
-      evixWorkers = 0;
       tern = false;
     };
 
@@ -72,7 +67,6 @@ _: {
       radicleKey = "";
       storePublicKey = "plum-store.plumj.am:LBmfncp/ftlagUEZOM0NWK2tTH4fIT0Bk2WEBU48CNM=";
       speedFactor = 3;
-      evixWorkers = 1;
       tern = true;
     };
 
@@ -84,7 +78,6 @@ _: {
       radicleKey = "";
       storePublicKey = "sloe-store.plumj.am:1qIquG/lWLGgyeyfFBSNuifrNevsGXFf53Bi0stcsxo=";
       speedFactor = 5;
-      evixWorkers = 1;
       tern = true;
     };
 
@@ -96,7 +89,6 @@ _: {
       radicleKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICvRi9abIjDLDqiwxnsWahI7mY+vwTrg2C8UW8c30q0X";
       storePublicKey = "yuzu-store.plumj.am:rRhcZfgv1nSDQxDhgzaudcpyl/JtqoEf4QOsPble7S8=";
       speedFactor = null;
-      evixWorkers = 0;
       tern = true;
     };
   };

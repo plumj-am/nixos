@@ -51,10 +51,6 @@ let
           message = "libs/hosts.nix (${hostName}.speedFactor) is out of sync with the distributed-builder module import.";
         }
         {
-          assertion = (hostMeta.evixWorkers > 0) == (config.systemd.services ? evix-worker);
-          message = "libs/hosts.nix (${hostName}.evixWorkers) is out of sync with the evix-worker module import.";
-        }
-        {
           assertion = hostMeta.tern == (config.hjem.users.jam.xdg.config.files ? "tern/hosts");
           message = "libs/hosts.nix (${hostName}.tern) is out of sync with the tern module import.";
         }

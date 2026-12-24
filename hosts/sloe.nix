@@ -14,7 +14,6 @@ in
 
         ai-agents
         distributed-builder
-        evix-worker
         forgejo-runner
         github-runner
         garage
