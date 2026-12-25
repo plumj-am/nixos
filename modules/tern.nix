@@ -73,9 +73,12 @@
                 }
               '';
 
+          xdg.config.files."tern/settings.schema.json".source = flakePackages.tern-config-schema;
+
           xdg.config.files."tern/settings.json" = {
             generator = pkgs.writers.writeJSON "tern-settings.json";
             type = "copy";
+            # $schema: /home/jam/.config/tern/settings.schema.json
             value = {
               auto_update = false;
               update_tools = false;
