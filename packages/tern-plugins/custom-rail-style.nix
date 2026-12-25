@@ -4,10 +4,13 @@
       pkgs,
       ...
     }:
+    let
+      inherit (import ./_lib.nix) mkTernPlugin;
+    in
     {
       packages.tern-custom-rail-style =
         let
-          manifest = pkgs.writers.writeTOML "custom-rail-style-plugin.toml" {
+          manifest = {
             schema = 1;
             id = "custom-rail-style";
             name = "tern-custom-rail-style";
@@ -32,11 +35,13 @@
                 }
               '';
         in
-        pkgs.runCommand "tern-custom-rail-style-plugin" { } ''
-          mkdir --parents "$out"
-          ln --symbolic ${manifest} "$out/plugin.toml"
-          ln --symbolic ${entry} "$out/init.luau"
-          ln --symbolic ${stylesheet} "$out/tern-custom-rail-style.css"
-        '';
+        mkTernPlugin pkgs {
+          derivation = "tern-custom-rail-style-plugin";
+          manifestName = "custom-rail-style-plugin.toml";
+          inherit entry manifest;
+          files = {
+            "tern-custom-rail-style.css" = stylesheet;
+          };
+        };
     };
 }

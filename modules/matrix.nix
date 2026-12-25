@@ -236,14 +236,7 @@
 
             header -Content-Security-Policy
             header +Content-Security-Policy "script-src 'self' 'unsafe-inline' 'unsafe-eval' ${domain} *.${domain}; object-src 'self' ${domain} *.${domain}; img-src 'self' data: https: blob:; base-uri 'self'; frame-ancestors 'self';"
-            header -X-Frame-Options
-            header +X-Frame-Options DENY
-            header -X-Content-Type-Options
-            header +X-Content-Type-Options nosniff
-            header -X-XSS-Protection
-            header +X-XSS-Protection "1; mode=block"
-            header -Permissions-Policy
-            header +Permissions-Policy "camera=(), geolocation=(), payment=(), usb=()"
+            ${config.services.ferron.securityHeaders}
             header -Referrer-Policy
             header +Referrer-Policy no-referrer
 

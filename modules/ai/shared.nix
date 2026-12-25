@@ -14,6 +14,7 @@
       inherit (lib.modules) mkForce;
       inherit (lib.strings) concatMapStringsSep;
       inherit (config.ai) skills;
+      inherit (import ./_lib.nix lib) ghSkillInstall npmSkillInstall;
 
       # v2.7.0 has no `omp` id in the provider matrix (`--only omp` exits 2 with
       # "unknown agent: omp"), so the install service dies before caveman - and
@@ -36,19 +37,6 @@
             substituteInPlace $out/src/hooks/caveman-config.js \
               --replace-fail "return 'full';" "return 'ultra';"
           '';
-      # `skills add`/`gh skill install` list skills instead of installing when
-      # no skill is named, so an empty list means "every skill in the repo".
-      # Keep the star quoted: nushell glob-expands a bare `*`.
-      npmSkillFlags =
-        entry:
-        if entry.skills == [ ] then
-          "--skill '*'"
-        else
-          concatMapStringsSep " " (skill: "--skill ${skill}") entry.skills;
-
-      ghSkillFlags =
-        entry:
-        if entry.skills == [ ] then "--all" else concatMapStringsSep " " (skill: "${skill}") entry.skills;
     in
     {
       hjemModule = {
@@ -83,14 +71,7 @@
                 if skills.npmInstalled != [ ] then
                   ''
                     print "installing npm skills..."
-                    ${concatMapStringsSep "\n" (entry: ''
-                      print "adding skills from ${entry.repo}"
-                      (${getExe pkgs.skills} add ${entry.repo}
-                        ${npmSkillFlags entry}
-                        --yes
-                        --agent universal
-                        --global)
-                    '') skills.npmInstalled}
+                    ${concatMapStringsSep "\n" (npmSkillInstall pkgs) skills.npmInstalled}
                   ''
                 else
                   ''
@@ -101,14 +82,7 @@
                 if skills.ghInstalled != [ ] then
                   ''
                     print "installing gh skills..."
-                    ${concatMapStringsSep "\n" (entry: ''
-                      print "adding skills from ${entry.repo}"
-                      (${getExe pkgs.gh} skill install ${entry.repo}
-                        ${ghSkillFlags entry}
-                        --agent universal
-                        --scope user
-                        --force)
-                    '') skills.ghInstalled}
+                    ${concatMapStringsSep "\n" (ghSkillInstall pkgs) skills.ghInstalled}
                   ''
                 else
                   ''

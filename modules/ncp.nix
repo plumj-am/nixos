@@ -15,7 +15,7 @@
         listToAttrs
         nameValuePair
         ;
-      inherit (lib.constants) tailnet;
+      inherit (lib.constants) groveDeployService tailnet;
       inherit (lib.lists)
         filter
         head
@@ -121,14 +121,7 @@
       # tracks grove HEAD instead of the revision this host pins. Ordering
       # after the credentials unit travels in the service settings, not in a
       # host override.
-      services.deploy.services.ncp = {
-        flake = "github:grove-systems/grove";
-        flake_path = lib.mkForce null;
-        nixpkgs_path = lib.mkForce null;
-        auto_update = {
-          enable = true;
-          interval = "hourly";
-        };
+      services.deploy.services.ncp = groveDeployService // {
         settings.after = [ "sops-install-secrets.service" ];
       };
 

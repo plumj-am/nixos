@@ -11,7 +11,7 @@
       ...
     }:
     let
-      inherit (lib.constants) buildMachinesFor tailnet;
+      inherit (lib.constants) buildMachinesFor groveDeployService tailnet;
       inherit (lib.lists) foldl' singleton;
       inherit (lib.meta) getExe;
       inherit (lib.modules) merge mkForce;
@@ -268,27 +268,15 @@
             '';
         };
 
-        "graft.${domain}" = merge config.services.ferron.sslTemplate {
+        "graft.${domain}" = lib.ferron.proxyVhost config {
           proxy = "http://127.0.0.1:${toString cfg.config.http.port}";
-
-          config = # kdl
-            ''
-              ${config.services.ferron.headers}
-            '';
         };
       };
 
       # The deploy unit runs with `ProtectSystem=false`, so `/run/secrets`
       # stays readable and the ssh key needs no bind mount. Follow the default
       # branch so graft tracks grove HEAD, not this host's pin.
-      services.deploy.services.graft = {
-        flake = "github:grove-systems/grove";
-        flake_path = mkForce null;
-        nixpkgs_path = mkForce null;
-        auto_update = {
-          enable = true;
-          interval = "hourly";
-        };
+      services.deploy.services.graft = groveDeployService // {
         settings = {
           environment = {
             GIT_SSH_COMMAND = "${pkgs.openssh}/bin/ssh -i ${

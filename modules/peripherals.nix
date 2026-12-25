@@ -11,7 +11,10 @@
 
       # `security.lockKernelModules` blocks module loading after boot, so load
       # the USB HID stack up front and keep keyboard hotplug working.
-      boot.kernelModules = [ "usbhid" "hid_generic" ];
+      boot.kernelModules = [
+        "usbhid"
+        "hid_generic"
+      ];
 
       services.libinput = {
         enable = true;

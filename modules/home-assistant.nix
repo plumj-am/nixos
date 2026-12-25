@@ -11,7 +11,6 @@
     let
       inherit (lib.fixedPoints) fix;
       inherit (lib.lists) singleton;
-      inherit (lib.modules) merge;
       inherit (config.helpers) rustic;
       inherit (config.localisation) location time_zone units;
       inherit (config.networking) domain;
@@ -296,13 +295,8 @@
         install -m600 ${httpStoreFile} "${config.services.home-assistant.configDir}/.storage/http"
       '';
 
-      services.ferronVhosts.${fqdn} = merge config.services.ferron.sslTemplate {
+      services.ferronVhosts.${fqdn} = lib.ferron.proxyVhost config {
         proxy = "http://127.0.0.1:${toString port}";
-
-        config = # kdl
-          ''
-            ${config.services.ferron.headers}
-          '';
       };
 
       # Device discovery needs inbound UDP that the default policy refuses.

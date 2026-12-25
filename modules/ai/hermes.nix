@@ -43,6 +43,7 @@ let
       inherit (lib.trivial) const flip;
       inherit (config.helpers) rustic;
       inherit (config.sops) secrets;
+      inherit (import ./_lib.nix lib) ghSkillInstall npmSkillInstall;
 
       graft = inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.graft;
       jujutsu = inputs.jujutsu.packages.${pkgs.stdenv.hostPlatform.system}.jujutsu;
@@ -72,20 +73,6 @@ let
 
       needsGitConfig = gitUsername != "" && gitEmail != "" && jjStackUsername != "";
       needsSkills = npmSkills != [ ] || ghSkills != [ ] || localSkills != [ ];
-
-      # `skills add`/`gh skill install` list skills instead of installing when
-      # no skill is named, so an empty list means "every skill in the repo".
-      # Keep the star quoted: nushell glob-expands a bare `*`.
-      npmSkillFlags =
-        entry:
-        if entry.skills == [ ] then
-          "--skill '*'"
-        else
-          concatMapStringsSep " " (skill: "--skill ${skill}") entry.skills;
-
-      ghSkillFlags =
-        entry:
-        if entry.skills == [ ] then "--all" else concatMapStringsSep " " (skill: "${skill}") entry.skills;
 
       # The flake's `default` package is `full`, which already carries these
       # portable extras. `.override` REPLACES extraDependencyGroups instead of
@@ -806,26 +793,12 @@ let
           ''
             ${optionalString (npmSkills != [ ]) ''
               print "installing hermes skills from npm..."
-              ${concatMapStringsSep "\n" (entry: ''
-                print "adding skills from ${entry.repo}"
-                (${getExe pkgs.skills} add ${entry.repo}
-                  ${npmSkillFlags entry}
-                  --yes
-                  --agent universal
-                  --global)
-              '') npmSkills}
+              ${concatMapStringsSep "\n" (npmSkillInstall pkgs) npmSkills}
             ''}
 
             ${optionalString (ghSkills != [ ]) ''
               print "installing hermes skills from gh..."
-              ${concatMapStringsSep "\n" (entry: ''
-                print "adding skills from ${entry.repo}"
-                (${getExe pkgs.gh} skill install ${entry.repo}
-                  ${ghSkillFlags entry}
-                  --agent universal
-                  --scope user
-                  --force)
-              '') ghSkills}
+              ${concatMapStringsSep "\n" (ghSkillInstall pkgs) ghSkills}
             ''}
 
             ${optionalString (localSkills != [ ]) ''

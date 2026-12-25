@@ -5,10 +5,13 @@ let
 
   files = [
     ./constants.nix
+    ./ferron.nix
+    ./formatters.nix
     ./generators.nix
     ./hosts.nix
     ./modules.nix
     ./options.nix
+    ./s3.nix
     ./systems.nix
   ];
 in

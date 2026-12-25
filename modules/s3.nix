@@ -30,6 +30,9 @@
         };
       };
 
+      s3SharedArgs = "&priority=43&multipart-upload=true&multipart-threshold=50M&multipart-chunk-size=10M";
+      garageS3Cache = "s3://${caches.garage.bucket}?endpoint=http://${caches.garage.endpoint}&profile=${caches.garage.alias}&region=${caches.garage.region}${s3SharedArgs}";
+
       # aws CLI profile for Garage/RustFS. `endpoint_url`, path-style addressing
       # and SigV4 are mandatory because Garage is not AWS. The checksum settings
       # stop awscli2 from sending optional `x-amz-checksum-*` headers and
@@ -49,6 +52,11 @@
       config = {
         s3 = {
           inherit caches;
+          cacheUrls = singleton garageS3Cache;
+          cacheCredentials = [
+            "s3-garage-access-key:${config.sops.secrets."s3/garage/access-key".path}"
+            "s3-garage-secret-key:${config.sops.secrets."s3/garage/secret-key".path}"
+          ];
 
           # Rendered by sops-nix under /run/secrets/rendered;
           # group-readable so every S3 consumer can share one file.
@@ -87,12 +95,7 @@
     let
       inherit (lib.attrsets) optionalAttrs;
       inherit (lib.lists) singleton;
-      inherit (config.s3.caches) garage;
       inherit (config.sops) secrets;
-
-      s3SharedArgs = "&priority=43&multipart-upload=true&multipart-threshold=50M&multipart-chunk-size=10M";
-
-      garageS3Cache = "s3://${garage.bucket}?endpoint=http://${garage.endpoint}&profile=${garage.alias}&region=${garage.region}${s3SharedArgs}";
     in
     {
       environment.systemPackages = singleton pkgs.awscli2;
@@ -114,9 +117,7 @@
       };
 
       nix.settings = {
-        extra-substituters = [
-          garageS3Cache
-        ];
+        extra-substituters = config.s3.cacheUrls;
 
         extra-trusted-public-keys = lib.constants.storePublicKeys;
       }

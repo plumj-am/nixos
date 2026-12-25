@@ -9,10 +9,9 @@
     }:
     let
       inherit (lib.meta) getExe;
-      inherit (lib.modules) merge mkIf mkMerge;
+      inherit (lib.modules) mkIf mkMerge;
       inherit (lib.strings) concatMapStringsSep;
       inherit (config.networking) domain;
-      inherit (config.sops) secrets;
 
       cfg = config.rustfs;
 
@@ -172,29 +171,18 @@
             };
           };
 
-          services.ferronVhosts.${fqdnS3} = merge config.services.ferron.sslTemplate {
+          services.ferronVhosts.${fqdnS3} = lib.ferron.proxyVhost config {
             proxy = "http://localhost:${toString cfg.apiPort}";
-
-            config = # kdl
-              ''
-                ${config.services.ferron.headers}
-              '';
           };
-          systemd.services.rustfs-bootstrap = {
-            after = [ "rustfs.service" ];
-            requires = [ "rustfs.service" ];
-            wantedBy = [ "multi-user.target" ];
-
+          systemd.services.rustfs-bootstrap = lib.s3.bootstrapService "rustfs" {
             path = [
               pkgs.uutils-coreutils-noprefix
               pkgs.curl
               rustfsClient
             ];
-
+            execStart = rustfsBootstrap;
             serviceConfig = {
-              Type = "oneshot";
               RemainAfterExit = true;
-              TimeoutStartSec = "10min";
               PrivateTmp = true;
 
               # Root credentials for this bootstrap only. The shared client
@@ -203,11 +191,8 @@
               LoadCredential = [
                 "access-key:${cfg.accessKeyFile}"
                 "secret-key:${cfg.secretKeyFile}"
-                "s3-garage-access-key:${secrets."s3/garage/access-key".path}"
-                "s3-garage-secret-key:${secrets."s3/garage/secret-key".path}"
-              ];
-
-              ExecStart = rustfsBootstrap;
+              ]
+              ++ config.s3.cacheCredentials;
             };
           };
         })

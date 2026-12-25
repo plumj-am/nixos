@@ -11,8 +11,8 @@
       ...
     }:
     let
+      inherit (lib.constants) groveDeployService;
       inherit (lib.lists) findFirst singleton;
-      inherit (lib.modules) merge;
       inherit (config.networking) domain;
 
       fqdn = "grove-keeper.${domain}";
@@ -113,15 +113,7 @@
       # The companion derives listen, activation and the settings from
       # `services.keeper`; follow the default branch so keeper tracks grove
       # HEAD instead of this host's pin.
-      services.deploy.services.keeper = {
-        flake = "github:grove-systems/grove";
-        flake_path = lib.mkForce null;
-        nixpkgs_path = lib.mkForce null;
-        auto_update = {
-          enable = true;
-          interval = "hourly";
-        };
-      };
+      services.deploy.services.keeper = groveDeployService;
 
       systemd.tmpfiles.rules = [
         "d /var/lib/keeper/home 0750 keeper keeper -"
@@ -130,13 +122,8 @@
         "L+ /var/lib/keeper/home/.omp/agent/models.yml - keeper keeper - ${keeperModels}"
       ];
 
-      services.ferronVhosts.${fqdn} = merge config.services.ferron.sslTemplate {
+      services.ferronVhosts.${fqdn} = lib.ferron.proxyVhost config {
         proxy = "http://127.0.0.1:${toString port}";
-
-        config = # kdl
-          ''
-            ${config.services.ferron.headers}
-          '';
       };
     };
 }

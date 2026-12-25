@@ -4,7 +4,6 @@
   flake.nixosModules.goatcounter =
     { lib, config, ... }:
     let
-      inherit (lib.modules) merge;
       inherit (config.networking) domain;
 
       fqdn = "analytics.${domain}";
@@ -20,13 +19,8 @@
           proxy = true;
         };
 
-        services.ferronVhosts.${fqdn} = merge config.services.ferron.sslTemplate {
+        services.ferronVhosts.${fqdn} = lib.ferron.proxyVhost config {
           proxy = "http://${address}:${toString port}";
-
-          config = # kdl
-            ''
-              ${config.services.ferron.headers}
-            '';
         };
       };
     };

@@ -5,7 +5,7 @@
       ...
     }:
     let
-      inherit (import ./_lib.nix) hostlib;
+      inherit (import ./_lib.nix) hostlib mkTernPlugin;
     in
     {
       # tern-copse-status: the copse queue in the status line.
@@ -19,7 +19,7 @@
       # checks the socket first and reports nothing while the daemon is down.
       packages.tern-copse-status-plugin =
         let
-          manifest = pkgs.writers.writeTOML "tern-copse-status-plugin.toml" {
+          manifest = {
             schema = 1;
             id = "copse-status";
             name = "Copse Status";
@@ -228,10 +228,10 @@
                 end)
               '';
         in
-        pkgs.runCommand "tern-copse-status-plugin" { } ''
-          mkdir --parents "$out"
-          ln --symbolic ${manifest} "$out/plugin.toml"
-          ln --symbolic ${entry} "$out/init.luau"
-        '';
+        mkTernPlugin pkgs {
+          derivation = "tern-copse-status-plugin";
+          manifestName = "tern-copse-status-plugin.toml";
+          inherit entry manifest;
+        };
     };
 }

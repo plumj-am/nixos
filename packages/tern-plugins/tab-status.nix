@@ -4,6 +4,9 @@
       pkgs,
       ...
     }:
+    let
+      inherit (import ./_lib.nix) mkTernPlugin;
+    in
     {
       # tern-tab-status: one letter per tab per task kind, coloured by state.
       #
@@ -25,7 +28,7 @@
       # does the work itself.
       packages.tern-tab-status-plugin =
         let
-          manifest = pkgs.writers.writeTOML "tern-tab-status-plugin.toml" {
+          manifest = {
             schema = 1;
             id = "tab-status";
             name = "tern-tab-status";
@@ -514,10 +517,10 @@
                 end
               '';
         in
-        pkgs.runCommand "tern-tab-status-plugin" { } ''
-          mkdir --parents "$out"
-          ln --symbolic ${manifest} "$out/plugin.toml"
-          ln --symbolic ${entry} "$out/init.luau"
-        '';
+        mkTernPlugin pkgs {
+          derivation = "tern-tab-status-plugin";
+          manifestName = "tern-tab-status-plugin.toml";
+          inherit entry manifest;
+        };
     };
 }

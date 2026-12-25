@@ -4,12 +4,15 @@
       pkgs,
       ...
     }:
+    let
+      inherit (import ./_lib.nix) mkTernPlugin;
+    in
     {
       # tern-links plugin: a plain click on a GitHub issue or pull-request link
       # opens a gh pane beside the clicked pane, not the web browser.
       packages.tern-links-plugin =
         let
-          manifest = pkgs.writers.writeTOML "tern-links-plugin.toml" {
+          manifest = {
             schema = 1;
             id = "links";
             name = "tern-links";
@@ -69,10 +72,10 @@
                 end)
               '';
         in
-        pkgs.runCommand "tern-links-plugin" { } ''
-          mkdir --parents "$out"
-          ln --symbolic ${manifest} "$out/plugin.toml"
-          ln --symbolic ${entry} "$out/init.luau"
-        '';
+        mkTernPlugin pkgs {
+          derivation = "tern-links-plugin";
+          manifestName = "tern-links-plugin.toml";
+          inherit entry manifest;
+        };
     };
 }

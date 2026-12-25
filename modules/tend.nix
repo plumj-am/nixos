@@ -8,6 +8,7 @@
       ...
     }:
     let
+      inherit (lib.constants) groveDeployService;
       inherit (config.sops) secrets;
     in
     {
@@ -79,14 +80,6 @@
 
       # Follow the default branch so tend tracks grove HEAD instead of this
       # host's pin.
-      services.deploy.services.tend = {
-        flake = "github:grove-systems/grove";
-        flake_path = lib.mkForce null;
-        nixpkgs_path = lib.mkForce null;
-        auto_update = {
-          enable = true;
-          interval = "hourly";
-        };
-      };
+      services.deploy.services.tend = groveDeployService;
     };
 }

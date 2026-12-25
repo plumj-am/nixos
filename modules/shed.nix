@@ -10,13 +10,10 @@
       ...
     }:
     let
+      inherit (lib.constants) groveDeployService;
       inherit (lib.lists) length singleton;
-      inherit (config.s3.caches) garage;
 
-      s3SharedArgs = "&priority=43&multipart-upload=true&multipart-threshold=50M&multipart-chunk-size=10M";
-      garageS3Cache = "s3://${garage.bucket}?endpoint=http://${garage.endpoint}&profile=${garage.alias}&region=${garage.region}${s3SharedArgs}";
-
-      cache_urls = singleton garageS3Cache;
+      cache_urls = config.s3.cacheUrls;
     in
     {
       imports = singleton inputs.grove.nixosModules.shed-deploy;
@@ -25,14 +22,7 @@
       # profile via $AWS_SHARED_CREDENTIALS_FILE - the shared file is
       # materialised by the `s3` aspect (sops-install-secrets.service). Follow the
       # default branch so shed tracks grove HEAD, not this host's pin.
-      services.deploy.services.shed = {
-        flake = "github:grove-systems/grove";
-        flake_path = lib.mkForce null;
-        nixpkgs_path = lib.mkForce null;
-        auto_update = {
-          enable = true;
-          interval = "hourly";
-        };
+      services.deploy.services.shed = groveDeployService // {
         settings = {
           environment.AWS_SHARED_CREDENTIALS_FILE = config.s3.credentialsFile;
           supplementary_groups = singleton "s3";

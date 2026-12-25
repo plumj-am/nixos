@@ -20,7 +20,6 @@ in
         length
         ;
       inherit (lib.meta) getExe;
-      inherit (lib.modules) merge;
       inherit (lib.strings)
         concatMapStringsSep
         concatStrings
@@ -220,13 +219,8 @@ in
         ];
       };
 
-      services.ferronVhosts."${fqdn}, status.${domain}" = merge config.services.ferron.sslTemplate {
+      services.ferronVhosts."${fqdn}, status.${domain}" = lib.ferron.proxyVhost config {
         proxy = "http://${host}:${toString port}";
-
-        config = # kdl
-          ''
-            ${config.services.ferron.headers}
-          '';
       };
     };
 }

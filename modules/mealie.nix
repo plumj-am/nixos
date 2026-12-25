@@ -9,7 +9,7 @@
     }:
     let
       inherit (lib.lists) singleton;
-      inherit (lib.modules) merge mkIf;
+      inherit (lib.modules) mkIf;
       inherit (config.helpers) rustic;
       inherit (config.networking) domain;
 
@@ -53,13 +53,8 @@
           mkIf (config.services.mealie.credentialsFile == null) <| singleton "/run/secrets";
       };
 
-      services.ferronVhosts.${fqdn} = merge config.services.ferron.sslTemplate {
+      services.ferronVhosts.${fqdn} = lib.ferron.proxyVhost config {
         proxy = "http://127.0.0.1:${toString config.services.mealie.port}";
-
-        config = # kdl
-          ''
-            ${config.services.ferron.headers}
-          '';
       };
     };
 }

@@ -5,7 +5,12 @@
     { lib, ... }:
     let
       inherit (lib.options) mkOption;
-      inherit (lib.types) attrs enum str;
+      inherit (lib.types)
+        attrs
+        enum
+        listOf
+        str
+        ;
     in
     {
       options.s3 = {
@@ -32,6 +37,16 @@
           default = { };
           defaultText = "Shared S3 caches configuration";
           description = "S3 caches keyed by name (garage).";
+        };
+        cacheUrls = mkOption {
+          type = listOf str;
+          default = [ ];
+          description = "S3 cache URLs derived from `s3.caches`.";
+        };
+        cacheCredentials = mkOption {
+          type = listOf str;
+          default = [ ];
+          description = "Systemd LoadCredential entries for the shared S3 cache credentials.";
         };
         credentialsFile = mkOption {
           type = str;

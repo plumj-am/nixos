@@ -37,17 +37,12 @@
         TypeScript = "ts";
       };
 
-      oxfmtConfigFile = pkgs.writers.writeJSON ".oxfmtrc.json" {
-        "$schema" =
-          "https://raw.githubusercontent.com/oxc-project/oxc/refs/heads/main/npm/oxfmt/configuration_schema.json";
-
-        bracketSameLine = true;
-        printWidth = 100;
-        proseWrap = "always";
-        semi = true;
-        tabWidth = 3;
-        useTabs = true;
-      };
+      oxfmtConfigFile = pkgs.writers.writeJSON ".oxfmtrc.json" (
+        lib.formatters.oxfmt
+        // {
+          proseWrap = "always";
+        }
+      );
 
       oxfmtArgs = [
         "--config"
@@ -345,13 +340,7 @@
                         let
                           # $schema = "https://www.schemastore.org/taplo.json"
                           configFile = pkgs.writers.writeTOML "taplo.toml" {
-                            formatting = {
-                              align_entries = true;
-                              column_width = 100;
-                              compact_arrays = false;
-                              reorder_inline_tables = true;
-                              reorder_keys = true;
-                            };
+                            formatting = lib.formatters.taplo;
 
                             rule = [
                               {

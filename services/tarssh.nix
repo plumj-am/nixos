@@ -8,6 +8,7 @@
     }:
     let
       inherit (lib.attrsets) optionalAttrs;
+      inherit (lib.constants) systemdHardened;
       inherit (lib.lists) optional singleton;
       inherit (lib.meta) getExe;
       inherit (lib.modules) mkIf;
@@ -183,34 +184,14 @@
               DynamicUser = dynamicUser;
             }
             // userAttrs
+            // systemdHardened
             // {
               AmbientCapabilities = capabilities;
               CapabilityBoundingSet = capabilities;
-              NoNewPrivileges = true;
-              ProtectSystem = "strict";
-              ProtectHome = true;
-              PrivateDevices = true;
-              PrivateTmp = true;
-              PrivateUsers = true;
-              ProtectClock = true;
-              ProtectControlGroups = true;
-              ProtectHostname = true;
-              ProtectKernelLogs = true;
-              ProtectKernelModules = true;
-              ProtectKernelTunables = true;
-              ProtectProc = "invisible";
-              ProcSubset = "pid";
-              RemoveIPC = true;
               RestrictAddressFamilies = [
                 "AF_INET"
                 "AF_INET6"
               ];
-              RestrictNamespaces = true;
-              RestrictRealtime = true;
-              RestrictSUIDSGID = true;
-              LockPersonality = true;
-              MemoryDenyWriteExecute = true;
-              SystemCallArchitectures = "native";
               SystemCallFilter = [
                 "@system-service"
                 "~@privileged"

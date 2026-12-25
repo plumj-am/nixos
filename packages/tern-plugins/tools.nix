@@ -4,12 +4,15 @@
       pkgs,
       ...
     }:
+    let
+      inherit (import ./_lib.nix) mkTernPlugin;
+    in
     {
       # tern-tools: a program runs in a tab that closes with it, and the focus
       # comes back
       packages.tern-tools-plugin =
         let
-          manifest = pkgs.writers.writeTOML "tern-tools-plugin.toml" {
+          manifest = {
             schema = 1;
             id = "tools";
             name = "tern-tools";
@@ -86,10 +89,10 @@
                 end
               '';
         in
-        pkgs.runCommand "tern-tools-plugin" { } ''
-          mkdir --parents "$out"
-          ln --symbolic ${manifest} "$out/plugin.toml"
-          ln --symbolic ${entry} "$out/init.luau"
-        '';
+        mkTernPlugin pkgs {
+          derivation = "tern-tools-plugin";
+          manifestName = "tern-tools-plugin.toml";
+          inherit entry manifest;
+        };
     };
 }

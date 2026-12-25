@@ -7,7 +7,7 @@
     let
       inherit (pkgs.lib) toJSON;
 
-      inherit (import ./_lib.nix) hostlib ideLayout;
+      inherit (import ./_lib.nix) hostlib ideLayout mkTernPlugin;
 
       # Inlined into the window half: a hook's budget is too small for a file
       # read. New checkouts land in <workspace_root>/<repo>/<workspace-slug>.
@@ -42,7 +42,7 @@
       # open: list, focus or add tab. remove: snapshot, forget, delete checkout. status: bookmarks/change id, !, *N, +N/-N
       packages.tern-jj-plugin =
         let
-          manifest = pkgs.writers.writeTOML "tern-jj-plugin.toml" {
+          manifest = {
             schema = 1;
             id = "jj";
             name = "tern-jj";
@@ -1225,11 +1225,13 @@
               '';
 
         in
-        pkgs.runCommand "tern-jj-plugin" { } ''
-          mkdir --parents "$out"
-          ln --symbolic ${manifest} "$out/plugin.toml"
-          ln --symbolic ${entry} "$out/init.luau"
-          ln --symbolic ${window} "$out/window.luau"
-        '';
+        mkTernPlugin pkgs {
+          derivation = "tern-jj-plugin";
+          manifestName = "tern-jj-plugin.toml";
+          inherit entry manifest;
+          files = {
+            "window.luau" = window;
+          };
+        };
     };
 }

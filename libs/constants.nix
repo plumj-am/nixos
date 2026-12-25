@@ -3,6 +3,7 @@
 let
   inherit (self.attrsets) attrValues mapAttrsToList;
   inherit (self.lists) filter;
+  inherit (self.modules) mkForce;
 in
 {
   constants = {
@@ -13,6 +14,16 @@ in
       |> attrValues
       |> map (host: host.storePublicKey)
       |> filter (key: key != null);
+
+    groveDeployService = {
+      flake = "github:grove-systems/grove";
+      flake_path = mkForce null;
+      nixpkgs_path = mkForce null;
+      auto_update = {
+        enable = true;
+        interval = "hourly";
+      };
+    };
 
     # Remote build machine entries derived from `lib.hosts`, excluding `hostName`.
     buildMachinesFor =

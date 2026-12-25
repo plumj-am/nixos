@@ -12,7 +12,6 @@
       inherit (lib.constants) systemdHardened;
       inherit (lib.lists) singleton;
       inherit (lib.meta) getExe;
-      inherit (lib.modules) merge;
       inherit (config.networking) domain hostName;
       inherit (config.sops) secrets;
 
@@ -73,13 +72,8 @@
         };
       };
 
-      services.ferronVhosts.${fqdn} = merge config.services.ferron.sslTemplate {
+      services.ferronVhosts.${fqdn} = lib.ferron.proxyVhost config {
         proxy = "http://0.0.0.0:${toString port}";
-
-        config = # kdl
-          ''
-            ${config.services.ferron.headers}
-          '';
       };
 
       environment.etc."opengist/config.yml".text = # yml

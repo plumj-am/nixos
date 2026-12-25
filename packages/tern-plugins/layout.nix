@@ -5,13 +5,13 @@
       ...
     }:
     let
-      inherit (import ./_lib.nix) ideLayout;
+      inherit (import ./_lib.nix) ideLayout mkTernPlugin;
     in
     {
       # plugin.toml and the entry it names are written into one store path
       packages.tern-ide-plugin =
         let
-          manifest = pkgs.writers.writeTOML "tern-ide-plugin.toml" {
+          manifest = {
             schema = 1;
             id = "ide";
             name = "tern-ide";
@@ -45,10 +45,10 @@
                 tern.bind("ctrl+alt+shift+f9", "plugin.ide.layout")
               '';
         in
-        pkgs.runCommand "tern-ide-plugin" { } ''
-          mkdir --parents "$out"
-          ln --symbolic ${manifest} "$out/plugin.toml"
-          ln --symbolic ${entry} "$out/init.luau"
-        '';
+        mkTernPlugin pkgs {
+          derivation = "tern-ide-plugin";
+          manifestName = "tern-ide-plugin.toml";
+          inherit entry manifest;
+        };
     };
 }

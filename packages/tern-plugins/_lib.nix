@@ -1,6 +1,31 @@
 # Shared Luau for the tern-plugins packages. outputs.nix skips any path holding
 # "/_", so this file is not pulled into the flake's module tree.
 {
+  # One tern plugin package: write plugin.toml from `manifest`, link the entry
+  # as init.luau, and link any extra files by output name.
+  mkTernPlugin =
+    pkgs:
+    {
+      derivation,
+      manifestName,
+      manifest,
+      entry,
+      files ? { },
+    }:
+    let
+      manifestFile = pkgs.writers.writeTOML manifestName manifest;
+      extraFiles =
+        files
+        |> pkgs.lib.mapAttrsToList (name: path: "ln --symbolic ${path} \"$out/${name}\"")
+        |> pkgs.lib.concatStringsSep "\n";
+    in
+    pkgs.runCommand derivation { } ''
+      mkdir --parents "$out"
+      ln --symbolic ${manifestFile} "$out/plugin.toml"
+      ln --symbolic ${entry} "$out/init.luau"
+      ${extraFiles}
+    '';
+
   # tern 0.5.2 keeps plugin commands in the keymap but out of the action registry, so
   # `cx.action("plugin.ide.layout")` answers "Unknown action"; inlining is the only way to share.
   # Callers use `ide_layout_apply(cx, pane)` and `ide_layout_pane(cx)`; locals are prefixed to avoid clashes.

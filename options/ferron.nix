@@ -61,6 +61,20 @@
             ${config.services.ferron.headersNoAccessControlOrigin}
           '';
 
+      options.services.ferron.securityHeaders =
+        mkConst
+          # kdl
+          ''
+            header -X-Frame-Options
+            header +X-Frame-Options DENY
+            header -X-Content-Type-Options
+            header +X-Content-Type-Options nosniff
+            header -X-XSS-Protection
+            header +X-XSS-Protection "1; mode=block"
+            header -Permissions-Policy
+            header +Permissions-Policy "camera=(), geolocation=(), payment=(), usb=()"
+          '';
+
       options.services.ferron.headersNoAccessControlOrigin =
         mkConst
           # kdl
@@ -71,14 +85,7 @@
             header +Content-Security-Policy "script-src 'self' 'unsafe-inline' 'unsafe-eval' ${domain} *.${domain} kit.fontawesome.com https://cdn.tailwindcss.com https://unpkg.com/lucide@0.473.0; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com *.${domain}; object-src 'self' ${domain} *.${domain}; img-src 'self' blob: data: https:; base-uri 'self'; frame-ancestors 'self';"
             header -Referrer-Policy
             header +Referrer-Policy no-referrer
-            header -X-Frame-Options
-            header +X-Frame-Options DENY
-            header -X-Content-Type-Options
-            header +X-Content-Type-Options nosniff
-            header -X-XSS-Protection
-            header +X-XSS-Protection "1; mode=block"
-            header -Permissions-Policy
-            header +Permissions-Policy "camera=(), geolocation=(), payment=(), usb=()"
+            ${config.services.ferron.securityHeaders}
             header +Permissions-Policy "interest-cohort=()"
           '';
 

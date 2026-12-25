@@ -13,7 +13,6 @@
     }:
     let
       inherit (lib.lists) singleton;
-      inherit (lib.modules) merge;
       inherit (config.networking) domain;
       inherit (config.sops) secrets;
 
@@ -87,11 +86,6 @@
     {
       sops.secrets = {
         "garage/environment".sopsFile = ../secrets/services/garage.yaml;
-
-        # Same key pair the `s3` module distributes to clients; imported into
-        # garage by `garage-bootstrap.service` below.
-        "s3/garage/access-key".sopsFile = ../secrets/all/s3.yaml;
-        "s3/garage/secret-key".sopsFile = ../secrets/all/s3.yaml;
       };
 
       services.garage = {
@@ -128,42 +122,22 @@
         };
       };
 
-      services.ferronVhosts.${fqdnS3} = merge config.services.ferron.sslTemplate {
+      services.ferronVhosts.${fqdnS3} = lib.ferron.proxyVhost config {
         # `localhost` resolves to ::1 with IPv4 fallback.
         proxy = "http://localhost:${toString portS3}";
-
-        config = # kdl
-          ''
-            ${config.services.ferron.headers}
-          '';
       };
 
-      services.ferronVhosts.${fqdnWebUI} = merge config.services.ferron.sslTemplate {
+      services.ferronVhosts.${fqdnWebUI} = lib.ferron.proxyVhost config {
         proxy = "http://localhost:${toString portWebUI}";
-
-        config = # kdl
-          ''
-            ${config.services.ferron.headers}
-          '';
       };
 
-      systemd.services.garage-bootstrap = {
-        after = [ "garage.service" ];
-        requires = [ "garage.service" ];
-        wantedBy = [ "multi-user.target" ];
-
+      systemd.services.garage-bootstrap = lib.s3.bootstrapService "garage" {
+        execStart = garageBootstrap;
         serviceConfig = {
-          Type = "oneshot";
-          # Long timeout so the 30s node-id wait and layout convergence never
-          # hit the default 90s kill.
-          TimeoutStartSec = "10min";
           # RPC secret + admin token so the CLI can talk to this node.
           EnvironmentFile = secrets."garage/environment".path;
-          LoadCredential = [
-            "s3-garage-access-key:${secrets."s3/garage/access-key".path}"
-            "s3-garage-secret-key:${secrets."s3/garage/secret-key".path}"
-          ];
-          ExecStart = garageBootstrap;
+          # The shared key pair is declared and rendered by the `s3` aspect.
+          LoadCredential = config.s3.cacheCredentials;
         };
       };
     };
