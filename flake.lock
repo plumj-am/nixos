@@ -372,8 +372,8 @@
         "lastModified": 1798150484,
         "narHash": "sha256-XQjKQNn3pY/JneacJwu69DAJ+aLdKwZGzBwVPAaJAR0=",
         "ref": "refs/heads/master",
-        "rev": "a0b5b5c504b572fc97caa339716e0bf1b94b16e8",
-        "revCount": 3333,
+        "rev": "164d5a5cd5d92fdce4554128d29291ca70c45833",
+        "revCount": 3602,
         "type": "git",
         "url": "ssh://git@github.com/grove-systems/grove"
       },
@@ -623,15 +623,16 @@
         "nixpkgs-regression": "nixpkgs-regression"
       },
       "locked": {
-        "lastModified": 1797907094,
-        "narHash": "sha256-aRoEnOnnuaIGcnK/g+uyZT/ZNnQ61Cv4XEtAF0d72xA=",
+        "lastModified": 1798218484,
+        "narHash": "sha256-mv0YDn94TkNEL9Fy6kx++FW6srZVEvxWCn5dBrhOz/g=",
         "owner": "quality-forks",
         "repo": "mix",
-        "rev": "a228a15c57bfa2a00d035b8bbe1f82a136210151",
+        "rev": "d2afe3f2c5160a2ff9f3251fe7fe1c90d5cf83f9",
         "type": "github"
       },
       "original": {
         "owner": "quality-forks",
+        "ref": "pull/14/head",
         "repo": "mix",
         "type": "github"
       }
