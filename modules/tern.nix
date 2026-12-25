@@ -78,6 +78,7 @@
             type = "copy";
             value = {
               auto_update = false;
+              update_tools = false;
               desktop_integration = true;
 
               theme = "System";
@@ -133,11 +134,74 @@
               native_editing = true;
 
               native_prompt = true;
+              command_lenses = true; # Enable native views for supported commands.
+              command_blocks = true; # Enable native views for shell command outputs.
               prompt_style = "lean";
               prompt_parts = {
+                palette = "gruvbox";
+                frame = "rounded";
                 char = "lambda";
-                icons = false;
+                separator = "words";
+                icons = true;
                 clock = "h24";
+                dir = "repo";
+                layout = {
+                  left = [
+                    "os_icon"
+                    "dir"
+                    "vcs"
+                  ];
+                  right = [
+                    "status"
+                    "command_execution_time"
+                    "background_jobs"
+                    "direnv"
+                    "asdf"
+                    "virtualenv"
+                    "anaconda"
+                    "pyenv"
+                    "goenv"
+                    "nodenv"
+                    "nvm"
+                    "nodeenv"
+                    "node_version"
+                    "go_version"
+                    "rust_version"
+                    "rbenv"
+                    "rvm"
+                    "fvm"
+                    "luaenv"
+                    "jenv"
+                    "plenv"
+                    "perlbrew"
+                    "phpenv"
+                    "scalaenv"
+                    "haskell_stack"
+                    "kubecontext"
+                    "terraform"
+                    "aws"
+                    "aws_eb_env"
+                    "azure"
+                    "gcloud"
+                    "google_app_cred"
+                    "toolbox"
+                    "context"
+                    "nordvpn"
+                    "ranger"
+                    "yazi"
+                    "nnn"
+                    "lf"
+                    "xplr"
+                    "vim_shell"
+                    "midnight_commander"
+                    "nix_shell"
+                    "chezmoi_shell"
+                    "todo"
+                    "timewarrior"
+                    "taskwarrior"
+                    "per_directory_history"
+                  ];
+                };
               };
 
               tabs = "Vertical";
@@ -189,8 +253,6 @@
               shell = "${getExe pkgs.nushell}";
               agent_command = "${getExe flakePackages.omp-wrapped}";
 
-              command_lenses = false; # Disable native views for supported commands.
-              command_blocks = true; # Enable native views for shell command outputs.
               composer_text = "Markdown";
               new_tabs = "Focused";
               new_blocks = "Shell";
