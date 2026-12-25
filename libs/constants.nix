@@ -21,7 +21,7 @@ in
       nixpkgs_path = mkForce null;
       auto_update = {
         enable = true;
-        interval = "hourly";
+        interval = "daily";
       };
     };
 

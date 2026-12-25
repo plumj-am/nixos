@@ -7,6 +7,7 @@
     }:
     let
       inherit (lib.attrsets) genAttrs;
+      inherit (lib.constants) groveDeployService;
       inherit (lib.filesystem) baseNameOf;
       inherit (lib.lists) singleton;
       inherit (config) sops;
@@ -30,7 +31,7 @@
         VINE_UPSTREAMS_OPENDESIGN__API_KEYS=${sops.placeholder."opendesign-1-key"}
       '';
 
-      services.deploy.services.vine = {
+      services.deploy.services.vine = groveDeployService // {
         # A push to the default branch deploys: every run resolves this
         # reference with `nix flake metadata`, so the artifact follows HEAD
         # instead of the revision this host pins. The fetch is HTTPS with the
@@ -42,11 +43,6 @@
         activation = "proxy";
         listen = "0.0.0.0:8023";
         environment_files = singleton sops.templates."vine-env".path;
-
-        auto_update = {
-          enable = true;
-          interval = "hourly";
-        };
 
         settings = {
           cooldown_secs = 60;

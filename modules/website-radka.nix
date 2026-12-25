@@ -27,6 +27,9 @@
       # Follow the default branch so radka tracks grove HEAD; the artifact
       # still carries the binary and assets from the store.
       services.deploy.services.radka = groveDeployService // {
+        auto_update = groveDeployService.auto_update // {
+          interval = "hourly";
+        };
         activation = "proxy";
         listen = "127.0.0.1:${toString port}";
         environment_files = singleton secrets."radka/environment".path;
