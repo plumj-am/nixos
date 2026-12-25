@@ -45,7 +45,11 @@
         group = "graft";
         mode = "0440";
       };
-      sops.secrets."graft/cache/secret_key".sopsFile = ../secrets/services/graft.yaml;
+      sops.secrets."graft/cache/secret_key" = {
+        sopsFile = ../secrets/services/graft.yaml;
+        group = "graft";
+        mode = "0440";
+      };
       sops.secrets."graft-ssh" = {
         sopsFile = ../secrets/services/graft-ssh.yaml;
         group = "graft";
@@ -256,7 +260,7 @@
       sops.secrets."graft/cli/config" = {
         sopsFile = ../secrets/services/graft.yaml;
         owner = "jam";
-        mode = "0440";
+        mode = "0400";
       };
 
       environment.systemPackages =
