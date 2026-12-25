@@ -369,8 +369,8 @@
         "topcoat": "topcoat"
       },
       "locked": {
-        "lastModified": 1798150484,
-        "narHash": "sha256-XQjKQNn3pY/JneacJwu69DAJ+aLdKwZGzBwVPAaJAR0=",
+        "lastModified": 1798234756,
+        "narHash": "sha256-P62flpzPl0hB/OUgPNKTrmsX7XWfhzzyvcloj9x4rNs=",
         "ref": "refs/heads/master",
         "rev": "164d5a5cd5d92fdce4554128d29291ca70c45833",
         "revCount": 3602,
