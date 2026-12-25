@@ -22,7 +22,6 @@
         imap0
         singleton
         ;
-      inherit (lib.strings) fromJSON readFile;
       inherit (config.ai) defaultModels;
 
       provider = config.ai.providers.vineProxy;
@@ -86,13 +85,6 @@
         vision = mkProfile defaultModels.vision;
       };
 
-      catalogSource = fromJSON <| readFile "${pkgs.codex.src}/codex-rs/models-manager/models.json";
-      catalogTemplate = findFirst (
-        model: model ? model_messages && model.model_messages ? instructions_template
-      ) (throw "codex: bundled model catalog has no instructions template") catalogSource.models;
-
-      baseInstructions = catalogTemplate.model_messages.instructions_template;
-
       modelCatalogEntry =
         priority: model:
         let
@@ -102,7 +94,6 @@
           slug = model.id;
           display_name = model.name;
           description = null;
-          base_instructions = baseInstructions;
           supported_reasoning_levels = map (effort: {
             inherit effort;
             description = "";
@@ -134,9 +125,39 @@
           include_apps_usage_instructions = false;
         };
 
-      codexModelCatalog = pkgs.writers.writeJSON "codex-model-catalog.json" {
+      modelCatalogBase = pkgs.writers.writeJSON "codex-model-catalog-base.json" {
         models = imap0 modelCatalogEntry config.ai.models;
       };
+
+      # The bundled catalog supplies the instructions template. Reading it in a
+      # build keeps evaluation from realising `pkgs.codex.src` (no IFD).
+      codexModelCatalog =
+        pkgs.runCommand "codex-model-catalog.json"
+          {
+            nativeBuildInputs = singleton pkgs.jq;
+            codexSrc = pkgs.codex.src;
+          }
+          # sh
+          ''
+            jq --null-input \
+              --slurpfile catalog "$codexSrc/codex-rs/models-manager/models.json" \
+              --slurpfile base ${modelCatalogBase} \
+              '
+                (
+                  $catalog[0].models
+                  | map(select((.model_messages? | type) == "object"))
+                  | map(select(.model_messages | has("instructions_template")))
+                  | .[0]
+                  | if . == null then null else .model_messages.instructions_template end
+                ) as $instructions
+                | if $instructions == null then
+                    error("codex: bundled model catalog has no instructions template")
+                  else
+                    $base[0]
+                    | .models |= map(. + { base_instructions: $instructions })
+                  end
+              ' > "$out"
+          '';
     in
     {
       ai.secrets = true;
