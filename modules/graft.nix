@@ -90,34 +90,6 @@
               ];
             };
 
-            fff_hx = {
-              display_name = "fff.hx";
-              forge = "forgejo";
-              clone_uri = "https://git.plumj.am/plumjam/fff.hx";
-              flake_ref = ".#checks";
-              systems = [ "x86_64-linux" ];
-              build_timeout_secs = 3600;
-              poll_interval_millis = 30000;
-              users = [ "plumjam" ];
-            };
-
-            grove_forgejo = {
-              display_name = "Grove";
-              forge = "forgejo";
-              clone_uri = "https://git.plumj.am/grove-systems/grove";
-              flake_ref = ".#checks";
-              systems = [ "x86_64-linux" ];
-              build_timeout_secs = 3600;
-              poll_interval_millis = 30000;
-              graph_mode = "skip";
-              users = [
-                "plumj-am"
-                "grove-keeper"
-                "plumjam"
-                "antteheatta"
-              ];
-            };
-
             grove_github = {
               display_name = "Grove [GitHub]";
               forge = "github";
@@ -137,34 +109,6 @@
               github_app_installation_id = 159367374;
               github_app_private_key_file = secrets."graft/grove_github/secret".path;
               graph_mode = "skip";
-            };
-
-            grove = {
-              display_name = "Grove [Gerrit Archive]";
-              forge = "gerrit";
-              clone_uri = "https://gerrit.plumj.am/grove";
-              flake_ref = ".#checks";
-              systems = [ "x86_64-linux" ];
-              build_timeout_secs = 3600;
-              poll_interval_millis = 604800000;
-              users = [
-                "plumj-am"
-                "grove-keeper"
-                "plumjam"
-                "antteheatta"
-              ];
-              gerrit_username = "graft";
-              # The Gerrit project name is the last path segment of the clone
-              # URI, but graft derives only the base URL from that URI and
-              # queries `project:` for the name. Without this the query is
-              # `project:` and matches no project, so the archive is never
-              # polled.
-              gerrit_sub_projects = [
-                {
-                  name = "grove";
-                  branch = "master";
-                }
-              ];
             };
           };
 
