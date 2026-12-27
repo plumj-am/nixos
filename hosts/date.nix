@@ -35,7 +35,9 @@ in
         IdleAction = "ignore";
       };
 
-      # Large disk on a builder: keep a wide margin so a build cannot fill it.
-      nix.settings.min-free = "30G";
+      nix.settings = {
+        min-free = "20G";
+        max-free = "40G";
+      };
     };
 }

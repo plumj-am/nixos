@@ -31,7 +31,9 @@ in
         "iwlmvm"
       ];
 
-      # Large disk, and the host that runs the VM tests locally: keep a wide margin.
-      nix.settings.min-free = "50G";
+      nix.settings = {
+        min-free = "20G";
+        max-free = "40G";
+      };
     };
 }
