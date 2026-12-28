@@ -35,13 +35,24 @@
           enable = true;
           support32Bit = true;
         };
+
+        # Prevent HDMI/DisplayPort monitor outputs from suspending when idle.
+        wireplumber.extraConfig."50-disable-hdmi-suspend" = {
+          "monitor.alsa.rules" = singleton {
+            matches = singleton { "node.name" = "~alsa_output\\..*\\.hdmi-.*"; };
+            actions.update-props."session.suspend-timeout-seconds" = 0;
+          };
+        };
       };
 
       # AX211 (8087:0033) drops A2DP completion reports when USB autosuspend
       # fires mid-stream -> choppy. Journal today: 10 "Failure in Bluetooth
       # audio transport" plus "Missing completion reports ... firmware bug?".
+      # Disable HDA power saving as well so HDMI/DP audio codecs don't sleep
+      # and drop the first ~1s of playback.
       boot.extraModprobeConfig = ''
         options btusb enable_autosuspend=N
+        options snd_hda_intel power_save=0 power_save_controller=N
       '';
 
       # rfcomm required for HFP/PBAP/AVRCP; not autoloaded -> "Protocol not
