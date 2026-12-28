@@ -561,11 +561,7 @@ in
   flake.commonModules.helium =
     { pkgs, ... }:
     {
-      environment.systemPackages = singleton (
-        inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
-          withWidevine = true;
-        }
-      );
+      environment.systemPackages = singleton inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.default;
     };
 
   flake.commonModules.brave =

@@ -3,7 +3,6 @@
   flake.nixosModules.desktop = self.nixosModules.tern;
   flake.nixosModules.tern =
     {
-      inputs,
       pkgs,
       lib,
       config,
@@ -25,7 +24,7 @@
       monoFontBold = "${theme.font.mono.name} Medium,${theme.font.monoFallback.name} Medium";
     in
     {
-      environment.systemPackages = singleton inputs.tern.packages.${pkgs.stdenv.hostPlatform.system}.tern;
+      environment.systemPackages = singleton flakePackages.tern;
 
       systemd.user.settings.Manager.DefaultEnvironment = [ "SHELL=${getExe pkgs.nushell}" ];
 
@@ -47,7 +46,7 @@
               serviceConfig = {
                 Type = "exec";
                 ExecStart = "${
-                  getExe inputs.tern.packages.${pkgs.stdenv.hostPlatform.system}.tern
+                  getExe flakePackages.tern
                 } remote serve --user --relay none --authorized-keys /etc/ssh/authorized_keys.d/${config.user}";
                 Restart = "on-failure";
                 RestartSec = 2;

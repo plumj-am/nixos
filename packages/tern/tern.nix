@@ -8,10 +8,29 @@
       inherit (lib.lists) singleton;
 
       inherit (lib.meta) getExe;
-      tern = inputs.tern.packages.${pkgs.stdenv.hostPlatform.system}.tern;
+
+      # The `tern` fork's `outputHashes` no longer matches its Cargo.lock: it
+      # keys `omp-voice-19.8.3`, and it omits the `etude` git dependency. Both
+      # make `importCargoLock` throw at evaluation. Rebuild the vendor
+      # directory with the hashes of the revisions the lock names.
+      tern =
+        inputs.tern.packages.${pkgs.stdenv.hostPlatform.system}.tern.overrideAttrs (
+          _: {
+            cargoDeps = pkgs.rustPlatform.importCargoLock {
+              lockFile = "${inputs.tern.outPath}/Cargo.lock";
+              outputHashes = {
+                "etude-0.1.0" = "sha256-K669iQyQsvtsUBPRnwSOKy7oIhlGmrsjay2o++712So=";
+                "omp-voice-19.8.15" = "sha256-7MeqUu1PbwJfJUlpciu4tEqqR6taqaR7cjH3KZslsIc=";
+              };
+            };
+          }
+        );
     in
     {
-      packages = optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+      packages = {
+        inherit tern;
+      }
+      // optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         # JSON Schema for `settings.json`, generated from the pinned tern via
         # `cx.settings:list()` and `cx.settings:describe()` in a headless shot run.
         tern-config-schema =

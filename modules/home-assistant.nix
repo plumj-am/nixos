@@ -101,7 +101,9 @@
       # build. Use the upstream manylinux wheel, which carries a statically
       # linked V8 plus its ICU data, needing only glibc and libgcc_s at runtime.
       pyMiniRacer = hassPython.buildPythonPackage {
-        pname = "py-mini-racer";
+        # The wheel's distribution name is `mini_racer`; nixpkgs compares the
+        # derivation's pname against it.
+        pname = "mini-racer";
         version = "0.14.1";
         format = "wheel";
 

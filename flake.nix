@@ -8,11 +8,11 @@
       # Not following our nixpkgs: our `cargo-setup-hook` exports
       # LIBGIT2_NO_VENDOR=1, but autolith's `fff-c` builds vendored git2 and
       # lists no libgit2 input, so the build aborts.
-      url = "github:lambda-symbolics/autolith?ref=refs/tags/v0.77.0";
+      url = "github:lambda-symbolics/autolith?ref=refs/tags/v0.81.3";
       inputs.flake-parts.follows = "flake-parts";
     };
     comfyui = {
-      url = "github:utensils/comfyui-nix?ref=refs/tags/v0.49.0";
+      url = "github:utensils/comfyui-nix?ref=refs/tags/v0.50.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
     };
@@ -84,7 +84,7 @@
     };
     # Waiting for this: <https://github.com/NixOS/nixpkgs/pull/576743>
     mitos = {
-      url = "github:mitos-editor/mitos?ref=refs/tags/v0.3.0";
+      url = "github:mitos-editor/mitos?ref=refs/tags/v0.4.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     mix = {
@@ -115,7 +115,7 @@
       inputs.flake-compat.follows = "";
     };
     omp = {
-      url = "github:can1357/oh-my-pi?ref=refs/tags/v19.8.4";
+      url = "github:can1357/oh-my-pi?ref=refs/tags/v19.8.15";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.nixpkgs-darwin-x64.follows = "nixpkgs";
       inputs.bun2nix.inputs.flake-parts.follows = "flake-parts";

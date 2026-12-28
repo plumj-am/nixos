@@ -3,13 +3,13 @@
   flake.nixosModules.desktop = self.nixosModules.scratchpads;
   flake.commonModules.scratchpads =
     {
-      inputs,
       pkgs,
       lib,
       ...
     }:
     let
       inherit (lib.meta) getExe;
+      inherit (self.packages.${pkgs.stdenv.hostPlatform.system}) tern;
 
       mkScratchpad =
         name:
@@ -43,7 +43,7 @@
             }
 
             if ($existing | is-empty) {
-              (^${getExe inputs.tern.packages.${pkgs.stdenv.hostPlatform.system}.tern}
+              (^${getExe tern}
                 --app-id $scratchpad_class
                 --title-placeholder "${name}"
                 --working-dir $notes_dir
