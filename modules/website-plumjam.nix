@@ -1,5 +1,9 @@
+{ lib, ... }:
+let
+  inherit (lib.constants) domain;
+in
 {
-  publicVhosts."plumj.am" = [ "plum" ];
+  publicVhosts.${domain} = [ "plum" ];
 
   flake.nixosModules.website-plumjam =
     {
@@ -42,7 +46,7 @@
     in
     {
       services.ferronVhosts = {
-        # Redirect www.plumj.am to plumj.am
+        # Redirect www to the apex host.
         "www.${fqdn}" = merge config.services.ferron.sslTemplate {
           config = # kdl
             ''

@@ -1,8 +1,16 @@
 {
   flake.nixosModules.wsl-backup =
-    { pkgs, lib, ... }:
+    {
+      pkgs,
+      lib,
+      config,
+      ...
+    }:
     let
+      inherit (lib.constants) githubHandle;
       inherit (lib.lists) singleton;
+
+      userName = config.flake.entities.people.self.userName;
     in
     {
       systemd.services.nixos-wsl-backup = {
@@ -11,7 +19,7 @@
         serviceConfig = {
           Type = "oneshot";
           User = "root";
-          ExecStart = "/home/jam/wsl-backup.nu";
+          ExecStart = "${config.users.users.${userName}.home}/wsl-backup.nu";
         };
 
         path = [
@@ -45,8 +53,8 @@
             def main [] {
               log "Starting NixOS-WSL backup..."
 
-              let nixos_host    = "pear"
-              let github_repo   = "plumj-am/nixos"
+              let nixos_host    = "${config.networking.hostName}"
+              let github_repo   = "${githubHandle}/nixos"
               let windows_drive = "c"
               let windows_user  = "james"
               let windows_base  = $"/mnt/($windows_drive)/Users/($windows_user)"

@@ -4,6 +4,7 @@
     { pkgs, lib, ... }:
     let
       inherit (lib.attrsets) mapAttrs;
+      inherit (lib.constants) themeStatePath;
       inherit (lib.meta) getExe;
       inherit (lib.strings) toJSON;
     in
@@ -62,8 +63,8 @@
               let local = is-local $target
 
               match $local {
-                true  => { open --raw /etc/theme.json }
-                false => { ^ssh $"root@($target)" open --raw /etc/theme.json err> /dev/null }
+                true  => { open --raw ${themeStatePath} }
+                false => { ^ssh $"root@($target)" open --raw ${themeStatePath} err> /dev/null }
               }
               | try {
                 from json

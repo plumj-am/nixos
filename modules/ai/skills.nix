@@ -10,11 +10,14 @@
     let
       inherit (lib.attrsets) attrByPath;
       inherit (lib.lists) all elem filter;
+
+      userName = config.flake.entities.people.self.userName;
+
       # a skill set documents a tool; installing it is only useful when that
       # tool is in the system, so gate on the packages the host actually has
       installedPackages =
         (attrByPath [ "environment" "systemPackages" ] [ ] config)
-        ++ (attrByPath [ "hjem" "users" "jam" "packages" ] [ ] config);
+        ++ (attrByPath [ "hjem" "users" userName "packages" ] [ ] config);
       installedSkills =
         entries: filter (entry: all (dep: elem dep installedPackages) (entry.requires or [ ])) entries;
     in

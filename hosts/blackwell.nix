@@ -17,12 +17,7 @@ in
         # distributed-builder
       ];
 
-      systemInfo = {
-        disks.swap.file = {
-          path = "/swapfile";
-          size = 1024 * 2;
-        };
-      };
+      systemInfo.disks.swap.file.size = 1024 * 2;
 
       # hardware.facter.reportPath = ./facter/blackwell.json;
     };

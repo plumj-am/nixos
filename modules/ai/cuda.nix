@@ -4,7 +4,7 @@
     let
       inherit (lib.modules) mkIf;
 
-      isNvidiaGpu = config.systemInfo.gpu.vendor == "nVidia Corporation";
+      isNvidiaGpu = config.systemInfo.gpu.isNvidia;
     in
     {
       key = "nixosModules.cuda";

@@ -15,7 +15,7 @@
         listToAttrs
         nameValuePair
         ;
-      inherit (lib.constants) groveDeployService tailnet;
+      inherit (lib.constants) graftCacheUrl groveDeployService tailnet;
       inherit (lib.lists)
         filter
         head
@@ -36,7 +36,7 @@
 
       isHttp = url: hasPrefix "http://" url || hasPrefix "https://" url;
       isS3 = url: hasPrefix "s3://" url;
-      isGraftCache = url: hasPrefix "http://graft-cache.${tailnet}" url;
+      isGraftCache = url: hasPrefix graftCacheUrl url;
       isProxyable = url: isHttp url || isS3 url;
 
       # Anything the proxy cannot front, for example `file://`, stays a direct
@@ -93,7 +93,7 @@
       #
       # These live caches answer in the meantime instead.
       directSubstituters = [
-        "http://graft-cache.${tailnet}"
+        graftCacheUrl
         "https://cache.nixos.org/"
       ];
 

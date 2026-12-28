@@ -10,6 +10,7 @@
     }:
     let
       inherit (lib.attrsets) attrNames optionalAttrs;
+      inherit (lib.constants) sshKeyFile;
       inherit (lib.lists) filter singleton;
       inherit (lib.meta) getExe;
       inherit (lib.modules) mkBefore;
@@ -28,7 +29,7 @@
 
       systemd.user.settings.Manager.DefaultEnvironment = [ "SHELL=${getExe pkgs.nushell}" ];
 
-      users.users.jam.linger = config.tern.remote.linger;
+      users.users.${config.flake.entities.people.self.userName}.linger = config.tern.remote.linger;
 
       hjemModule =
         { osConfig, config, ... }:
@@ -252,7 +253,7 @@
 
               confirm_close = "running_programs";
 
-              shell = "${getExe pkgs.nushell}";
+              shell = getExe osConfig.users.users.${config.user}.shell;
               agent_command = "${getExe flakePackages.omp-wrapped}";
 
               composer_text = "Markdown";
@@ -300,9 +301,9 @@
                 profiles = [ ];
                 profile = null;
                 use_local_ssh_agent = true;
-                ssh_private_key = "~/.ssh/id";
-                ssh_public_key = "~/.ssh/id.pub";
-                external_editor = "${getExe pkgs.steelix}";
+                ssh_private_key = "~/.ssh/${sshKeyFile}";
+                ssh_public_key = "~/.ssh/${sshKeyFile}.pub";
+                external_editor = osConfig.environment.variables.EDITOR;
                 gpg_program = "";
                 gpg_key_id = "";
                 sign_commits_by_default = true;

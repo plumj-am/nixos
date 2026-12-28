@@ -1,6 +1,6 @@
 {
   perSystem =
-    { pkgs, ... }:
+    { pkgs, lib, ... }:
     {
       # A single-file extension module. omp auto-discovers `.ts` files under the
       # agent directory's `extensions/`, so this is linked in as
@@ -12,7 +12,7 @@
 
             import { readFile } from "node:fs/promises"
 
-            const THEME_STATE = process.env.OMP_SYSTEM_THEME_STATE ?? "/etc/theme.json"
+            const THEME_STATE = process.env.OMP_SYSTEM_THEME_STATE ?? "${lib.constants.themeStatePath}"
 
             const POLL_INTERVAL_MS = 60_000
 

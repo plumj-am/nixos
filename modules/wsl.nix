@@ -4,6 +4,7 @@
       inputs,
       pkgs,
       lib,
+      config,
       ...
     }:
     {
@@ -13,7 +14,7 @@
 
       wsl = {
         enable = true;
-        defaultUser = "jam";
+        defaultUser = config.flake.entities.people.self.userName;
         startMenuLaunchers = false; # Hide from start menu.
         useWindowsDriver = true; # Use Windows graphics drivers.
         docker-desktop.enable = true; # Allow docker-desktop to use NixOS-WSL.

@@ -204,13 +204,14 @@ in
   flake.nixosModules.theme-variants =
     { lib, config, ... }:
     let
+      inherit (lib.constants) themeStatePath;
       inherit (lib.modules) mkForce;
       inherit (lib.strings) toJSON;
     in
     {
       # Runtime mirror of the active variant. Read by `theme`; being a
       # build output it always matches the running system.
-      environment.etc."theme.json".text = toJSON {
+      environment.etc.${builtins.baseNameOf themeStatePath}.text = toJSON {
         mode = config.themeMode;
         colors = config.theme.withHash;
       };

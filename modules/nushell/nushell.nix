@@ -99,11 +99,11 @@
 
               $env.config.explore.help_banner = true
               $env.config.explore.exit_esc = true
-              $env.config.explore.command_bar_text = "#C4C9C6"
+              $env.config.explore.command_bar_text = "${osConfig.theme.withHash.base04}"
               $env.config.explore.highlight.bg = "yellow"
               $env.config.explore.highlight.fg = "black"
 
-              $env.config.explore.table.split_line = "#404040"
+              $env.config.explore.table.split_line = "${osConfig.theme.withHash.base02}"
               $env.config.explore.table.cursor = true
               $env.config.explore.table.line_index = true
               $env.config.explore.table.line_shift = true

@@ -364,7 +364,7 @@ let
       {
         name = "Forgejo";
         shortcut = "!fj";
-        url = "https://git.plumj.am/{searchTerms}";
+        url = "https://git.${lib.constants.domain}/{searchTerms}";
       }
       {
         name = "YouTube";
@@ -481,7 +481,7 @@ in
             path = "/Applications/KeePassXC.app/Contents/MacOS/keepassxc-proxy";
             type = "stdio";
             allowed_origins = [
-              "chrome-extension://oboonakemofpalcgghocfoadofidjkkk/"
+              "chrome-extension://${extensions.keepassxc-browser.id}/"
             ];
           };
 
@@ -515,7 +515,7 @@ in
             path = "${pkgs.keepassxc}/bin/keepassxc-proxy";
             type = "stdio";
             allowed_origins = [
-              "chrome-extension://oboonakemofpalcgghocfoadofidjkkk/"
+              "chrome-extension://${extensions.keepassxc-browser.id}/"
             ];
           };
 

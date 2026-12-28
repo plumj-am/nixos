@@ -4,6 +4,8 @@
     let
       inherit (lib.attrsets) optionalAttrs;
       inherit (lib.meta) getExe;
+
+      hostKeys = lib.strings.toJSON (lib.attrsets.mapAttrs (_: host: host.sshKey) lib.hosts);
     in
     {
       # nixos-facter, and this provisioning toolchain with it, are linux-only.
@@ -64,12 +66,10 @@
                   | $"($in)\n"
                   | save --raw --force $"tmp-id-($host).txt"
 
-                print "evaluating the hostPubkey..."
+                print "reading the hostPubkey..."
 
-                (${getExe pkgs.nix}
-                  eval
-                  $".#nixosConfigurations.($host).config.flake.entities.sshKeys.($host)")
-                  | str trim --char '"' out> tmp-id-pub-($host).txt
+                (r#'${hostKeys}'# | from json | get ($host))
+                  | str trim out> tmp-id-pub-($host).txt
 
                 print "creating the necessary files..."
 
@@ -83,14 +83,14 @@
 
                 (${getExe pkgs.rsync}
                   --verbose
-                  /home/jam/nixos/tmp-id-pub-($host).txt
+                  tmp-id-pub-($host).txt
                   root@($remote):/root/.ssh/id.pub)
 
                 print "copying root ssh private key..."
 
                 (${getExe pkgs.rsync}
                   --verbose
-                  /home/jam/nixos/tmp-id-($host).txt
+                  tmp-id-($host).txt
                   root@($remote):/root/.ssh/id
                 )
 

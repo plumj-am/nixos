@@ -8,7 +8,7 @@
       ...
     }:
     let
-      inherit (lib.constants) groveDeployService;
+      inherit (lib.constants) grove groveDeployService;
       inherit (config.sops) secrets;
     in
     {
@@ -56,11 +56,11 @@
 
           repos = [
             {
-              name = "grove";
-              owner = "grove-systems";
-              repo = "grove";
+              name = grove.repo;
+              owner = grove.org;
+              inherit (grove) repo;
               base_branch = "master";
-              clone_url = "https://github.com/grove-systems/grove";
+              clone_url = "https://github.com/${grove.repoRef}";
             }
           ];
 

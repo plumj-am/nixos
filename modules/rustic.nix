@@ -9,6 +9,7 @@
       ...
     }:
     let
+      inherit (lib.constants) s3;
       inherit (lib.lists) singleton;
       inherit (lib.strings) optionalString;
       inherit (config.networking) hostName;
@@ -37,7 +38,7 @@
         # written there would be silently dropped. Use the
         # dedicated "backups" bucket garage-bootstrap
         # provisions instead.
-        bucket = "backups";
+        bucket = s3.backupsBucket;
         credentialsFile = config.s3.credentialsFile;
         passwordFile = config.sops.secrets."rustic/password".path;
       };

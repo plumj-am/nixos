@@ -1,5 +1,9 @@
+{ lib, ... }:
+let
+  inherit (lib.constants) domain;
+in
 {
-  publicVhosts."analytics.plumj.am" = [ "plum" ];
+  publicVhosts."analytics.${domain}" = [ "plum" ];
 
   flake.nixosModules.goatcounter =
     { lib, config, ... }:

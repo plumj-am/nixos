@@ -47,10 +47,13 @@ in
       inherit (lib.lists) singleton;
       inherit (lib.trivial) const flip;
       inherit (config.helpers) rustic;
+
+      userName = config.flake.entities.people.self.userName;
+      home = config.users.users.${userName}.home;
     in
     {
       services.rustic.backups.keepassxc = rustic.mkBackup "keepassxc" {
-        paths = [ "/home/jam/keepassxc" ];
+        paths = [ "${home}/keepassxc" ];
         timerConfig = {
           OnCalendar = "hourly";
           Persistent = true;

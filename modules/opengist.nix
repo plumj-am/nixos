@@ -1,5 +1,9 @@
+{ lib, ... }:
+let
+  inherit (lib.constants) domain;
+in
 {
-  publicVhosts."gist.plumj.am" = [ "plum" ];
+  publicVhosts."gist.${domain}" = [ "plum" ];
 
   flake.nixosModules.opengist =
     {
@@ -12,14 +16,15 @@
       inherit (lib.constants) systemdHardened;
       inherit (lib.lists) singleton;
       inherit (lib.meta) getExe;
+      inherit (config.flake) entities;
       inherit (config.networking) domain hostName;
       inherit (config.sops) secrets;
 
       fqdn = "gist.${domain}";
       port = 8002;
-      forgejoUrl = "git.plumj.am";
+      forgejoUrl = config.services.forgejo.settings.server.SSH_DOMAIN;
 
-      user = "forgejo";
+      user = config.services.forgejo.user;
       workDir = "/var/lib/opengist";
 
       # OpenGist 1.16.0's checkPhase test in internal/web/handlers/api/v1
@@ -37,7 +42,7 @@
 
       sops.secrets."opengist/environment" = {
         sopsFile = ../secrets/services/opengist.yaml;
-        owner = "forgejo";
+        owner = user;
       };
 
       systemd.services.opengist = {
@@ -91,9 +96,9 @@
           gitea.name: ${forgejoUrl}
           gitea.url: https://${forgejoUrl}/
 
-          custom.name: plumjam's Gist Server
+          custom.name: ${entities.people.self.fullName}'s Gist Server
           custom.static-links:
-            - name: <plumjam's Git Forge>
+            - name: <${config.services.forgejo.settings.default.APP_NAME}>
               path: https://${forgejoUrl}
         '';
     };

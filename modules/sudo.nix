@@ -13,10 +13,13 @@ in
     {
       pkgs,
       lib,
+      config,
       ...
     }:
     let
       inherit (lib.lists) singleton;
+
+      userName = config.flake.entities.people.self.userName;
 
       package = pkgs.symlinkJoin {
         name = "sudo";
@@ -30,7 +33,7 @@ in
     {
       environment.systemPackages = singleton package;
 
-      users.users.jam.extraGroups = [ "wheel" ];
+      users.users.${userName}.extraGroups = [ "wheel" ];
 
       security = {
         sudo.enable = false;
@@ -68,18 +71,20 @@ in
   };
 
   flake.nixosModules.server = self.nixosModules.sudo-server;
-  flake.nixosModules.sudo-server = {
-    users.users.jam.extraGroups = [ "wheel" ];
+  flake.nixosModules.sudo-server =
+    { config, ... }:
+    {
+      users.users.${config.flake.entities.people.self.userName}.extraGroups = [ "wheel" ];
 
-    security.sudo-rs = {
-      enable = true;
-      execWheelOnly = true;
-      wheelNeedsPassword = true;
-      extraConfig = # sudoers
-        ''
-          ${sudoExtraConfig}
-          Defaults timestamp_timeout = 0
-        '';
+      security.sudo-rs = {
+        enable = true;
+        execWheelOnly = true;
+        wheelNeedsPassword = true;
+        extraConfig = # sudoers
+          ''
+            ${sudoExtraConfig}
+            Defaults timestamp_timeout = 0
+          '';
+      };
     };
-  };
 }

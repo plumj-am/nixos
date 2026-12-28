@@ -5,6 +5,8 @@
     { lib, ... }:
     let
       inherit (lib.lists) singleton;
+
+      nofileLimit = "65536";
     in
     {
       # TTY, ssh, display manager login, etc.
@@ -12,11 +14,10 @@
         domain = "*";
         type = "soft";
         item = "nofile";
-        value = "65536";
+        value = nofileLimit;
       };
 
       # everything started by the systemd user manager (most terminals on a desktop).
-      systemd.user.settings.Manager.DefaultLimitNOFILE = "65536";
-
+      systemd.user.settings.Manager.DefaultLimitNOFILE = nofileLimit;
     };
 }

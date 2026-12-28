@@ -1,4 +1,7 @@
 { self, ... }:
+let
+  cachePriority = 43;
+in
 {
   flake.nixosModules.default.imports = [
     self.nixosModules.s3
@@ -16,21 +19,29 @@
       inherit (lib.constants) tailnet;
       inherit (lib.lists) singleton;
 
+      userName = config.flake.entities.people.self.userName;
+
       caches = {
         garage = {
           alias = "plumjam-garage";
-          bucket = "nix";
+          bucket = lib.constants.s3.nixBucket;
 
           # Garage and RustFS run side by side for comparison on distinct
-          # ports. Keep this in sync with `rustfs.apiPort` in
-          # ./rustfs.nix.
-          endpoint = if config.s3.backend == "rustfs" then "sloe.${tailnet}:9015" else "sloe.${tailnet}:8015";
+          # ports; the shared constants keep the endpoint selection honest.
+          endpoint =
+            "${lib.constants.s3.host}.${tailnet}:"
+            + toString (
+              if config.s3.backend == "rustfs" then
+                lib.constants.s3.rustfsApiPort
+              else
+                lib.constants.s3.garageApiPort
+            );
 
           region = "garage";
         };
       };
 
-      s3SharedArgs = "&priority=43&multipart-upload=true&multipart-threshold=50M&multipart-chunk-size=10M";
+      s3SharedArgs = "&priority=${toString cachePriority}&multipart-upload=true&multipart-threshold=50M&multipart-chunk-size=10M";
       garageS3Cache = "s3://${caches.garage.bucket}?endpoint=http://${caches.garage.endpoint}&profile=${caches.garage.alias}&region=${caches.garage.region}${s3SharedArgs}";
 
       # aws CLI profile for Garage/RustFS. `endpoint_url`, path-style addressing
@@ -65,7 +76,7 @@
         };
 
         users.groups.s3 = { };
-        users.users.jam.extraGroups = singleton "s3";
+        users.users.${userName}.extraGroups = singleton "s3";
 
         sops.secrets = {
           "s3/garage/access-key".sopsFile = ../secrets/all/s3.yaml;
@@ -96,6 +107,9 @@
       inherit (lib.attrsets) optionalAttrs;
       inherit (lib.lists) singleton;
       inherit (config.sops) secrets;
+
+      userName = config.flake.entities.people.self.userName;
+      userGroup = config.users.users.${userName}.group or "users";
     in
     {
       environment.systemPackages = singleton pkgs.awscli2;
@@ -103,12 +117,12 @@
       # Declaratively link the rendered S3 config and sops credentials into
       # root's and jam's ~/.aws directories instead of copying them at boot.
       systemd.tmpfiles.rules = [
-        "d ${config.users.users.jam.home}/.aws 0700 jam users -"
-        "L+ ${config.users.users.jam.home}/.aws/config - - - - ${config.s3.configFile}"
-        "L+ ${config.users.users.jam.home}/.aws/credentials - - - - ${config.s3.credentialsFile}"
-        "d /root/.aws 0700 root root -"
-        "L+ /root/.aws/config - - - - ${config.s3.configFile}"
-        "L+ /root/.aws/credentials - - - - ${config.s3.credentialsFile}"
+        "d ${config.users.users.${userName}.home}/.aws 0700 ${userName} ${userGroup} -"
+        "L+ ${config.users.users.${userName}.home}/.aws/config - - - - ${config.s3.configFile}"
+        "L+ ${config.users.users.${userName}.home}/.aws/credentials - - - - ${config.s3.credentialsFile}"
+        "d ${config.users.users.root.home}/.aws 0700 root root -"
+        "L+ ${config.users.users.root.home}/.aws/config - - - - ${config.s3.configFile}"
+        "L+ ${config.users.users.root.home}/.aws/credentials - - - - ${config.s3.credentialsFile}"
       ];
 
       systemd.services.nix-daemon.environment = {
@@ -185,7 +199,7 @@
         cat > "$nix_cache_info" << EOF
         StoreDir: /nix/store
         WantMassQuery: 1
-        Priority: 43
+        Priority: ${toString cachePriority}
         EOF
 
         # Idempotent upload: push nix-cache-info only when the remote

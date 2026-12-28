@@ -5,10 +5,11 @@
     self.nixosModules.hosts
   ];
   flake.nixosModules.networking =
-    { lib, ... }:
+    { lib, config, ... }:
     let
       inherit (lib.lists) singleton;
       inherit (lib.modules) mkDefault;
+      inherit (config.flake) entities;
     in
     {
       networking.networkmanager = {
@@ -16,7 +17,7 @@
         wifi.powersave = false;
       };
 
-      users.users.jam.extraGroups = singleton "networkmanager";
+      users.users.${entities.people.self.userName}.extraGroups = singleton "networkmanager";
 
       networking.firewall.enable = true;
 
@@ -41,10 +42,8 @@
   flake.nixosModules.hosts =
     { lib, ... }:
     let
-      inherit (lib.constants) tailnet;
+      inherit (lib.constants) graftCache tailnet;
       inherit (lib.lists) singleton;
-
-      graftCache = "graft-cache.${tailnet}";
     in
     {
       networking.hosts = {

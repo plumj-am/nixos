@@ -1,5 +1,9 @@
+{ lib, ... }:
+let
+  inherit (lib.constants) domain;
+in
 {
-  publicVhosts."gerrit.plumj.am" = [ "plum" ];
+  publicVhosts."gerrit.${domain}" = [ "plum" ];
 
   flake.nixosModules.gerrit =
     {
@@ -11,7 +15,7 @@
     }:
     let
       inherit (lib.attrsets) mapAttrsToList;
-      inherit (lib.constants) tailnet;
+      inherit (lib.constants) graft tailnet grove;
       inherit (lib.lists) elem singleton;
       inherit (lib.meta) getExe';
       inherit (lib.modules) merge mkForce mkIf;
@@ -19,7 +23,7 @@
       inherit (config.networking) domain;
       inherit (config.sops) secrets;
 
-      sshPort = "29418";
+      sshPort = 29418;
       httpPort = "8011";
       fqdn = "gerrit.${domain}";
 
@@ -226,8 +230,8 @@
           };
 
           sshd = {
-            listenAddress = "[::]:${sshPort}";
-            advertisedAddress = "${fqdn}:${sshPort}";
+            listenAddress = "[::]:${toString sshPort}";
+            advertisedAddress = "${fqdn}:${toString sshPort}";
           };
 
           cache = {
@@ -253,7 +257,7 @@
             };
             forgejo = {
               match = "#(\\d+)";
-              link = "https://git.plumj.am/grove-systems/grove/issues/$1";
+              link = "https://git.${domain}/${grove.repoRef}/issues/$1";
             };
             changenum = {
               match = "[Cc][Ll][ :]?(\\d{1,6})\\b";
@@ -301,7 +305,7 @@
 
           user = {
             name = "Gerrit";
-            email = "gerrit@plumj.am";
+            email = "gerrit@${domain}";
           };
 
           receive.timeout = "15min";
@@ -313,7 +317,7 @@
           gerrit.replicateOnStartup = true;
           replication.updateRefErrorMaxRetries = 3;
           remote.forgejo = {
-            url = "forgejo@git.plumj.am:grove-systems/grove.git";
+            url = "forgejo@git.${domain}:${grove.repoRef}.git";
             push = [
               "+refs/heads/*:refs/heads/*"
               "+refs/tags/*:refs/tags/*"
@@ -339,7 +343,7 @@
         secretsFile = secrets."gerrit-autosubmit/environment".path;
       };
 
-      networking.firewall.allowedTCPPorts = singleton 29418;
+      networking.firewall.allowedTCPPorts = singleton sshPort;
 
       services.ferronVhosts.${fqdn} = merge config.services.ferron.sslTemplate {
         config = # kdl
@@ -354,12 +358,12 @@
             # The Gerrit checks plugin fetches /checks/api; graft serves /api/checks.
             location "/checks/api" {
                 auth_to "http://localhost:${httpPort}/a/accounts/self"
-                proxy "http://sloe.${tailnet}:8019/api/checks"
+                proxy "http://${graft.host}.${tailnet}:${toString graft.port}/api/checks"
             }
 
             location "/checks/" {
                 auth_to "http://localhost:${httpPort}/a/accounts/self"
-                proxy "http://sloe.${tailnet}:8019/checks/"
+                proxy "http://${graft.host}.${tailnet}:${toString graft.port}/checks/"
             }
 
             location "/" {

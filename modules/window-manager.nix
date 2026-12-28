@@ -10,7 +10,6 @@
       ...
     }:
     let
-      inherit (lib.lists) singleton;
       inherit (lib.meta) getExe;
       inherit (config) theme;
 
@@ -18,7 +17,17 @@
       canopyLauncher = getExe inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.canopy-launcher;
     in
     {
-      imports = singleton inputs.nirinit.nixosModules.nirinit;
+      imports = [
+        {
+          options.windowManager.kdlOutputs = lib.mkOption {
+            type = lib.types.lines;
+            default = "";
+            description = "Verbatim niri output and workspace placement blocks.";
+          };
+        }
+
+        inputs.nirinit.nixosModules.nirinit
+      ];
 
       parrot.aliases.ns = "niri-session";
 
@@ -105,7 +114,7 @@
       };
 
       hjemModule =
-        { config, ... }:
+        { osConfig, config, ... }:
         {
           xdg.config.files."niri/config.kdl".text =
             with theme; # kdl
@@ -203,27 +212,7 @@
                 }
               }
 
-              output "ASUSTek COMPUTER INC VG259QM M1LMQS084030" {
-                mode "1920x1080@279.857"
-                position x=0 y=0
-              }
-
-              output "PNP(BNQ) BenQ xl2411t PAD00133SL0" {
-                mode "1920x1080@60.000"
-                position x=1920 y=0
-              }
-
-              workspace "games" {
-                open-on-output "DP-2"
-              }
-
-              workspace "browser" {
-                open-on-output "DP-1"
-              }
-
-              workspace "comms" {
-                open-on-output "DP-1"
-              }
+              ${osConfig.windowManager.kdlOutputs}
 
               layout {
                 always-center-single-column true
@@ -249,7 +238,7 @@
                   hide-when-single-tab
                   place-within-column
                   gap 0
-                  width 4
+                  width ${toString border.normal}
                   length total-proportion=1.0
                   position "left"
                   active-color "#${colors.base05}"

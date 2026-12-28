@@ -1,16 +1,23 @@
+{ lib, ... }:
+let
+  inherit (lib.constants) domain;
+in
 {
   publicVhosts = {
-    "chat.plumj.am" = [ "plum" ];
-    "matrix.plumj.am" = [ "plum" ];
+    "chat.${domain}" = [ "plum" ];
+    "matrix.${domain}" = [ "plum" ];
   };
 
   flake.nixosModules.matrix =
     { lib, config, ... }:
     let
+      inherit (lib.constants) systemdHardened;
       inherit (lib.modules) merge;
       inherit (config.helpers) rustic;
       inherit (config.networking) domain;
       inherit (config.sops) secrets;
+
+      dataDir = config.services.matrix-synapse.dataDir;
 
       fqdn = "matrix.${domain}";
       port = 8008;
@@ -32,32 +39,16 @@
       };
 
       services.rustic.backups.matrix = rustic.mkBackup "matrix" {
-        paths = [ "/var/lib/matrix-synapse" ];
+        paths = [ dataDir ];
         timerConfig = {
           OnCalendar = "hourly";
           Persistent = true;
         };
       };
 
-      systemd.services.matrix-synapse.serviceConfig = {
-        # sandboxing
-        PrivateTmp = true;
-        ProtectSystem = "strict";
-        ProtectHome = true;
-
+      systemd.services.matrix-synapse.serviceConfig = lib.mapAttrs (_: lib.mkDefault) systemdHardened // {
         # fs restrictions
-        ReadWritePaths = [ "/var/lib/matrix-synapse" ];
-
-        # network restrictions
-        RestrictAddressFamilies = [
-          "AF_INET"
-          "AF_INET6"
-          "AF_UNIX"
-        ];
-
-        # misc
-        NoNewPrivileges = true;
-        RestrictSUIDSGID = true;
+        ReadWritePaths = [ dataDir ];
       };
 
       services.matrix-synapse = {
@@ -90,9 +81,9 @@
           ];
 
           database.name = "sqlite3";
-          database.args.database = "/var/lib/matrix-synapse/homeserver.db";
+          database.args.database = "${dataDir}/homeserver.db";
 
-          log_config = "/var/lib/matrix-synapse/log.yaml";
+          log_config = "${dataDir}/log.yaml";
           log.root.level = "WARNING";
 
           enable_registration = true;
@@ -109,7 +100,7 @@
 
           max_upload_size = "512M";
 
-          media_store_path = "/var/lib/matrix-synapse/media_store";
+          media_store_path = "${dataDir}/media_store";
 
           url_preview_enabled = true;
           dynamic_thumbnails = true;

@@ -1,6 +1,9 @@
-{ self, ... }:
+{ self, lib, ... }:
+let
+  inherit (lib.constants) domain grove;
+in
 {
-  publicVhosts."grove-keeper.plumj.am" = [ "plum" ];
+  publicVhosts."grove-keeper.${domain}" = [ "plum" ];
 
   flake.nixosModules.keeper =
     {
@@ -14,6 +17,8 @@
       inherit (lib.constants) groveDeployService;
       inherit (lib.lists) findFirst singleton;
       inherit (config.networking) domain;
+
+      stateDir = config.services.keeper.state_dir;
 
       fqdn = "grove-keeper.${domain}";
 
@@ -86,7 +91,7 @@
           listen = "127.0.0.1:${toString port}";
           log_level = "info";
 
-          repos = singleton "grove-systems/grove";
+          repos = singleton grove.repoRef;
           bot_login = "grove-keeper";
 
           # PAT mode uses KEEPER_GITHUB_TOKEN from the environment file.
@@ -96,7 +101,7 @@
           github_api_url = "https://api.github.com";
 
           git_author_name = "Grove Keeper";
-          git_author_email = "grove-keeper@plumj.am";
+          git_author_email = "grove-keeper@${domain}";
 
           worker_concurrency = 2;
           task_timeout_seconds = 3600;
@@ -116,10 +121,10 @@
       services.deploy.services.keeper = groveDeployService;
 
       systemd.tmpfiles.rules = [
-        "d /var/lib/keeper/home 0750 keeper keeper -"
-        "d /var/lib/keeper/home/.omp 0700 keeper keeper -"
-        "d /var/lib/keeper/home/.omp/agent 0700 keeper keeper -"
-        "L+ /var/lib/keeper/home/.omp/agent/models.yml - keeper keeper - ${keeperModels}"
+        "d ${stateDir}/home 0750 keeper keeper -"
+        "d ${stateDir}/home/.omp 0700 keeper keeper -"
+        "d ${stateDir}/home/.omp/agent 0700 keeper keeper -"
+        "L+ ${stateDir}/home/.omp/agent/models.yml - keeper keeper - ${keeperModels}"
       ];
 
       services.ferronVhosts.${fqdn} = lib.ferron.proxyVhost config {

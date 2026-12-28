@@ -6,12 +6,14 @@
       inherit (config.networking) hostName;
       inherit (config.sops) secrets;
 
+      port = 8083;
+
       tailnetFqdn = "${hostName}.${tailnet}";
     in
     {
       sops.secrets."rss-server/admin-password" = {
         sopsFile = ../secrets/services/rss.yaml;
-        owner = "freshrss";
+        owner = config.services.freshrss.user;
         mode = "400";
       };
 
@@ -23,7 +25,7 @@
         database.type = "sqlite";
 
         virtualHost = tailnetFqdn;
-        baseUrl = "http://${tailnetFqdn}:8083";
+        baseUrl = "http://${tailnetFqdn}:${toString port}";
 
         defaultUser = "admin";
         passwordFile = secrets."rss-server/admin-password".path;
@@ -34,11 +36,11 @@
       services.nginx.virtualHosts.${tailnetFqdn}.listen = [
         {
           addr = "0.0.0.0";
-          port = 8083;
+          inherit port;
         }
         {
           addr = "[::]";
-          port = 8083;
+          inherit port;
         }
       ];
     };

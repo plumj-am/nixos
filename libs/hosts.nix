@@ -12,6 +12,8 @@ _: {
       storePublicKey = "blackwell-store.plumj.am:YmTvW2JngBUxfgWoKHJzxKu7Xhxt4VzK5u3D0Chudn4=";
       speedFactor = null;
       tern = false;
+      syncthingId = null;
+      harmonia = false;
     };
 
     date = {
@@ -23,6 +25,8 @@ _: {
       storePublicKey = "date-store.plumj.am:1sziS/y3AiWPV8TY8pHtK3tYxiN10ujutWDNpo4O1Fg=";
       speedFactor = 4;
       tern = true;
+      syncthingId = "4SWBIKJ-JMJ6LTL-CP3C6CO-FISBWXV-ZO4252C-UCNJ53C-FTEOGTG-6QOJTAI";
+      harmonia = true;
     };
 
     kiwi = {
@@ -34,6 +38,8 @@ _: {
       storePublicKey = "kiwi-store.plumj.am:PMlO9Tv8jZf5huFRsKWBD7ejVASjUXnZS1o7xpsN5hw=";
       speedFactor = null;
       tern = false;
+      syncthingId = "TRUJM4D-GDXQHWK-DPMZFYJ-BDY3HE6-VIEIB35-F2YSF3G-4IHNWZH-HSJURA2";
+      harmonia = true;
     };
 
     lime = {
@@ -46,6 +52,8 @@ _: {
       storePublicKey = null;
       speedFactor = null;
       tern = false;
+      syncthingId = null;
+      harmonia = false;
     };
 
     pear = {
@@ -57,6 +65,8 @@ _: {
       storePublicKey = null;
       speedFactor = null;
       tern = false;
+      syncthingId = null;
+      harmonia = false;
     };
 
     plum = {
@@ -68,6 +78,8 @@ _: {
       storePublicKey = "plum-store.plumj.am:LBmfncp/ftlagUEZOM0NWK2tTH4fIT0Bk2WEBU48CNM=";
       speedFactor = 3;
       tern = true;
+      syncthingId = "5A4RCFA-WW2UZCX-O2Z5K6T-RR7KGBF-BNLSH4G-F473CGF-VTVBQFD-3F7OBQV";
+      harmonia = true;
     };
 
     sloe = {
@@ -79,6 +91,8 @@ _: {
       storePublicKey = "sloe-store.plumj.am:1qIquG/lWLGgyeyfFBSNuifrNevsGXFf53Bi0stcsxo=";
       speedFactor = 5;
       tern = true;
+      syncthingId = "L2XEYOJ-34LP234-CTOZMSE-VHLQBOZ-JFSPKTK-H33LAML-XKDA5PU-4TYKCQI";
+      harmonia = true;
     };
 
     yuzu = {
@@ -90,6 +104,8 @@ _: {
       storePublicKey = "yuzu-store.plumj.am:rRhcZfgv1nSDQxDhgzaudcpyl/JtqoEf4QOsPble7S8=";
       speedFactor = null;
       tern = true;
+      syncthingId = "R2J6HGL-FX7UB2G-55WVDS3-QD54GPO-QCQADZM-X4WUP7R-D2LOZTD-HFDIWAQ";
+      harmonia = true;
     };
   };
 }

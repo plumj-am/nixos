@@ -4,10 +4,100 @@ let
   inherit (self.attrsets) attrValues mapAttrsToList;
   inherit (self.lists) filter;
   inherit (self.modules) mkForce;
+
+  tailnet = "taild29fec.ts.net";
+
+  graftCache = "graft-cache.${tailnet}";
+  graftCacheUrl = "http://${graftCache}";
+
+  buildUser = "build";
+  sshKeyFile = "id";
+  rootSshKey = "/root/.ssh/${sshKeyFile}";
+
+  grove = {
+    org = "grove-systems";
+    repo = "grove";
+    repoRef = "grove-systems/grove";
+  };
+
+  nixSystemFeatures = [
+    "benchmark"
+    "big-parallel"
+    "builder-rpc-v0"
+    "kvm"
+    "nixos-test"
+    "recursive-nix"
+    "uid-range" # For nspawn vm tests.
+  ];
+
+  buildMachineFeatures = [
+    "auto-allocate-uids"
+    "ca-derivations"
+    "cgroups"
+    "veneers"
+  ]
+  ++ nixSystemFeatures;
 in
 {
   constants = {
-    tailnet = "taild29fec.ts.net";
+    inherit
+      buildUser
+      graftCache
+      graftCacheUrl
+      grove
+      nixSystemFeatures
+      rootSshKey
+      sshKeyFile
+      tailnet
+      ;
+
+    domain = "plumj.am";
+    githubHandle = "plumj-am";
+
+    graftCachePublicKey = "graft-cache-1:cJVyGZWQ+v4vG6ajYspWHD5NFvOhJAk7cFbxh/hmSiI=";
+    fdLimit = "524288:524288";
+    themeStatePath = "/etc/theme.json";
+
+    graft = {
+      host = "sloe";
+      port = 8019;
+    };
+
+    graph = {
+      host = "sloe";
+      port = 8027;
+    };
+
+    vine = {
+      host = "plum";
+      port = 8023;
+    };
+
+    llamaCppPort = 11435;
+
+    s3 = {
+      host = "sloe";
+      garageApiPort = 8015;
+      rustfsApiPort = 9015;
+      nixBucket = "nix";
+      backupsBucket = "backups";
+    };
+
+    mcp = {
+      grep = "https://mcp.grep.app";
+      context7 = "https://mcp.context7.com/mcp";
+    };
+
+    rustComponents = [
+      "cargo"
+      "clippy"
+      "miri"
+      "rustc"
+      "rust-analyzer"
+      "rustfmt"
+      "rust-std"
+      "rust-src"
+    ];
 
     storePublicKeys =
       self.hosts
@@ -16,7 +106,7 @@ in
       |> filter (key: key != null);
 
     groveDeployService = {
-      flake = "github:grove-systems/grove";
+      flake = "github:${grove.repoRef}";
       flake_path = mkForce null;
       nixpkgs_path = mkForce null;
       auto_update = {
@@ -38,21 +128,9 @@ in
           maxJobs = host.threads;
           inherit (host) speedFactor system;
           protocol = "ssh-ng";
-          sshUser = "build";
-          sshKey = "/root/.ssh/id";
-          supportedFeatures = [
-            "auto-allocate-uids"
-            "benchmark"
-            "big-parallel"
-            "builder-rpc-v0"
-            "ca-derivations"
-            "veneers"
-            "cgroups"
-            "kvm"
-            "nixos-test"
-            "recursive-nix"
-            "uid-range" # For nspawn vm tests.
-          ];
+          sshUser = buildUser;
+          sshKey = rootSshKey;
+          supportedFeatures = buildMachineFeatures;
         }
       );
 

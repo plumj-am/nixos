@@ -8,7 +8,7 @@
       ...
     }:
     let
-      inherit (lib.constants) buildMachinesFor;
+      inherit (lib.constants) buildMachinesFor rootSshKey;
       inherit (lib.lists) singleton;
       inherit (config.networking) hostName;
     in
@@ -18,7 +18,7 @@
         nix.buildMachines = buildMachinesFor hostName;
 
         # Ensure mode is correct, otherwise OpenSSH ignores the key.
-        systemd.tmpfiles.rules = singleton "z /root/.ssh/id 0600 root root -";
+        systemd.tmpfiles.rules = singleton "z ${rootSshKey} 0600 root root -";
       };
     };
 
@@ -26,21 +26,22 @@
     { lib, config, ... }:
     let
       inherit (lib.attrsets) mapAttrsToList;
+      inherit (lib.constants) buildUser;
       inherit (lib.lists) singleton;
       inherit (config.flake) entities;
     in
     {
       config = {
         services.openssh.settings = {
-          AllowUsers = singleton "build";
-          AllowGroups = singleton "build";
+          AllowUsers = singleton buildUser;
+          AllowGroups = singleton buildUser;
         };
 
-        users.groups.build = { };
+        users.groups.${buildUser} = { };
 
-        users.users.build = {
+        users.users.${buildUser} = {
           description = "Build";
-          group = "build";
+          group = buildUser;
           isSystemUser = true;
           useDefaultShell = true;
           openssh.authorizedKeys.keys = mapAttrsToList (_: sshKey: sshKey) entities.sshKeys;

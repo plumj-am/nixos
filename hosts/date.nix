@@ -17,12 +17,6 @@ in
         github-runner
       ];
 
-      systemInfo = {
-        disks.swap.partition = {
-          path = "/dev/disk/by-label/swap";
-        };
-      };
-
       # Nobody stays logged in here, and the remote Tern service must answer
       # before the first login: keep jam's user manager up from boot.
       tern.remote.linger = true;

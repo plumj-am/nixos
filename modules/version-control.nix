@@ -20,7 +20,9 @@
       ...
     }:
     let
+      inherit (lib.constants) sshKeyFile;
       inherit (lib.meta) getExe;
+      inherit (config.flake) entities;
     in
     {
       parrot.aliases.git-graph = ''git log --graph --full-history --pretty=format:"%h%  %d%x20%s"'';
@@ -44,8 +46,8 @@
         xdg.config.files."git/config" = {
           generator = lib.generators.toGitINI;
           value = {
-            user.name = "plumjam";
-            user.email = "git@plumj.am";
+            user.name = entities.people.self.git.username;
+            user.email = entities.people.self.git.email;
 
             init.defaultBranch = "master";
 
@@ -94,9 +96,9 @@
             tag.gpgSign = true;
             gpg.format = "ssh";
 
-            user.signingkey = "~/.ssh/id";
+            user.signingkey = "~/.ssh/${sshKeyFile}";
 
-            core.sshCommand = "ssh -i ~/.ssh/id";
+            core.sshCommand = "ssh -i ~/.ssh/${sshKeyFile}";
 
             url."ssh://git@github.com/".insteadOf = "gh:";
 
@@ -111,7 +113,7 @@
               helper=oauth
               helper=oauth -device
               helper=!gh auth git-credential
-            [credential "https://git.plumj.am"]
+            [credential "https://git.${entities.people.self.domain}"]
               oauthClientId=a4792ccc-144e-407e-86c9-5e7d8d9c3269
               oauthAuthURL=/login/oauth/authorize
               oauthTokenURL=/login/oauth/access_token
@@ -123,10 +125,13 @@
     {
       pkgs,
       lib,
+      config,
       ...
     }:
     let
+      inherit (lib.constants) sshKeyFile;
       inherit (lib.lists) singleton;
+      inherit (config.flake) entities;
     in
     {
       environment.systemPackages = singleton pkgs.pijul;
@@ -142,10 +147,10 @@
               unrecord_changes = 1;
 
               author = {
-                name = "plumjam";
-                full_name = "plumjam";
-                email = "pijul@plumj.am";
-                key_path = "${config.directory}/.ssh/id.pub";
+                name = entities.people.self.fullName;
+                full_name = entities.people.self.fullName;
+                email = "pijul@${entities.people.self.domain}";
+                key_path = "${config.directory}/.ssh/${sshKeyFile}.pub";
               };
             };
           };
@@ -157,14 +162,17 @@
       inputs,
       pkgs,
       lib,
+      config,
       ...
     }:
     let
       inherit (lib.attrsets) mapAttrs;
+      inherit (lib.constants) sshKeyFile;
       inherit (lib.lists) singleton;
       inherit (lib.meta) getExe;
       inherit (lib.modules) mkBefore mkDefault;
       inherit (lib.strings) splitString;
+      inherit (config.flake) entities;
 
       jujutsu = inputs.jujutsu.packages.${pkgs.stdenv.hostPlatform.system}.jujutsu;
     in
@@ -178,10 +186,10 @@
             generator = pkgs.writers.writeTOML "jj-config.toml";
             # $schema = "https://docs.jj-vcs.dev/latest/config-schema.json"
             value = {
-              user.name = "plumjam";
-              user.email = "git@plumj.am";
+              user.name = entities.people.self.git.username;
+              user.email = entities.people.self.git.email;
 
-              signing.key = "${config.directory}/.ssh/id";
+              signing.key = "${config.directory}/.ssh/${sshKeyFile}";
               signing.backend = "ssh";
               signing.behavior = "drop";
 
@@ -404,7 +412,7 @@
 
               templates.git_push_bookmark = # python
                 ''
-                  "patch/plumjam-" ++ change_id.short()
+                  "patch/${entities.people.self.fullName}-" ++ change_id.short()
                 '';
             };
           };

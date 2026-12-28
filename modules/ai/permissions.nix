@@ -13,6 +13,9 @@
       inherit (lib.modules) mkIf;
       inherit (lib.strings) hasSuffix removeSuffix;
       inherit (lib.trivial) const flip;
+
+      userName = config.flake.entities.people.self.userName;
+      userGroup = config.users.users.${userName}.group or "users";
     in
     {
       config = {
@@ -22,8 +25,8 @@
             flip genAttrs
               (const {
                 sopsFile = ../../secrets/all/ai.yaml;
-                owner = "jam";
-                group = "users";
+                owner = userName;
+                group = userGroup;
                 mode = "600";
               })
               [

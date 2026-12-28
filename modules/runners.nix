@@ -1,17 +1,11 @@
+{ lib, ... }:
 let
+  inherit (lib.constants) domain grove rustComponents;
+
   workflowPackages =
     { inputs, pkgs }:
     [
-      (inputs.fenix.packages.${pkgs.stdenv.hostPlatform.system}.complete.withComponents [
-        "cargo"
-        "clippy"
-        "miri"
-        "rustc"
-        "rust-analyzer"
-        "rustfmt"
-        "rust-std"
-        "rust-src"
-      ])
+      (inputs.fenix.packages.${pkgs.stdenv.hostPlatform.system}.complete.withComponents rustComponents)
       pkgs.bash
       pkgs.curl
       pkgs.docker
@@ -97,7 +91,7 @@ in
           enable = true;
           settings = {
             server.connections.default = {
-              url = "https://git.plumj.am";
+              url = "https://git.${domain}";
               uuid =
                 runnerUuids.${hostName}
                   or (throw "register a forgejo runner for ${hostName} and add its uuid to runnerUuids");
@@ -106,7 +100,7 @@ in
               labels = [
                 "self-hosted:host"
                 "${hostName}:host"
-                "grove-systems:host"
+                "${grove.org}:host"
                 "ubuntu-latest:docker://docker.gitea.com/runner-images:ubuntu-latest"
               ];
               timeout = "6h";
@@ -139,13 +133,13 @@ in
       services.github-runners.${hostName} = {
         enable = true;
         name = hostName;
-        url = "https://github.com/grove-systems/grove";
+        url = "https://github.com/${grove.repoRef}";
         tokenFile = config.sops.secrets."github-runner/token".path;
         replace = true;
         ephemeral = false;
         extraLabels = [
           hostName
-          "grove-systems"
+          grove.org
           "nixos"
         ];
         extraPackages = workflowPackages { inherit inputs pkgs; };

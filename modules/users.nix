@@ -10,7 +10,7 @@
     let
       inherit (config.flake) entities;
 
-      cfg = config.hjem.users;
+      userName = entities.people.self.userName;
     in
     {
       users.mutableUsers = false;
@@ -23,7 +23,7 @@
           openssh.authorizedKeys.keys = entities.sshKeysAdmins;
         };
 
-        jam = {
+        ${userName} = {
           description = "Jam";
           isNormalUser = true;
           shell = pkgs.nushell;
@@ -39,9 +39,9 @@
             user = "root";
             directory = config.users.users.root.home;
           };
-          jam = {
-            user = "jam";
-            directory = "/home/${cfg.jam.user}";
+          ${userName} = {
+            user = userName;
+            directory = config.users.users.${userName}.home;
           };
         };
       };
@@ -53,14 +53,14 @@
     let
       inherit (config.flake) entities;
 
-      cfg = config.users.users.jam;
+      userName = entities.people.self.userName;
     in
     {
-      system.primaryUser = "jam";
+      system.primaryUser = userName;
 
       users.users = {
-        jam = {
-          home = "/Users/jam";
+        ${userName} = {
+          home = "/Users/${userName}";
           description = "Jam";
           shell = pkgs.nushell;
           openssh.authorizedKeys.keys = entities.sshKeysAdmins;
@@ -69,9 +69,9 @@
 
       hjem = {
         clobberByDefault = true;
-        users.jam = {
+        users.${config.system.primaryUser} = {
           user = config.system.primaryUser;
-          directory = cfg.home;
+          directory = config.users.users.${userName}.home;
         };
       };
     };
@@ -86,8 +86,6 @@
     let
       inherit (lib.lists) singleton;
       inherit (config.flake) entities;
-
-      cfg = config.hjem.users;
     in
     {
       users.users = {
@@ -103,7 +101,7 @@
       hjem.users = {
         ${entities.people.anamana.userName} = {
           user = entities.people.anamana.userName;
-          directory = "/home/${cfg.anamana.user}";
+          directory = config.users.users.${entities.people.anamana.userName}.home;
           packages = [
             pkgs.gitMinimal
             pkgs.direnv

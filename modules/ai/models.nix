@@ -4,7 +4,7 @@
   flake.commonModules.ai-models =
     { lib, ... }:
     let
-      inherit (lib.constants) tailnet;
+      inherit (lib.constants) tailnet vine;
       inherit (lib.lists) findFirst singleton;
     in
     {
@@ -219,7 +219,7 @@
           id = "typesafe/jev";
           name = "Typesafe Jev";
           api = "typesafe";
-          baseUrl = "http://plum.${tailnet}:8023";
+          baseUrl = "http://${vine.host}.${tailnet}:${toString vine.port}";
           reasoning = false;
           thinking = null;
           inputTypes = [ "text" ];

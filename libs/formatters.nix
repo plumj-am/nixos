@@ -17,5 +17,15 @@ _: {
       reorder_inline_tables = true;
       reorder_keys = true;
     };
+
+    nufmt = # nuon
+      ''
+        {
+          indent: 3
+          indent_char: "space"
+          line_length: 100
+          margin: 1
+        }
+      '';
   };
 }

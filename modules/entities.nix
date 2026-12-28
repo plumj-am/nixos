@@ -23,7 +23,7 @@
           plumjam = fix (plumjam: {
             userName = "jam";
             fullName = "plumjam";
-            domain = "plumj.am";
+            domain = lib.constants.domain;
             email = "me@${plumjam.domain}";
             admin = true;
             extraGroups = [

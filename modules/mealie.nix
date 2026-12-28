@@ -1,5 +1,9 @@
+{ lib, ... }:
+let
+  inherit (lib.constants) domain;
+in
 {
-  publicVhosts."mealie.plumj.am" = [ "sloe" ];
+  publicVhosts."mealie.${domain}" = [ "sloe" ];
 
   flake.nixosModules.mealie =
     {
@@ -11,6 +15,7 @@
       inherit (lib.lists) singleton;
       inherit (lib.modules) mkIf;
       inherit (config.helpers) rustic;
+      inherit (config.localisation) time_zone;
       inherit (config.networking) domain;
 
       fqdn = "mealie.${domain}";
@@ -32,12 +37,12 @@
 
         settings = {
           ALLOW_SIGNUP = "False";
-          BASE_URL = "https://mealie.plumj.am";
+          BASE_URL = "https://${fqdn}";
 
           DB_ENGINE = "sqlite";
           SQLITE_MIGRATE_JOURNAL_WAL = "True";
 
-          TZ = "Europe/Warsaw";
+          TZ = time_zone;
         };
       };
 
@@ -54,7 +59,7 @@
       };
 
       services.ferronVhosts.${fqdn} = lib.ferron.proxyVhost config {
-        proxy = "http://127.0.0.1:${toString config.services.mealie.port}";
+        proxy = "http://${config.services.mealie.listenAddress}:${toString config.services.mealie.port}";
       };
     };
 }

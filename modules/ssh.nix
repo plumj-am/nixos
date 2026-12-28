@@ -1,5 +1,7 @@
-{ self, ... }:
+{ self, lib, ... }:
 let
+  inherit (lib.constants) githubHandle sshKeyFile;
+
   sshConfigBase = {
     hjemModule =
       { config, ... }:
@@ -21,15 +23,15 @@ let
                 ControlPersist 60m
                 ServerAliveCountMax 2
                 ServerAliveInterval 60
-                IdentityFile ${config.directory}/.ssh/id
+                IdentityFile ${config.directory}/.ssh/${sshKeyFile}
 
               Host gerrit
-                HostName gerrit.plumj.am
+                HostName gerrit.${lib.constants.domain}
                 ControlMaster auto
                 ControlPersist 60m
-                User plumj-am
+                User ${githubHandle}
                 Port 29418
-                IdentityFile ${config.directory}/.ssh/id
+                IdentityFile ${config.directory}/.ssh/${sshKeyFile}
             '';
         };
       };
@@ -74,8 +76,10 @@ in
     }:
     let
       inherit (lib.attrsets) attrNames filterAttrs listToAttrs;
+      inherit (lib.constants) domain;
       inherit (lib.lists) map singleton;
       inherit (lib.strings) concatStringsSep;
+      inherit (config.flake) entities;
 
       hostNames = attrNames lib.hosts;
       sshBuilders = concatStringsSep " " (
@@ -106,7 +110,7 @@ in
         settings = {
           AllowUsers = [
             "root"
-            "jam"
+            entities.people.self.userName
           ];
           AllowGroups = [
             "root"
@@ -132,14 +136,14 @@ in
           }) hostNames
         )
         // {
-          "git.plumj.am" = {
-            publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBH1S3dhOYCCltqrseHc3YZFHc9XU90PsvDo7frzUGrr gerrit-replication";
+          "git.${domain}" = {
+            publicKey = config.flake.entities.sshKeys.plum;
           };
         };
 
       programs.ssh.extraConfig = # ssh
         ''
-          Host git.plumj.am
+          Host git.${domain}
             IdentityFile ${config.sops.secrets.id.path}
 
           # Remote builders: nix execs ssh with no -o overrides, so this is the

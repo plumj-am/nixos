@@ -18,12 +18,7 @@ in
 
       networking.domain = "dr-radka.pl";
 
-      systemInfo = {
-        disks.swap.file = {
-          path = "/swapfile";
-          size = 1024 * 2;
-        };
-      };
+      systemInfo.disks.swap.file.size = 1024 * 2;
 
       # Deploy builds need several GB, kiwi only has 37G. The default unbounded
       # max-free made the daemon GC wipe build inputs mid-run.

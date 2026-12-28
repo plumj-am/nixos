@@ -25,6 +25,7 @@
       gpu = if gpuCards != [ ] then elemAt gpuCards 0 else { };
       gpuExists = gpuCards != [ ];
       gpuVendor = (gpu.vendor or { }).name or null;
+      isNvidia = gpuVendor == "nVidia Corporation";
     in
     {
       options.systemInfo = {
@@ -53,6 +54,12 @@
             default = gpuVendor;
             readOnly = true;
             description = "GPU vendor derived from facter report";
+          };
+          isNvidia = mkOption {
+            type = bool;
+            default = isNvidia;
+            readOnly = true;
+            description = "Whether the detected GPU is an NVIDIA card";
           };
         };
       };

@@ -31,14 +31,9 @@ in
         tern
         users-grove-systems
       ];
-      networking.domain = "plumj.am";
+      networking.domain = lib.constants.domain;
 
-      systemInfo = {
-        disks.swap.file = {
-          path = "/swapfile";
-          size = 1024 * 32;
-        };
-      };
+      systemInfo.disks.swap.file.size = 1024 * 32;
       disko.devices.disk.disk1.device = "/dev/disk/by-id/wwn-0x5001b448b89708e0";
 
       # Nobody stays logged in here, and the remote Tern service must answer

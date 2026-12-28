@@ -13,7 +13,7 @@
     {
 
       config.nixpkgs.config.allowUnfreePredicate = pkg: elem (getName pkg) config.unfree.allowedNames;
-      config.unfree.allowedNames = mkIf (gpu.vendor == "nVidia Corporation") [
+      config.unfree.allowedNames = mkIf gpu.isNvidia [
         "nvidia-x11"
         "nvidia-settings"
       ];

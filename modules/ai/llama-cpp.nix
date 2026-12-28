@@ -8,11 +8,12 @@
       ...
     }:
     let
+      inherit (lib.constants) llamaCppPort;
       inherit (lib.lists) singleton;
       inherit (lib.trivial) warnIf;
 
       isGpu = config.systemInfo.gpu.exists;
-      isNvidiaGpu = config.systemInfo.gpu.vendor == "nVidia Corporation";
+      isNvidiaGpu = config.systemInfo.gpu.isNvidia;
 
       noGpuWarning =
         program: value:
@@ -90,7 +91,7 @@
 
         settings = {
           host = "127.0.0.1";
-          port = 11435;
+          port = llamaCppPort;
 
           parallel = 1;
           flash-attn = "on";

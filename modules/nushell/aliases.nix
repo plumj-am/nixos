@@ -64,9 +64,7 @@
                 # definition to follow the live theme (`$env.THEME_BAT` is set
                 # by nushell-prompt.nu).
                 lib.optionalString (!(config.parrot.aliases ? cat)) ''
-                  def --wrapped cat [...args] { ${getExe pkgs.bat} --theme ($env.THEME_BAT? | default "${
-                    if theme.isDark then "gruvbox-dark" else "gruvbox-light"
-                  }") ...$args }
+                  def --wrapped cat [...args] { ${getExe pkgs.bat} --theme ($env.THEME_BAT? | default "gruvbox-${theme.variant}") ...$args }
                 ''
               }
             '';

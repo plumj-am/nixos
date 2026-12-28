@@ -25,7 +25,7 @@
       services.deploy.services.shed = groveDeployService // {
         settings = {
           environment.AWS_SHARED_CREDENTIALS_FILE = config.s3.credentialsFile;
-          supplementary_groups = singleton "s3";
+          supplementary_groups = singleton config.sops.templates."s3-credentials".group;
           after = singleton "sops-install-secrets.service";
         };
       };

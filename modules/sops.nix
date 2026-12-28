@@ -10,6 +10,7 @@
       ...
     }:
     let
+      inherit (lib.constants) sshKeyFile;
       inherit (lib.lists) singleton;
     in
     {
@@ -20,7 +21,7 @@
       sops = {
         defaultSopsFile = ../secrets/shared.yaml;
         useSystemdActivation = true;
-        age.sshKeyPaths = singleton "${config.users.users.root.home}/.ssh/id";
+        age.sshKeyPaths = singleton "${config.users.users.root.home}/.ssh/${sshKeyFile}";
       };
     };
 
@@ -28,10 +29,13 @@
   flake.nixosModules.sops-desktop =
     { lib, config, ... }:
     let
+      inherit (lib.constants) sshKeyFile;
       inherit (lib.lists) singleton;
+
+      userName = config.flake.entities.people.self.userName;
     in
     {
-      sops.age.sshKeyPaths = singleton "${config.users.users.jam.home}/.ssh/id";
+      sops.age.sshKeyPaths = singleton "${config.users.users.${userName}.home}/.ssh/${sshKeyFile}";
     };
 
   flake.darwinModules.default = self.darwinModules.sops;
@@ -44,6 +48,7 @@
       ...
     }:
     let
+      inherit (lib.constants) sshKeyFile;
       inherit (lib.lists) singleton;
     in
     {
@@ -53,7 +58,9 @@
 
       sops = {
         defaultSopsFile = ../secrets/shared.yaml;
-        age.sshKeyPaths = singleton "${config.users.users.jam.home}/.ssh/id";
+        age.sshKeyPaths = singleton "${
+          config.users.users.${config.system.primaryUser}.home
+        }/.ssh/${sshKeyFile}";
       };
     };
 }

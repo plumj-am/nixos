@@ -32,18 +32,13 @@ in
         website-plumjam
       ];
 
-      networking.domain = "plumj.am";
+      networking.domain = lib.constants.domain;
 
       # Nobody stays logged in here, and the remote Tern service must answer
       # before the first login: keep jam's user manager up from boot.
       tern.remote.linger = true;
 
-      systemInfo = {
-        disks.swap.file = {
-          path = "/swapfile";
-          size = 1024 * 8;
-        };
-      };
+      systemInfo.disks.swap.file.size = 1024 * 8;
       disko.devices.disk.disk1.device = "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_102788287";
 
       nix.settings = {

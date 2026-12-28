@@ -4,26 +4,20 @@
   flake.nixosModules.syncthing =
     { lib, config, ... }:
     let
-      inherit (lib.attrsets) attrNames mapAttrs;
+      inherit (lib.attrsets) attrNames filterAttrs mapAttrs;
       inherit (lib.constants) tailnet;
       inherit (lib.lists) singleton;
-      inherit (config.users.users.jam) home;
 
-      mkDevice = host: id: {
-        inherit id;
-        addresses = singleton "tcp://${host}.${tailnet}:22000";
+      userName = config.flake.entities.people.self.userName;
+      userGroup = config.users.users.${userName}.group or "users";
+      home = config.users.users.${userName}.home;
+
+      mkDevice = hostName: host: {
+        id = host.syncthingId;
+        addresses = singleton "tcp://${hostName}.${tailnet}:22000";
       };
 
-      devices = mapAttrs mkDevice {
-        # blackwell = "";
-        date = "4SWBIKJ-JMJ6LTL-CP3C6CO-FISBWXV-ZO4252C-UCNJ53C-FTEOGTG-6QOJTAI";
-        kiwi = "TRUJM4D-GDXQHWK-DPMZFYJ-BDY3HE6-VIEIB35-F2YSF3G-4IHNWZH-HSJURA2";
-        # lime = "";
-        # pear = "";
-        plum = "5A4RCFA-WW2UZCX-O2Z5K6T-RR7KGBF-BNLSH4G-F473CGF-VTVBQFD-3F7OBQV";
-        sloe = "L2XEYOJ-34LP234-CTOZMSE-VHLQBOZ-JFSPKTK-H33LAML-XKDA5PU-4TYKCQI";
-        yuzu = "R2J6HGL-FX7UB2G-55WVDS3-QD54GPO-QCQADZM-X4WUP7R-D2LOZTD-HFDIWAQ";
-      };
+      devices = lib.hosts |> filterAttrs (_: host: host.syncthingId != null) |> mapAttrs mkDevice;
 
       mkFolder =
         {
@@ -53,17 +47,17 @@
     in
     {
       systemd.tmpfiles.rules = [
-        "d ${home}/.agents 0755 jam users -"
-        "d ${home}/.agents/skills 0755 jam users -"
-        "d ${home}/.omp 0755 jam users -"
-        "d ${home}/.omp/agent 0700 jam users -"
-        "d ${home}/.omp/agent/managed-skills 0755 jam users -"
+        "d ${home}/.agents 0755 ${userName} ${userGroup} -"
+        "d ${home}/.agents/skills 0755 ${userName} ${userGroup} -"
+        "d ${home}/.omp 0755 ${userName} ${userGroup} -"
+        "d ${home}/.omp/agent 0700 ${userName} ${userGroup} -"
+        "d ${home}/.omp/agent/managed-skills 0755 ${userName} ${userGroup} -"
       ];
 
       services.syncthing = {
         enable = true;
-        user = "jam";
-        group = "users";
+        user = userName;
+        group = userGroup;
         dataDir = home;
         overrideDevices = true;
         overrideFolders = true;

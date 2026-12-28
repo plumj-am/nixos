@@ -10,6 +10,8 @@
     let
       inherit (lib.options) mkConst;
       inherit (config.networking) domain;
+
+      profileDomain = lib.constants.domain;
     in
     {
       options.services.ferron.sslTemplate = mkConst {
@@ -25,7 +27,7 @@
         mkConst
           # kdl
           ''
-            replace "</head>" "<script data-goatcounter=\"https://analytics.plumj.am/count\" async src=\"//analytics.plumj.am/count.js\"></script></head>"
+            replace "</head>" "<script data-goatcounter=\"https://analytics.${profileDomain}/count\" async src=\"//analytics.${profileDomain}/count.js\"></script></head>"
             replace_filter_types "text/html"
             replace_last_modified
             compressed false

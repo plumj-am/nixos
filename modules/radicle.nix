@@ -1,8 +1,7 @@
 { self, lib, ... }:
 let
-  inherit (lib.constants) tailnet;
+  inherit (lib.constants) domain tailnet;
 
-  domain = "plumj.am";
   fqdn = "rad.${domain}";
 
   systemNodePort = 8776;
@@ -11,16 +10,16 @@ let
 
   personalNodes = [
     # User nodes.
-    "z6MkhQJuAftpcYts9YXwY2GH9ig48ke9BN8QyhTZ4C7gU2Un@yuzu.${tailnet}:8775"
+    "z6MkhQJuAftpcYts9YXwY2GH9ig48ke9BN8QyhTZ4C7gU2Un@yuzu.${tailnet}:${toString userNodePort}"
 
     # System nodes.
-    # "z6MkmE6sDg87jysA5F6toYZDE795Nkcv2KfbVaqRLRQFFt6X@blackwell.${tailnet}:8776"
-    # "...@date.${tailnet}:8776"
-    "z6MkjPdRVZGSoMnFXL7FtgR7xvdrque51TMRspJ9WAK2gde6@kiwi.${tailnet}:8776"
-    "z6MkffMv6gHyhQQWT1NH8p3X9hiMdxsAnUhtxXTfx2xZSqzz@plum.${tailnet}:8776"
-    "z6MkrBKRwq3ADkck29xhyxSvjWiPs9XXoCLxNCZ2egYSNWCv@sloe.${tailnet}:8776"
-    "z6MkjteiKR9kqhLXnU3oVDDNf3zpoQPnLfMeqZXGsbVJVKeT@yuzu.${tailnet}:8776"
-    "z6MkjTz9sd1wn5HXvNb2YVnYWjSfkYieWwutoUeo24cSGQns@lime.${tailnet}:8776"
+    # "z6MkmE6sDg87jysA5F6toYZDE795Nkcv2KfbVaqRLRQFFt6X@blackwell.${tailnet}:${toString systemNodePort}"
+    # "...@date.${tailnet}:${toString systemNodePort}"
+    "z6MkjPdRVZGSoMnFXL7FtgR7xvdrque51TMRspJ9WAK2gde6@kiwi.${tailnet}:${toString systemNodePort}"
+    "z6MkffMv6gHyhQQWT1NH8p3X9hiMdxsAnUhtxXTfx2xZSqzz@plum.${tailnet}:${toString systemNodePort}"
+    "z6MkrBKRwq3ADkck29xhyxSvjWiPs9XXoCLxNCZ2egYSNWCv@sloe.${tailnet}:${toString systemNodePort}"
+    "z6MkjteiKR9kqhLXnU3oVDDNf3zpoQPnLfMeqZXGsbVJVKeT@yuzu.${tailnet}:${toString systemNodePort}"
+    "z6MkjTz9sd1wn5HXvNb2YVnYWjSfkYieWwutoUeo24cSGQns@lime.${tailnet}:${toString systemNodePort}"
   ];
 
   personalDIDs = [
@@ -29,7 +28,7 @@ let
   ];
 in
 {
-  publicVhosts."rad.plumj.am" = [ "plum" ];
+  publicVhosts.${fqdn} = [ "plum" ];
 
   flake.commonModules.desktop = self.commonModules.radicle;
   flake.commonModules.radicle =
@@ -40,6 +39,7 @@ in
       ...
     }:
     let
+      inherit (lib.constants) domain;
       inherit (lib.lists) singleton;
       inherit (config.flake) entities;
       inherit (config.networking) hostName;
@@ -48,7 +48,7 @@ in
     {
       sops.secrets."radicle/jam-key" = {
         sopsFile = ../secrets/services/radicle.yaml;
-        owner = "jam";
+        owner = entities.people.self.userName;
         mode = "600";
       };
 
@@ -71,7 +71,7 @@ in
           ".radicle/config.json" = {
             generator = pkgs.writers.writeJSON "radicle-config.json";
             value = {
-              publicExplorer = "https://rad.plumj.am/nodes/$host/$rid$path";
+              publicExplorer = "https://${fqdn}/nodes/$host/$rid$path";
               preferredSeeds = personalNodes;
 
               web.pinned.repositories = [ ];
@@ -79,7 +79,7 @@ in
               cli.hints = true;
 
               node = {
-                alias = "jam@${hostName}.plumj.am";
+                alias = "${entities.people.self.userName}@${hostName}.${domain}";
                 listen = singleton "[::]:${toString userNodePort}";
                 peers.type = "dynamic";
                 connect = personalNodes;
@@ -130,6 +130,7 @@ in
       ...
     }:
     let
+      inherit (lib.constants) domain;
       inherit (lib.lists) optional singleton;
       inherit (config.networking) hostName;
     in
@@ -154,9 +155,9 @@ in
         settings = {
           web = {
             name = fqdn;
-            description = "plumjam's public seeding node | Xitter: @plumj_am";
-            avatarUrl = "https://plumj.am/public/plumjam.png";
-            bannerUrl = "https://plumj.am/public/plumjam-banner4.png";
+            description = "${config.flake.entities.people.self.fullName}'s public seeding node | Xitter: @plumj_am";
+            avatarUrl = "https://${domain}/public/plumjam.png";
+            bannerUrl = "https://${domain}/public/plumjam-banner4.png";
             pinned.repositories = [
               "rad:z2FHgLfWUnYBXMpqFRTjciK7vAVjR" # plumjam/nixos
               "rad:z5MipPXTdCWp87hUwvyY1DLgiBgS" # plumjam/plumj.am
@@ -166,7 +167,7 @@ in
           preferredSeeds = personalNodes;
 
           node = {
-            alias = "rad-${hostName}.plumj.am";
+            alias = "rad-${hostName}.${domain}";
             connect = personalNodes;
             follow = personalDIDs;
             externalAddresses =
@@ -206,7 +207,7 @@ in
         supportWebsite = "https://radicle.zulipchat.com";
         preferredSeeds = [
           {
-            hostname = "rad.plumj.am";
+            hostname = fqdn;
             port = 443;
             scheme = "https";
           }

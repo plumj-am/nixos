@@ -1,7 +1,11 @@
+{ lib, ... }:
+let
+  inherit (lib.constants) domain;
+in
 {
   publicVhosts = {
-    "cdn.plumj.am" = [ "sloe" ];
-    "s3.plumj.am" = [ "sloe" ];
+    "cdn.${domain}" = [ "sloe" ];
+    "s3.${domain}" = [ "sloe" ];
   };
 
   flake.nixosModules.garage =
@@ -14,20 +18,22 @@
     let
       inherit (lib.lists) singleton;
       inherit (config.networking) domain;
+      inherit (config.s3.caches.garage) alias bucket region;
+
       inherit (config.sops) secrets;
 
       fqdnS3 = "s3.${domain}";
       fqdnWebUI = "cdn.${domain}";
-      portS3 = 8015;
+      portS3 = lib.constants.s3.garageApiPort;
       portWebUI = 8016;
       portRPC = 8017;
 
       garageCli = "${config.services.garage.package}/bin/garage";
-      garageZone = "garage";
+      garageZone = region;
       garageCapacity = "1.25T";
       buckets = [
-        "nix"
-        "backups"
+        bucket
+        lib.constants.s3.backupsBucket
       ];
 
       # Idempotently converges the cluster: assigns this node a role, applies
@@ -71,7 +77,7 @@
         key_secret="$(cat "''${CREDENTIALS_DIRECTORY}/s3-garage-secret-key")"
 
         if ! ${garageCli} key info "$key_id" >/dev/null 2>&1; then
-          ${garageCli} key import "$key_id" "$key_secret" -n plumjam-garage --yes
+          ${garageCli} key import "$key_id" "$key_secret" -n ${alias} --yes
         fi
 
         for bucket in ${toString buckets}; do
@@ -109,7 +115,7 @@
           rpc_bind_addr = "[::]:${toString portRPC}";
 
           s3_api = {
-            s3_region = "garage";
+            s3_region = region;
 
             api_bind_addr = "[::]:${toString portS3}";
             root_domain = fqdnS3;

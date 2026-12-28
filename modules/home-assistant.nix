@@ -1,5 +1,9 @@
+{ lib, ... }:
+let
+  inherit (lib.constants) domain;
+in
 {
-  publicVhosts."hass.plumj.am" = [ "sloe" ];
+  publicVhosts."hass.${domain}" = [ "sloe" ];
 
   flake.nixosModules.home-assistant =
     {
@@ -119,19 +123,23 @@
         pythonImportsCheck = singleton "py_mini_racer";
       };
 
+      dreameVacuumRepo = {
+        owner = "Tasshack";
+        repo = "dreame-vacuum";
+      };
+
       # The builder runs nixpkgs' manifest check, so a dependency that stops
       # matching manifest.json fails the build instead of failing at runtime.
       # WiZ lights need no custom component: the built-in `wiz` one is enough.
       dreameVacuum = fix (
         dreame:
         pkgs.buildHomeAssistantComponent {
-          owner = "Tasshack";
+          inherit (dreameVacuumRepo) owner repo;
           domain = "dreame_vacuum";
           version = "2.0.0b25";
 
           src = pkgs.fetchFromGitHub {
-            owner = "Tasshack";
-            repo = "dreame-vacuum";
+            inherit (dreameVacuumRepo) owner repo;
             tag = "v${dreame.version}";
             hash = "sha256-eZcv3Xwywt4UDxEU1aP60+KtOj1xibPPahFim2U5gaA=";
           };
@@ -164,7 +172,7 @@
     in
     {
       services.rustic.backups.home-assistant = rustic.mkBackup "home-assistant" {
-        paths = singleton "/var/lib/hass";
+        paths = singleton config.services.home-assistant.configDir;
         timerConfig = {
           OnCalendar = "daily";
           Persistent = true;
@@ -281,7 +289,7 @@
                 # The integration publishes calibration from the map camera,
                 # so no manual calibration points are needed.
                 calibration_source.camera = true;
-                vacuum_platform = "Tasshack/dreame-vacuum";
+                vacuum_platform = "${dreameVacuumRepo.owner}/${dreameVacuumRepo.repo}";
               };
             }
           ];

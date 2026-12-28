@@ -6,7 +6,7 @@
     let
       inherit (lib.modules) mkIf;
 
-      isNvidia = config.systemInfo.gpu.vendor == "nVidia Corporation";
+      isNvidia = config.systemInfo.gpu.isNvidia;
     in
     {
       hardware.graphics = {

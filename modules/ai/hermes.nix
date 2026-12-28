@@ -1,11 +1,4 @@
 let
-  oneshotServiceConfig = {
-    Type = "oneshot";
-    User = "hermes";
-    Group = "hermes";
-    RemainAfterExit = true;
-  };
-
   mkHermesAgent =
     name:
     {
@@ -33,6 +26,7 @@ let
     }:
     let
       inherit (lib.attrsets) genAttrs mapAttrs optionalAttrs;
+      inherit (lib.constants) mcp systemdHardened;
       inherit (lib.lists)
         optional
         singleton
@@ -53,6 +47,14 @@ let
       provider = vineProvider.name;
 
       cfg = config.services.hermes-agent;
+
+      oneshotServiceConfig = {
+        Type = "oneshot";
+        User = cfg.user;
+        Group = cfg.group;
+        RemainAfterExit = true;
+      };
+
       # Upstream's Nix package defaults `version` to 0.0.0. Catalog plugins
       # gate their requires_hermes against the install stamp, so without this
       # they refuses to install.
@@ -130,7 +132,7 @@ let
       # symbol node, which only the copy the agent venv pins exports. Referencing
       # the venv derivation keeps it an input so it reaches the build machine,
       # and keeps the ABI locked to whatever the agent runs.
-      onnxruntimeCapi = "${package.passthru.hermesVenv}/lib/python3.12/site-packages/onnxruntime/capi";
+      onnxruntimeCapi = "${package.passthru.hermesVenv}/${pkgs.python312.sitePackages}/onnxruntime/capi";
 
       wakePythonPackages = pkgs.stdenv.mkDerivation {
         pname = "hermes-wake-python";
@@ -201,15 +203,15 @@ let
       sops.secrets = {
         "hermes-shared-env" = {
           sopsFile = ../../secrets/services/hermes.yaml;
-          owner = "hermes";
-          group = "hermes";
+          owner = cfg.user;
+          inherit (cfg) group;
           mode = "0400";
           restartUnits = restartHermes;
         };
         "hermes-${name}-env" = {
           sopsFile = ../../secrets/services/hermes.yaml;
-          owner = "hermes";
-          group = "hermes";
+          owner = cfg.user;
+          inherit (cfg) group;
           mode = "0400";
           restartUnits = restartHermes;
         };
@@ -217,8 +219,8 @@ let
       // optionalAttrs needsGitConfig {
         "hermes-${name}-github-token" = {
           sopsFile = ../../secrets/services/hermes.yaml;
-          owner = "hermes";
-          group = "hermes";
+          owner = cfg.user;
+          inherit (cfg) group;
           mode = "0400";
           restartUnits = singleton "hermes-git-config.service";
         };
@@ -589,10 +591,7 @@ let
           telemetry.shared_metrics.enabled = false;
         };
 
-        environmentFiles = [
-          secrets."hermes-shared-env".path
-          secrets."hermes-${name}-env".path
-        ];
+        environmentFiles = hermesEnvFiles;
 
         # Non-secret env vars.
         environment.VINE_API_KEY = vineProvider.apiKey;
@@ -621,7 +620,7 @@ let
               "git+https://github.com/rldiao/mealie-mcp-server"
             ];
             env = {
-              MEALIE_BASE_URL = "https://mealie.plumj.am";
+              MEALIE_BASE_URL = "https://mealie.${config.flake.entities.people.self.domain}";
               MEALIE_API_KEY = "\${MEALIE_API_KEY}";
             };
           };
@@ -655,12 +654,12 @@ let
           };
 
           gh_grep = {
-            url = "https://mcp.grep.app";
+            url = mcp.grep;
             auth = null;
           };
 
           context7 = {
-            url = "https://mcp.context7.com/mcp";
+            url = mcp.context7;
             headers = {
               CONTEXT7_API_KEY = "\${CONTEXT7_API_KEY}";
             };
@@ -714,7 +713,7 @@ let
         extraPlugins = singleton rtkHermesPlugin;
       };
 
-      users.users.hermes.linger = true;
+      users.users.${cfg.user}.linger = true;
 
       systemd.services.hermes-agent = {
         # Single place for pull and order: helpers run only when the
@@ -736,33 +735,17 @@ let
         environment.LD_LIBRARY_PATH = lib.makeLibraryPath <| singleton pkgs.libopus;
 
         # NOTE: No `MemoryDenyWriteExecute` - breaks CPython JIT-ish paths
-        serviceConfig = {
-          EnvironmentFile = hermesEnvFiles;
-          UnsetEnvironment = singleton "INVOCATION_ID"; # HACK: run cron in-process - loads of workarounds needed otherwise
-          UMask = "0007";
-          NoNewPrivileges = true;
-          ProtectSystem = "strict";
-          PrivateTmp = true;
-          PrivateDevices = true;
-          ProtectKernelTunables = true;
-          ProtectKernelModules = true;
-          ProtectControlGroups = true;
-          ProtectHostname = true;
-          ProtectClock = true;
-          LockPersonality = true;
-          RestrictRealtime = true;
-          CapabilityBoundingSet = [ ];
-          SystemCallArchitectures = "native";
-          RestrictAddressFamilies = [
-            "AF_INET"
-            "AF_INET6"
-            "AF_UNIX"
-          ];
-          ReadWritePaths = [
-            cfg.stateDir
-            cfg.workingDirectory
-          ];
-        };
+        serviceConfig =
+          lib.mapAttrs (_: lib.mkDefault) (removeAttrs systemdHardened [ "MemoryDenyWriteExecute" ])
+          // {
+            EnvironmentFile = hermesEnvFiles;
+            UnsetEnvironment = singleton "INVOCATION_ID"; # HACK: run cron in-process - loads of workarounds needed otherwise
+            UMask = "0007";
+            ReadWritePaths = [
+              cfg.stateDir
+              cfg.workingDirectory
+            ];
+          };
       };
 
       # Upstream runs the dashboard and desktop backend as a separate unit.
@@ -856,7 +839,7 @@ in
             pkgs
             ;
           gitUsername = "Grove Keeper";
-          gitEmail = "keeper-bot@plumj.am";
+          gitEmail = "keeper-bot@${config.flake.entities.people.self.domain}";
           jjStackUsername = "keeper";
         })
       ];
@@ -885,7 +868,7 @@ in
           withMealie = true;
           withX = true;
           gitUsername = "plum-9000";
-          gitEmail = "plumbot@plumj.am";
+          gitEmail = "plumbot@${config.flake.entities.people.self.domain}";
           jjStackUsername = "plum-9000";
         })
       ];

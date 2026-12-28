@@ -602,7 +602,7 @@
               "diagnostic.error"  = { underline = { color = "red0", style = "curl" } }
 
               [palette]
-              bg0 = "#1d2021" # main background
+              bg0 = "${theme.palettes.dark.base00}" # main background
             '';
 
           "mitos/themes/gruvbox_light_hard.toml".text = # toml
@@ -610,18 +610,10 @@
               inherits = "gruvbox_light"
 
               [palette]
-              bg0 = "#f9f5d7" # main background
+              bg0 = "${theme.palettes.light.base00}" # main background
             '';
 
-          "nufmt/config.nuon".text = # nuon
-            ''
-              {
-                indent: 3
-                indent_char: "space"
-                line_length: 100
-                margin: 1
-              }
-            '';
+          "nufmt/config.nuon".text = lib.formatters.nufmt;
 
           "nu-lint.toml" = {
             generator = pkgs.writers.writeTOML "nu-lint.toml";

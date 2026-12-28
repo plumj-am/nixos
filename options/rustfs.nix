@@ -37,7 +37,7 @@
 
         apiPort = mkOption {
           type = port;
-          default = 9015;
+          default = lib.constants.s3.rustfsApiPort;
           description = "S3 API port. Distinct from Garage's 8015 so both can run.";
         };
 
@@ -62,8 +62,8 @@
         buckets = mkOption {
           type = listOf str;
           default = [
-            "nix"
-            "backups"
+            lib.constants.s3.nixBucket
+            lib.constants.s3.backupsBucket
           ];
           description = "Buckets created by the bootstrap service.";
         };

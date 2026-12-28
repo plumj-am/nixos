@@ -11,6 +11,8 @@ let
   inherit (lib.lists) filter;
   inherit (lib.strings) hasInfix hasSuffix removeSuffix;
 
+  extendedLib = import ./libs inputs.nixpkgs.lib;
+
   importTree = path: {
     imports =
       filter (f: hasSuffix ".nix" (toString f) && !hasInfix "/_" (toString f)) <| listFilesRecursive path;
@@ -23,7 +25,7 @@ let
     |> mapAttrs' (name: _: nameValuePair (removeSuffix ".nix" name) "${dir}/${name}");
 in
 (import "${inputs.flake-parts}/lib.nix" {
-  lib = import ./libs inputs.nixpkgs.lib;
+  lib = extendedLib;
 
   # We never use `debug` or any other extras.
   builtinModules = removeAttrs (readFlakeParts "${inputs.flake-parts}/modules") [ "debug" ];
@@ -31,10 +33,11 @@ in
 }).mkFlake
   { inherit inputs; }
   {
-    systems = [
-      "x86_64-linux"
-      "aarch64-darwin"
-    ];
+    systems =
+      extendedLib.hosts
+      |> extendedLib.attrValues
+      |> builtins.map (host: host.system)
+      |> extendedLib.unique;
 
     imports = [
       (importTree ./hosts)

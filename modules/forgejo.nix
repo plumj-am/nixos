@@ -1,5 +1,9 @@
+{ lib, ... }:
+let
+  inherit (lib.constants) domain;
+in
 {
-  publicVhosts."git.plumj.am" = [ "plum" ];
+  publicVhosts."git.${domain}" = [ "plum" ];
 
   flake.nixosModules.forgejo =
     {
@@ -12,6 +16,7 @@
       inherit (lib.lists) singleton;
       inherit (lib.modules) merge mkForce;
       inherit (lib.strings) readFile;
+      inherit (config.flake) entities;
       inherit (config.helpers) rustic;
       inherit (config.networking) domain hostName;
 
@@ -26,11 +31,11 @@
       sops.secrets = {
         "forgejo/signing-key" = {
           sopsFile = ../secrets/services/forgejo.yaml;
-          owner = "forgejo";
+          owner = config.services.forgejo.user;
         };
         "forgejo/signing-key-pub" = {
           sopsFile = ../secrets/services/forgejo.yaml;
-          owner = "forgejo";
+          owner = config.services.forgejo.user;
         };
         "forgejo/admin-password".sopsFile = ../secrets/services/forgejo.yaml;
       };
@@ -41,8 +46,8 @@
       };
 
       services.openssh.settings = {
-        AllowUsers = singleton "forgejo";
-        AllowGroups = singleton "forgejo";
+        AllowUsers = singleton config.services.forgejo.user;
+        AllowGroups = singleton config.services.forgejo.group;
 
         AcceptEnv = mkForce [
           "SHELLS"
@@ -52,7 +57,7 @@
       };
 
       services.rustic.backups.forgejo = rustic.mkBackup "forgejo" {
-        paths = singleton "/var/lib/forgejo";
+        paths = singleton config.services.forgejo.stateDir;
         timerConfig = {
           OnCalendar = "hourly";
           Persistent = true;
@@ -85,7 +90,7 @@
 
         settings =
           let
-            description = "plumjam's Git Forge";
+            description = "${entities.people.self.fullName}'s Git Forge";
           in
           {
             default.APP_NAME = description;
@@ -129,7 +134,7 @@
 
             "repository.signing" = {
               FORMAT = "ssh";
-              SIGNING_KEY = "/run/secrets/forgejo/signing-key-pub";
+              SIGNING_KEY = config.sops.secrets."forgejo/signing-key-pub".path;
               MERGES = "always";
             };
 

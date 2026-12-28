@@ -18,6 +18,7 @@
         nameValuePair
         optionalAttrs
         ;
+      inherit (lib.constants) mcp;
       inherit (lib.lists) takeEnd;
       inherit (lib.strings) concatStringsSep splitString;
       inherit (lib.trivial) const;
@@ -223,7 +224,7 @@
               mcp = {
                 context7 = {
                   type = "remote";
-                  url = "https://mcp.context7.com/mcp";
+                  url = mcp.context7;
                   headers = {
                     CONTEXT7_API_KEY = "{file:${secrets.context7-key.path}}";
                   };
@@ -231,7 +232,7 @@
 
                 gh_grep = {
                   type = "remote";
-                  url = "https://mcp.grep.app";
+                  url = mcp.grep;
                 };
               };
             };

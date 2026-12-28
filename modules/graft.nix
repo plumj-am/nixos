@@ -1,6 +1,9 @@
-{ self, ... }:
+{ self, lib, ... }:
+let
+  inherit (lib.constants) domain;
+in
 {
-  publicVhosts."graft.plumj.am" = [ "sloe" ];
+  publicVhosts."graft.${domain}" = [ "sloe" ];
 
   flake.nixosModules.graft =
     {
@@ -11,19 +14,30 @@
       ...
     }:
     let
-      inherit (lib.constants) buildMachinesFor groveDeployService tailnet;
+      inherit (lib.constants)
+        buildMachinesFor
+        fdLimit
+        githubHandle
+        graftCachePublicKey
+        graftCacheUrl
+        grove
+        groveDeployService
+        ;
       inherit (lib.lists) foldl' singleton;
       inherit (lib.meta) getExe;
       inherit (lib.modules) merge mkForce;
+      inherit (config.flake) entities;
       inherit (config.networking) domain hostName;
       inherit (config.sops) secrets;
 
       cfg = config.services.graft;
 
+      fqdn = "graft.${domain}";
+
       graftCacheServeConfig = pkgs.writers.writeJSON "tailscale-serve-graft-cache.json" {
         version = "0.0.1";
-        # Portless URL: `http://graft-cache.${tailnet}`, a plain-HTTP handler
-        # on the Service VIP (the target protocol selects the handler type).
+        # Portless URL on the tailnet Service VIP, a plain-HTTP handler
+        # (the target protocol selects the handler type).
         endpoints."tcp:80" = "http://127.0.0.1:${toString config.services.nix-serve.port}";
       };
 
@@ -67,11 +81,11 @@
         config = {
           http = {
             host = "127.0.0.1";
-            port = 8019;
-            dashboard_url = "https://graft.plumj.am";
+            port = lib.constants.graft.port;
+            dashboard_url = "https://${fqdn}";
             checks_api_enabled = true;
 
-            cache_url = "http://graft-cache.${tailnet}";
+            cache_url = graftCacheUrl;
 
             api_token_file = secrets."graft/api/token".path;
             api_scope = "write";
@@ -83,30 +97,30 @@
             nixos = {
               display_name = "NixOS";
               forge = "forgejo";
-              clone_uri = "https://git.plumj.am/plumjam/nixos";
+              clone_uri = "https://git.${domain}/${entities.people.self.fullName}/nixos";
               flake_ref = ".#checks";
               systems = [ "x86_64-linux" ];
               build_timeout_secs = 3600;
               poll_interval_millis = 30000;
               users = [
-                "plumj-am"
-                "plumjam"
+                githubHandle
+                entities.people.self.fullName
               ];
             };
 
             grove_github = {
               display_name = "Grove [GitHub]";
               forge = "github";
-              clone_uri = "https://github.com/grove-systems/grove.git";
+              clone_uri = "https://github.com/${grove.repoRef}.git";
               flake_ref = ".#checks";
               systems = [ "x86_64-linux" ];
               build_timeout_secs = 3600;
               poll_interval_millis = 30000;
               # NOTE: The forge identity, not the dashboard login.
               users = [
-                "plumj-am"
+                githubHandle
                 "grove-keeper"
-                "plumjam"
+                entities.people.self.fullName
                 "antteheatta"
               ];
               github_app_id = 4843741;
@@ -119,13 +133,13 @@
           oauth = {
             provider = "forgejo";
             allowed_users = [
-              "plumjam" # Forgejo
-              "plumj-am" # GitHub
+              entities.people.self.fullName # Forgejo
+              githubHandle # GitHub
               "antteheatta" # Forgejo + GitHub
             ];
             forgejo = {
               client_id = "78af9c96-2e61-4ab8-a3fd-5834020e6c73";
-              redirect_url = "https://graft.plumj.am/auth/callback";
+              redirect_url = "https://${fqdn}/auth/callback";
             };
           };
 
@@ -137,13 +151,13 @@
             ];
 
             cache_dir = "file:///nix/cache/graft";
-            cache_public_key = "graft-cache-1:cJVyGZWQ+v4vG6ajYspWHD5NFvOhJAk7cFbxh/hmSiI=";
+            cache_public_key = graftCachePublicKey;
             cache_secret_key_file = secrets."graft/cache/secret_key".path;
           };
 
           # Share check verdicts and build leases with local `graph check` runs
           # via the co-located ledger on loopback.
-          graph_ledger.url = "http://127.0.0.1:8027";
+          graph_ledger.url = "http://127.0.0.1:${toString config.services.graph.port}";
 
           nodes.max_retries = 3;
 
@@ -161,7 +175,7 @@
         User = mkForce "graft";
         Group = mkForce "graft";
         # nsrs soft fd limit defaults to 1024; substituter storms trip EMFILE.
-        LimitNOFILE = "524288:524288";
+        LimitNOFILE = fdLimit;
       };
       services.nix-serve = {
         enable = true;
@@ -211,7 +225,7 @@
             ''
               ${config.services.ferron.headers}
               status 301 {
-                  location "https://graft.plumj.am{{request.uri}}"
+                  location "https://${fqdn}{{request.uri}}"
               }
             '';
         };
@@ -237,7 +251,7 @@
           };
           supplementary_groups = [
             "graft"
-            "s3"
+            config.sops.templates."s3-credentials".group
           ];
         };
       };
@@ -259,7 +273,7 @@
     {
       sops.secrets."graft/cli/config" = {
         sopsFile = ../secrets/services/graft.yaml;
-        owner = "jam";
+        owner = config.flake.entities.people.self.userName;
         mode = "0400";
       };
 

@@ -5,23 +5,17 @@
     {
       inputs,
       pkgs,
+      lib,
       ...
     }:
+    let
+      inherit (lib.constants) rustComponents;
+    in
     {
       environment.variables.CARGO_NET_GIT_FETCH_WITH_CLI = "true";
 
       environment.systemPackages = [
-        (inputs.fenix.packages.${pkgs.stdenv.hostPlatform.system}.complete.withComponents [
-          # Nightly.
-          "cargo"
-          "clippy"
-          "miri"
-          "rustc"
-          "rust-analyzer"
-          "rustfmt"
-          "rust-std"
-          "rust-src"
-        ])
+        (inputs.fenix.packages.${pkgs.stdenv.hostPlatform.system}.complete.withComponents rustComponents)
         pkgs.bacon
         pkgs.cargo-binstall
         pkgs.cargo-careful

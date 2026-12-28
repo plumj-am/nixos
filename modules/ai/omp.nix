@@ -7,7 +7,7 @@
       lib,
       config,
       ...
-    }:
+    }@outer:
     let
       inherit (lib.attrsets)
         mapAttrs
@@ -18,7 +18,6 @@
       inherit (lib.lists) singleton;
       inherit (lib.meta) getExe;
       inherit (config.ai) defaultModels;
-      inherit (config.users.users.jam) home;
 
       providerKey = config.ai.providers.vineProxy.name;
 
@@ -197,7 +196,7 @@
         self.inputs.rust-glancer.packages.${system}.rust-glancer
       ];
 
-      hjemModule = {
+      hjemModule = hjemArgs: {
         # Another that doesn't follow XDG spec, amazing...
         files = {
           ".omp/agent/AGENTS.md" = {
@@ -212,9 +211,9 @@
                 let
                   inherit (import ./_lib.nix lib) toOmpModel;
 
-                  models = map toOmpModel config.ai.models;
+                  models = map toOmpModel outer.config.ai.models;
                 in
-                config.ai.providers
+                outer.config.ai.providers
                 |> mapAttrs' (
                   _: provider:
                   nameValuePair provider.name (
@@ -327,7 +326,7 @@
               memories.enabled = true;
               memory.backend = "mnemopi";
               mnemopi.scoping = "per-project-tagged";
-              mnemopi.dbPath = "${home}/.omp/agent/memories/mnemopi/mnemopi.db";
+              mnemopi.dbPath = "${hjemArgs.config.directory}/.omp/agent/memories/mnemopi/mnemopi.db";
               mnemopi.noEmbeddings = true;
               mnemopi.llmMode = "none";
               mnemopi.polyphonicRecall = true;

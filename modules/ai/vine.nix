@@ -7,21 +7,23 @@
     }:
     let
       inherit (lib.attrsets) genAttrs;
-      inherit (lib.constants) groveDeployService;
+      inherit (lib.constants) groveDeployService vine;
       inherit (lib.filesystem) baseNameOf;
       inherit (lib.lists) singleton;
       inherit (config) sops;
+
+      tailscaleInterface = config.services.tailscale.interfaceName;
     in
     {
 
       ai.secrets = true;
 
       # Vine is the tailnet-facing endpoint. The generation binds loopback and
-      # the proxy socket binds every interface, so the firewall opens 8023 on
-      # `ts0` alone.
+      # the proxy socket binds every interface, so the firewall opens the vine
+      # port on the Tailscale interface alone.
       networking.firewall.extraCommands = ''
-        iptables -A nixos-fw -i ts0 -p tcp --dport 8023 -j nixos-fw-accept
-        ip6tables -A nixos-fw -i ts0 -p tcp --dport 8023 -j nixos-fw-accept
+        iptables -A nixos-fw -i ${tailscaleInterface} -p tcp --dport ${toString vine.port} -j nixos-fw-accept
+        ip6tables -A nixos-fw -i ${tailscaleInterface} -p tcp --dport ${toString vine.port} -j nixos-fw-accept
       '';
 
       sops.templates."vine-env".content = ''
@@ -38,10 +40,8 @@
         # root-readable `access-tokens` entry; that PAT must be authorized for
         # the `grove-systems` org, because `git+ssh` refs cannot carry the
         # `narHash` that `deploy` locks them with.
-        flake = "github:grove-systems/grove";
-
         activation = "proxy";
-        listen = "0.0.0.0:8023";
+        listen = "0.0.0.0:${toString vine.port}";
         environment_files = singleton sops.templates."vine-env".path;
 
         settings = {

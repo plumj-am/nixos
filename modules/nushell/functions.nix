@@ -4,6 +4,7 @@
   flake.commonModules.nushell-functions =
     {
       pkgs,
+      lib,
       ...
     }:
     {
@@ -56,7 +57,7 @@
 
             def "review" [
               pull_request?: int, # PR to review - if unset, all reviewable PRs are listed
-              --repo(-r): string = "grove-systems/grove" # full owner/repo reference
+              --repo(-r): string = "${lib.constants.grove.repoRef}" # full owner/repo reference
             ] {
               if $pull_request == null {
                 print "Fetching PRs..."
@@ -99,7 +100,7 @@
 
                 trim
 
-                nix run .#formatter.x86_64-linux
+                nix run .#formatter.${pkgs.stdenv.hostPlatform.system}
 
                 let check = nix run .#graph -- check | complete
                 if $check.exit_code != 0 {

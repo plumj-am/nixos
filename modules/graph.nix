@@ -1,6 +1,6 @@
-{ self, ... }:
+{ self, lib, ... }:
 let
-  port = 8027;
+  port = lib.constants.graph.port;
 in
 {
   flake.nixosModules.graph =
@@ -29,9 +29,9 @@ in
   flake.commonModules.graph-client =
     { lib, ... }:
     let
-      inherit (lib.constants) tailnet;
+      inherit (lib.constants) graph tailnet;
 
-      variables.GRAPH_LEDGER_URL = "http://sloe.${tailnet}:${toString port}";
+      variables.GRAPH_LEDGER_URL = "http://${graph.host}.${tailnet}:${toString port}";
     in
     {
       environment.variables = variables;

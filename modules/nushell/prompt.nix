@@ -10,8 +10,10 @@
     }:
     let
       inherit (lib.attrsets) mapAttrsToList;
+      inherit (lib.constants) themeStatePath;
       inherit (lib.meta) getExe;
       inherit (lib.strings) concatStringsSep;
+
       inherit (config) theme;
 
       fallbackColors = concatStringsSep "\n" (
@@ -59,7 +61,7 @@
                 # only learns about the new variant through `/etc/theme.json`
                 # (see modules/theme.nix). Re-applying it before every prompt
                 # keeps already open sessions in sync, without `exec nu`.
-                const THEME_STATE = "/etc/theme.json"
+                const THEME_STATE = "${themeStatePath}"
 
                 # Used before the first switch, and where specialisations do not
                 # exist (the state file is NixOS only).

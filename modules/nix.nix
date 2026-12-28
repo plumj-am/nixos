@@ -6,7 +6,6 @@
 }:
 let
   inherit (lib.attrsets) filterAttrs mapAttrsToList;
-  inherit (lib.constants) tailnet;
   inherit (lib.modules) mkDefault;
   inherit (lib.strings) concatStringsSep;
   inherit (lib.trivial) const;
@@ -26,6 +25,12 @@ in
     }:
     let
       inherit (lib.attrsets) mapAttrs;
+      inherit (lib.constants)
+        buildUser
+        graftCachePublicKey
+        graftCacheUrl
+        nixSystemFeatures
+        ;
       inherit (lib.meta) getExe;
 
       dixHook =
@@ -75,7 +80,7 @@ in
           # cache, every host would build its SBCL image from source.
           "https://symbolics.cachix.org"
 
-          "http://graft-cache.${tailnet}"
+          graftCacheUrl
         ];
 
         extra-trusted-public-keys = [
@@ -84,7 +89,7 @@ in
 
           "symbolics.cachix.org-1:Wdgpxequ4fzP4FAckIf4MqMG9OpNxWz6CttNwiGf4AI="
 
-          "graft-cache-1:cJVyGZWQ+v4vG6ajYspWHD5NFvOhJAk7cFbxh/hmSiI="
+          graftCachePublicKey
         ];
 
         experimental-features = [
@@ -127,7 +132,7 @@ in
         trusted-users = [
           "root"
           "@wheel"
-          "build"
+          buildUser
           "forgejo-runner-${config.networking.hostName}"
         ];
 
@@ -137,16 +142,7 @@ in
         diff-hook = dixHook;
 
         auto-allocate-uids = true;
-        system-features = [
-          "benchmark"
-          "big-parallel"
-          "builder-rpc-v0"
-          "kvm"
-          "nixos-test"
-          "recursive-nix"
-          "uid-range" # For nspawn vm tests.
-        ]
-        ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ "veneers" ];
+        system-features = nixSystemFeatures ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ "veneers" ];
       };
 
       nix.extraOptions = ''

@@ -1,28 +1,33 @@
 { self, ... }:
 {
   flake.nixosModules.default = self.nixosModules.netrc;
-  flake.nixosModules.netrc = {
-    nix.settings.netrc-file = "/etc/.netrc";
+  flake.nixosModules.netrc =
+    { config, ... }:
+    let
+      userName = config.flake.entities.people.self.userName;
+    in
+    {
+      nix.settings.netrc-file = config.sops.secrets."netrc/system".path;
 
-    sops.secrets = {
-      "netrc/system" = {
-        sopsFile = ../secrets/all/netrc.yaml;
-        path = "/etc/.netrc";
-        owner = "root";
-        mode = "600";
-      };
-      "netrc/jam" = {
-        sopsFile = ../secrets/all/netrc.yaml;
-        path = "/home/jam/.netrc";
-        owner = "jam";
-        mode = "600";
-      };
-      "netrc/root" = {
-        sopsFile = ../secrets/all/netrc.yaml;
-        path = "/root/.netrc";
-        owner = "root";
-        mode = "600";
+      sops.secrets = {
+        "netrc/system" = {
+          sopsFile = ../secrets/all/netrc.yaml;
+          path = "/etc/.netrc";
+          owner = "root";
+          mode = "600";
+        };
+        "netrc/jam" = {
+          sopsFile = ../secrets/all/netrc.yaml;
+          path = "${config.users.users.${userName}.home}/.netrc";
+          owner = userName;
+          mode = "600";
+        };
+        "netrc/root" = {
+          sopsFile = ../secrets/all/netrc.yaml;
+          path = "${config.users.users.root.home}/.netrc";
+          owner = "root";
+          mode = "600";
+        };
       };
     };
-  };
 }

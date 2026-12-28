@@ -69,17 +69,7 @@ in
 
         settings.formatter.nufmt =
           let
-            configFile =
-              pkgs.writers.writeText "config-nufmt.nuon"
-                # nu
-                ''
-                  {
-                    indent: 3
-                    indent_char: "space"
-                    line_length: 100
-                    margin: 1
-                  }
-                '';
+            configFile = pkgs.writers.writeText "config-nufmt.nuon" lib.formatters.nufmt;
           in
           {
             command = getExe pkgs.nufmt;

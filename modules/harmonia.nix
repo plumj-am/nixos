@@ -8,6 +8,7 @@
       ...
     }:
     let
+      inherit (lib.attrsets) attrNames filterAttrs;
       inherit (lib.constants) tailnet;
       inherit (lib.lists) filter optional;
       inherit (config.networking) hostName;
@@ -15,15 +16,9 @@
 
       port = 5000;
 
-      hosts = [
-        "plum"
-        "kiwi"
-        # "blackwell"
-        "sloe"
-        "date"
-        # "pear"
-        "yuzu"
-      ];
+      tailscaleInterface = config.services.tailscale.interfaceName;
+
+      hosts = attrNames (filterAttrs (_: host: host.harmonia) lib.hosts);
     in
     {
       services.harmonia.cache = {
@@ -39,10 +34,10 @@
         };
       };
 
-      # Only expose harmonia on tailscale interface (ts0).
+      # Only expose harmonia on the Tailscale interface.
       networking.firewall.extraCommands = ''
-        iptables -A nixos-fw -i ts0 -p tcp --dport ${toString port} -j nixos-fw-accept
-        ip6tables -A nixos-fw -i ts0 -p tcp --dport ${toString port} -j nixos-fw-accept
+        iptables -A nixos-fw -i ${tailscaleInterface} -p tcp --dport ${toString port} -j nixos-fw-accept
+        ip6tables -A nixos-fw -i ${tailscaleInterface} -p tcp --dport ${toString port} -j nixos-fw-accept
       '';
 
       nix.settings = {

@@ -5,6 +5,7 @@
     {
       pkgs,
       lib,
+      config,
       ...
     }:
     let
@@ -47,7 +48,7 @@
                 --app-id $scratchpad_class
                 --title-placeholder "${name}"
                 --working-dir $notes_dir
-                --command ${getExe pkgs.steelix} $notes_path)
+                --command ${config.environment.variables.EDITOR} $notes_path)
             } else if $compositor == "niri" and $niri_bin != null {
               let id = $existing | first | get id?
               if $id != null { ^$niri_bin msg action close-window --id $id }

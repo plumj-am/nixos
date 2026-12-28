@@ -178,7 +178,7 @@
             check_for_update_on_startup = false;
             features.daemon_auto_start = false; # nixpkgs ships no bundled daemon package.
 
-            tui.theme = "gruvbox-dark";
+            tui.theme = "gruvbox-${config.theme.variant}";
 
             inherit (smallProfile) model model_provider model_reasoning_effort;
             model_catalog_json = codexModelCatalog;

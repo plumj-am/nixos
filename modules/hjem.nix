@@ -11,13 +11,15 @@
     let
       inherit (lib.lists) optional singleton;
 
+      userName = config.flake.entities.people.self.userName;
+
       userImports = optional (config.hjemModule != null) config.hjemModule;
     in
     {
       imports = singleton inputs.hjem.nixosModules.default;
 
       hjem.users = {
-        jam.imports = userImports;
+        ${userName}.imports = userImports;
         root.imports = userImports;
       };
     };
@@ -36,6 +38,8 @@
     {
       imports = singleton inputs.hjem.darwinModules.default;
 
-      hjem.users.jam.imports = optional (config.hjemModule != null) config.hjemModule;
+      hjem.users.${config.system.primaryUser}.imports = optional (
+        config.hjemModule != null
+      ) config.hjemModule;
     };
 }

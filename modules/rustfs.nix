@@ -21,11 +21,10 @@
 
       # Garage keeps 8015/8016/8017. RustFS deliberately uses different
       # ports so both backends can run side by side for comparison.
-      # Keep apiPort in sync with modules/s3.nix.
       fqdnS3 = "s3-rustfs.${domain}";
 
       # Keep the client region unchanged when switching backends.
-      rustfsRegion = "garage";
+      rustfsRegion = config.s3.caches.garage.region;
 
       policy = pkgs.writeText "rustfs-s3-policy.json" (
         builtins.toJSON {

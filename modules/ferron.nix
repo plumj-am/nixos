@@ -28,6 +28,7 @@ in
         replaceStrings
         splitString
         ;
+      inherit (lib.constants) fdLimit;
       inherit (config.networking) domain hostName;
 
       cfg = config.services.ferron;
@@ -225,7 +226,7 @@ in
         # connections nothing accepts, and every client hangs until it times
         # out. The hard limit is already 524288; only the soft limit needs
         # raising.
-        systemd.services.ferron.serviceConfig.LimitNOFILE = "524288:524288";
+        systemd.services.ferron.serviceConfig.LimitNOFILE = fdLimit;
 
         services.ferron = {
           enable = true;
