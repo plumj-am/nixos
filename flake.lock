@@ -566,17 +566,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1795209087,
-        "narHash": "sha256-HFlRZIQ037mi7tXyrMlU+siLV6Veo3IDAAs1cSCQtf4=",
+        "lastModified": 1798067871,
+        "narHash": "sha256-cJZTzXvm9+552ejGzOkhpKad5mO6ewuRmYooHWgNIrU=",
         "owner": "bos",
         "repo": "jj-stack",
-        "rev": "5e7ac3bf753bafeea44d7a91b8fdfffa84e6db6c",
+        "rev": "041f0e7c0c4c5e4cf34d15f9dcd47233e1b84d85",
         "type": "github"
       },
       "original": {
         "owner": "bos",
+        "ref": "refs/tags/v0.1.9",
         "repo": "jj-stack",
-        "rev": "5e7ac3bf753bafeea44d7a91b8fdfffa84e6db6c",
         "type": "github"
       }
     },

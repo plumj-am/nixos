@@ -79,7 +79,7 @@
       inputs.rust-overlay.follows = "omp/rust-overlay";
     };
     jj-stack = {
-      url = "github:bos/jj-stack?rev=5e7ac3bf753bafeea44d7a91b8fdfffa84e6db6c"; # Track the next release once out (>0.1.8).
+      url = "github:bos/jj-stack?ref=refs/tags/v0.1.9";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Waiting for this: <https://github.com/NixOS/nixpkgs/pull/576743>

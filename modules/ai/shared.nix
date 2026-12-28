@@ -16,27 +16,12 @@
       inherit (config.ai) skills;
       inherit (import ./_lib.nix lib) ghSkillInstall npmSkillInstall;
 
-      # v2.7.0 has no `omp` id in the provider matrix (`--only omp` exits 2 with
-      # "unknown agent: omp"), so the install service dies before caveman - and
-      # before every later step. omp support landed on main after the tag; pin
-      # the commit until a tagged release ships it.
       cavemanSource = pkgs.fetchFromGitHub {
         owner = "JuliusBrussee";
         repo = "caveman";
-        rev = "2fd153c67988e980fb0b2455c90832159a6a5a25";
-        hash = "sha256-KFfU8LmNajKLZcOXOFisn4beTcg2YL+rpasr39UgSZE=";
+        tag = "v5.1.0";
+        hash = "sha256-T985t1rbKbHstrs1xBmtq82B/BQuDJfwtVyd2DZpQDA=";
       };
-      cavemanInstaller =
-        pkgs.runCommand "caveman-installer-ultra"
-          {
-            nativeBuildInputs = [ pkgs.gnused ];
-          }
-          ''
-            cp -r ${cavemanSource}/. $out
-            chmod -R u+w $out
-            substituteInPlace $out/src/hooks/caveman-config.js \
-              --replace-fail "return 'full';" "return 'ultra';"
-          '';
     in
     {
       hjemModule = {
@@ -64,7 +49,7 @@
                 rm --force --recursive bun.lock node_modules/
                 ${getExe pkgs.bun} install --force --refresh
                 print "installing caveman plugins..."
-                node ${cavemanInstaller}/bin/install.js --only omp --only opencode --non-interactive
+                node ${cavemanSource}/installer/install.js --only omp --only opencode --non-interactive
 
               ''
               + (
@@ -119,7 +104,7 @@
         # technically defined more than once
         xdg.config.files."caveman/config.json" = {
           generator = mkForce <| pkgs.writers.writeJSON "caveman-config.json";
-          value.defaultMode = "ultra";
+          value.defaultMode = "ultracave";
         };
       };
     };
