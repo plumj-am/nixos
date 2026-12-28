@@ -74,6 +74,51 @@
       };
     };
 
+  flake.nixosModules.default = self.nixosModules.kondo;
+  flake.nixosModules.kondo =
+    {
+      pkgs,
+      lib,
+      config,
+      ...
+    }:
+    let
+      inherit (lib.lists) optional singleton;
+      inherit (lib.meta) getExe;
+      inherit (lib.strings) concatStringsSep;
+
+      withHermes = config.services.hermes-agent.enable or false;
+
+      dirs = [
+        "/home"
+        "/root"
+      ]
+      ++ optional withHermes config.services.hermes-agent.workingDirectory;
+    in
+    {
+      systemd.services.kondo-wipe = {
+        description = "Clean project build outputs with kondo";
+
+        serviceConfig = {
+          Type = "oneshot";
+          Nice = 19;
+          IOSchedulingClass = "idle";
+          ExecStart = "${getExe pkgs.kondo} --all --same-filesystem --older 2d ${concatStringsSep " " dirs}";
+        };
+      };
+
+      systemd.timers.kondo-wipe = {
+        description = "Run kondo on boot and weekly";
+        wantedBy = singleton "timers.target";
+
+        timerConfig = {
+          OnBootSec = "2min";
+          OnCalendar = "Sun *-*-* 16:00:00";
+          Persistent = true;
+        };
+      };
+    };
+
   flake.darwinModules.desktop = self.darwinModules.rust;
   flake.darwinModules.rust =
     {
