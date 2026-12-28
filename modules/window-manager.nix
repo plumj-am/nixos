@@ -109,7 +109,7 @@
       };
 
       hjemModule =
-        { osConfig, config, ... }:
+        { config, ... }:
         {
           xdg.config.files."niri/config.kdl".text =
             with theme; # kdl
@@ -206,8 +206,6 @@
                   left-handed
                 }
               }
-
-              ${osConfig.windowManager.niri.extraConfig}
 
               layout {
                 always-center-single-column true
