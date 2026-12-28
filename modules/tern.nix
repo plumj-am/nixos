@@ -225,7 +225,7 @@
               font_family_bold_italic = monoFontBold;
               code_font = monoFont;
               ui_font = theme.font.sans.name;
-              font_size = theme.font.size.normal + 1;
+              font_size = theme.font.size.medium;
               font_weight = theme.font.mono.weight;
 
               scrollback_lines = 200000;
