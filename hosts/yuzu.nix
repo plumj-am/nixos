@@ -18,7 +18,7 @@ in
         llama-cpp
       ];
 
-      windowManager.kdlOutputs = # kdl
+      windowManager.niri.extraConfig = # kdl
         ''
           output "ASUSTek COMPUTER INC VG259QM M1LMQS084030" {
             mode "1920x1080@279.857"

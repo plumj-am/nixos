@@ -10,6 +10,7 @@
       ...
     }:
     let
+      inherit (lib.lists) singleton;
       inherit (lib.meta) getExe;
       inherit (config) theme;
 
@@ -17,17 +18,7 @@
       canopyLauncher = getExe inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.canopy-launcher;
     in
     {
-      imports = [
-        {
-          options.windowManager.kdlOutputs = lib.mkOption {
-            type = lib.types.lines;
-            default = "";
-            description = "Verbatim niri output and workspace placement blocks.";
-          };
-        }
-
-        inputs.nirinit.nixosModules.nirinit
-      ];
+      imports = singleton inputs.nirinit.nixosModules.nirinit;
 
       parrot.aliases.ns = "niri-session";
 
