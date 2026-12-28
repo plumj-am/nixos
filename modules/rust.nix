@@ -77,7 +77,7 @@
       ...
     }:
     let
-      inherit (lib.lists) optional singleton;
+      inherit (lib.lists) optional;
       inherit (lib.meta) getExe;
       inherit (lib.strings) concatStringsSep;
 
@@ -90,25 +90,28 @@
       ++ optional withHermes config.services.hermes-agent.workingDirectory;
     in
     {
-      systemd.services.kondo-wipe = {
-        description = "Clean project build outputs with kondo";
+      systemd-nix.units = {
+        "kondo-wipe.service" = {
+          Unit.Description = "Clean project build outputs with kondo";
 
-        serviceConfig = {
-          Type = "oneshot";
-          Nice = 19;
-          IOSchedulingClass = "idle";
-          ExecStart = "${getExe pkgs.kondo} --all --same-filesystem --older 2d ${concatStringsSep " " dirs}";
+          Service = {
+            Type = "oneshot";
+            Nice = 19;
+            IOSchedulingClass = "idle";
+            ExecStart = "${getExe pkgs.kondo} --all --same-filesystem --older 2d ${concatStringsSep " " dirs}";
+          };
         };
-      };
 
-      systemd.timers.kondo-wipe = {
-        description = "Run kondo on boot and weekly";
-        wantedBy = singleton "timers.target";
+        "kondo-wipe.timer" = {
+          Unit.Description = "Run kondo on boot and weekly";
 
-        timerConfig = {
-          OnBootSec = "2min";
-          OnCalendar = "Sun *-*-* 16:00:00";
-          Persistent = true;
+          Timer = {
+            OnBootSec = "2min";
+            OnCalendar = "Sun *-*-* 16:00:00";
+            Persistent = true;
+          };
+
+          Install.WantedBy = "timers.target";
         };
       };
     };

@@ -127,13 +127,13 @@
 
       # Only `replaceSubstituters` makes ncp the host's sole cache, so only
       # then do the deploy units need the escape.
-      systemd.services =
+      systemd-nix.dropIns =
         mkIf config.services.ncp.replaceSubstituters
         <| listToAttrs (
           map (
             name:
-            nameValuePair name {
-              environment.NIX_CONFIG = "substituters = ${concatStringsSep " " directSubstituters}";
+            nameValuePair "${name}.service" {
+              ncp-substituters.Service.Environment.NIX_CONFIG = "substituters = ${concatStringsSep " " directSubstituters}";
             }
           ) deployUnits
         );

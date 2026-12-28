@@ -14,6 +14,8 @@
       inherit (lib.meta) getExe;
       inherit (config) theme;
 
+      userName = config.flake.entities.people.self.userName;
+
       canopyBar = getExe inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.canopy-bar;
       canopyLauncher = getExe inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.canopy-launcher;
     in
@@ -205,7 +207,7 @@
                 }
               }
 
-              ${osConfig.windowManager.kdlOutputs}
+              ${osConfig.windowManager.niri.extraConfig}
 
               layout {
                 always-center-single-column true
@@ -378,21 +380,24 @@
               [metrics]
               enable = false
             '';
-
-          systemd.services.clipcatd = {
-            description = "Clipcat daemon (clipboard manager)";
-            partOf = [ "graphical-session.target" ];
-            wantedBy = [ "graphical-session.target" ];
-            after = [ "graphical-session.target" ];
-            serviceConfig = {
-              Type = "simple";
-              Restart = "on-failure";
-              # systemd supervises the daemon, so no --replace; clear stale socket + pid files.
-              ExecStartPre = "${pkgs.uutils-coreutils-noprefix}/bin/rm -f %t/clipcat/grpc.sock %t/clipcatd.pid";
-              ExecStart = "${getExe pkgs.clipcat} --no-daemon";
-            };
-          };
         };
+
+      systemd-nix.user.units."clipcatd.service" = {
+        Unit = {
+          Description = "Clipcat daemon (clipboard manager)";
+          PartOf = "graphical-session.target";
+          After = "graphical-session.target";
+          ConditionUser = userName;
+        };
+        Service = {
+          Type = "simple";
+          Restart = "on-failure";
+          # systemd supervises the daemon, so no --replace; clear stale socket + pid files.
+          ExecStartPre = "${pkgs.uutils-coreutils-noprefix}/bin/rm -f %t/clipcat/grpc.sock %t/clipcatd.pid";
+          ExecStart = "${getExe pkgs.clipcat} --no-daemon";
+        };
+        Install.WantedBy = "graphical-session.target";
+      };
     };
 
   # TODO: MacOS scrolling window manager?

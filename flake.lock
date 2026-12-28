@@ -995,6 +995,7 @@
         "rustfs": "rustfs",
         "sops": "sops",
         "steam-config": "steam-config",
+        "systemd-nix": "systemd-nix",
         "tern": "tern",
         "treefmt": "treefmt",
         "ublock": "ublock"
@@ -1141,6 +1142,26 @@
       "original": {
         "owner": "different-name",
         "repo": "steam-config-nix",
+        "type": "github"
+      }
+    },
+    "systemd-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798473968,
+        "narHash": "sha256-w1cix/AXfDyAciV2R/qo27D9SplP6iQE4ce76NbKoYA=",
+        "owner": "lucperkins",
+        "repo": "systemd.nix",
+        "rev": "25083c5ebbec2ecc6932903f5fd0e66643919cfa",
+        "type": "github"
+      },
+      "original": {
+        "owner": "lucperkins",
+        "repo": "systemd.nix",
         "type": "github"
       }
     },

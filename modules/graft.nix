@@ -25,7 +25,7 @@ in
         ;
       inherit (lib.lists) foldl' singleton;
       inherit (lib.meta) getExe;
-      inherit (lib.modules) merge mkForce;
+      inherit (lib.modules) merge;
       inherit (config.flake) entities;
       inherit (config.networking) domain hostName;
       inherit (config.sops) secrets;
@@ -171,9 +171,9 @@ in
         inherit remote_builders;
       };
 
-      systemd.services.nix-serve.serviceConfig = {
-        User = mkForce "graft";
-        Group = mkForce "graft";
+      systemd-nix.dropIns."nix-serve.service".graft.Service = {
+        User = "graft";
+        Group = "graft";
         # nsrs soft fd limit defaults to 1024; substituter storms trip EMFILE.
         LimitNOFILE = fdLimit;
       };
@@ -190,32 +190,36 @@ in
 
       services.tailscale.extraUpFlags = singleton "--advertise-tags=tag:server,tag:cache";
 
-      systemd.services.tailscale-serve-graft-cache = {
-        description = "Advertise svc:graft-cache via Tailscale Serve";
-        wantedBy = singleton "multi-user.target";
-        wants = [
-          "tailscaled.service"
-          "tailscaled-autoconnect.service"
-          "nix-serve.service"
-        ];
-        after = [
-          "tailscaled.service"
-          "tailscaled-autoconnect.service"
-          "nix-serve.service"
-        ];
-        # The Service may not exist in the console yet, and tags land with
-        # tailscaled-autoconnect: retry instead of failing the boot.
-        startLimitIntervalSec = 0;
-        serviceConfig = {
+      systemd-nix.units."tailscale-serve-graft-cache.service" = {
+        Unit = {
+          Description = "Advertise svc:graft-cache via Tailscale Serve";
+          Wants = [
+            "tailscaled.service"
+            "tailscaled-autoconnect.service"
+            "nix-serve.service"
+          ];
+          After = [
+            "tailscaled.service"
+            "tailscaled-autoconnect.service"
+            "nix-serve.service"
+          ];
+          # The Service may not exist in the console yet, and tags land with
+          # tailscaled-autoconnect: retry instead of failing the boot.
+          StartLimitIntervalSec = 0;
+        };
+        Service = {
           Type = "oneshot";
           RemainAfterExit = true;
           Restart = "on-failure";
           RestartSec = "5s";
+          ExecStart = toString (
+            pkgs.writeShellScript "tailscale-serve-graft-cache" ''
+              ${getExe pkgs.tailscale} serve set-config --service=svc:graft-cache ${graftCacheServeConfig}
+              ${getExe pkgs.tailscale} serve advertise svc:graft-cache
+            ''
+          );
         };
-        script = ''
-          ${getExe pkgs.tailscale} serve set-config --service=svc:graft-cache ${graftCacheServeConfig}
-          ${getExe pkgs.tailscale} serve advertise svc:graft-cache
-        '';
+        Install.WantedBy = "multi-user.target";
       };
 
       services.ferronVhosts = {

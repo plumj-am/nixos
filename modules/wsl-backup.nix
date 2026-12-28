@@ -8,35 +8,33 @@
     }:
     let
       inherit (lib.constants) githubHandle;
-      inherit (lib.lists) singleton;
 
       userName = config.flake.entities.people.self.userName;
     in
     {
-      systemd.services.nixos-wsl-backup = {
-        description = "NixOS-WSL System Backup";
+      systemd-nix.units = {
+        "nixos-wsl-backup.service" = {
+          Unit.Description = "NixOS-WSL System Backup";
 
-        serviceConfig = {
-          Type = "oneshot";
-          User = "root";
-          ExecStart = "${config.users.users.${userName}.home}/wsl-backup.nu";
+          Service = {
+            Type = "oneshot";
+            User = "root";
+            ExecStart = "${config.users.users.${userName}.home}/wsl-backup.nu";
+            Environment.PATH = lib.makeBinPath [
+              pkgs.nix
+              pkgs.gitMinimal
+              pkgs.nushell
+            ];
+          };
         };
 
-        path = [
-          pkgs.nix
-          pkgs.gitMinimal
-          pkgs.nushell
-        ];
-      };
-
-      systemd.timers.nixos-wsl-backup = {
-        enable = true;
-        description = "Run NixOS-WSL backup every 6 hours";
-        wantedBy = singleton "timers.target";
-        timerConfig = {
-          OnBootSec = "1min";
-          OnUnitActiveSec = "4h";
-          Persistent = true;
+        "nixos-wsl-backup.timer" = {
+          Unit.Description = "Run NixOS-WSL backup every 4 hours";
+          Timer = {
+            OnBootSec = "1min";
+            OnUnitActiveSec = "4h";
+          };
+          Install.WantedBy = "timers.target";
         };
       };
 

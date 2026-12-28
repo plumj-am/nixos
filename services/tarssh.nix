@@ -9,7 +9,7 @@
     let
       inherit (lib.attrsets) optionalAttrs;
       inherit (lib.constants) systemdHardened;
-      inherit (lib.lists) optional singleton;
+      inherit (lib.lists) optional;
       inherit (lib.meta) getExe;
       inherit (lib.modules) mkIf;
       inherit (lib.options) mkEnableOption mkOption mkPackageOption;
@@ -154,11 +154,12 @@
           }
         ];
 
-        systemd.services.tarssh = {
-          description = "SSH tarpit (tarssh)";
-          wantedBy = singleton "multi-user.target";
-          after = singleton "network.target";
-          serviceConfig =
+        systemd-nix.units."tarssh.service" = {
+          Unit = {
+            Description = "SSH tarpit (tarssh)";
+            After = "network.target";
+          };
+          Service =
             let
               userAttrs =
                 optionalAttrs (cfg.user != null) { User = cfg.user; }
@@ -199,6 +200,7 @@
               ];
               UMask = "0077";
             };
+          Install.WantedBy = "multi-user.target";
         };
 
         networking.firewall.allowedTCPPorts = optional cfg.openFirewall cfg.listenPort;

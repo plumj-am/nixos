@@ -226,7 +226,7 @@ in
         # connections nothing accepts, and every client hangs until it times
         # out. The hard limit is already 524288; only the soft limit needs
         # raising.
-        systemd.services.ferron.serviceConfig.LimitNOFILE = fdLimit;
+        systemd-nix.dropIns."ferron.service".limits.Service.LimitNOFILE = fdLimit;
 
         services.ferron = {
           enable = true;

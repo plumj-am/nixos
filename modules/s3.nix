@@ -125,7 +125,7 @@ in
         "L+ ${config.users.users.root.home}/.aws/credentials - - - - ${config.s3.credentialsFile}"
       ];
 
-      systemd.services.nix-daemon.environment = {
+      systemd-nix.dropIns."nix-daemon.service".s3-credentials.Service.Environment = {
         AWS_CONFIG_FILE = config.s3.configFile;
         AWS_SHARED_CREDENTIALS_FILE = config.s3.credentialsFile;
       };
@@ -220,27 +220,29 @@ in
     {
       key = "nixosModules.s3-cache-bootstrap";
 
-      systemd.services.s3-cache-bootstrap = {
-        description = "S3 binary cache bucket lifecycle and metadata bootstrap";
-        after = [
-          "network.target"
-          "sops-install-secrets.service"
-        ]
-        ++ optional config.services.garage.enable "garage-bootstrap.service"
-        ++ optional config.rustfs.enable "rustfs-bootstrap.service";
-        wantedBy = [ "multi-user.target" ];
+      systemd-nix.units."s3-cache-bootstrap.service" = {
+        Unit = {
+          Description = "S3 binary cache bucket lifecycle and metadata bootstrap";
+          After = [
+            "network.target"
+            "sops-install-secrets.service"
+          ]
+          ++ optional config.services.garage.enable "garage-bootstrap.service"
+          ++ optional config.rustfs.enable "rustfs-bootstrap.service";
+        };
 
-        path = [
-          pkgs.awscli2
-          pkgs.uutils-coreutils-noprefix
-        ];
-
-        serviceConfig = {
+        Service = {
           Type = "oneshot";
           RemainAfterExit = true;
           ExecStart = getExe bootstrapScript;
           TimeoutStartSec = "5min";
+          Environment.PATH = lib.makeBinPath [
+            pkgs.awscli2
+            pkgs.uutils-coreutils-noprefix
+          ];
         };
+
+        Install.WantedBy = "multi-user.target";
       };
     };
 }

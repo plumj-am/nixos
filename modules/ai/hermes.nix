@@ -715,108 +715,132 @@ let
 
       users.users.${cfg.user}.linger = true;
 
-      systemd.services.hermes-agent = {
-        # Single place for pull and order: helpers run only when the
-        # agent starts, and complete before it.
-        after = [
-          "sops-install-secrets.service"
-        ]
-        ++ optional needsSkills "hermes-install-skills.service"
-        ++ optional needsGitConfig "hermes-git-config.service";
-        wants =
-          optional needsSkills "hermes-install-skills.service"
-          ++ optional needsGitConfig "hermes-git-config.service";
-        requires = singleton "sops-install-secrets.service";
-        restartTriggers = singleton "${cfg.stateDir}/.hermes/.env";
+      systemd.services.hermes-agent.restartTriggers = singleton "${cfg.stateDir}/.hermes/.env";
 
-        # libopus for the Discord voice channels: discord.py resolves it with
-        # ctypes.util.find_library, and glibc reads LD_LIBRARY_PATH only at
-        # process start - a `.env` entry is too late for dlopen.
-        environment.LD_LIBRARY_PATH = lib.makeLibraryPath <| singleton pkgs.libopus;
-
-        # NOTE: No `MemoryDenyWriteExecute` - breaks CPython JIT-ish paths
-        serviceConfig =
-          lib.mapAttrs (_: lib.mkDefault) (removeAttrs systemdHardened [ "MemoryDenyWriteExecute" ])
-          // {
-            EnvironmentFile = hermesEnvFiles;
-            UnsetEnvironment = singleton "INVOCATION_ID"; # HACK: run cron in-process - loads of workarounds needed otherwise
-            UMask = "0007";
-            ReadWritePaths = [
-              cfg.stateDir
-              cfg.workingDirectory
-            ];
+      systemd-nix.dropIns = {
+        "hermes-agent.service".hermes = {
+          # Single place for pull and order: helpers run only when the
+          # agent starts, and complete before it.
+          Unit = {
+            After = [
+              "sops-install-secrets.service"
+            ]
+            ++ optional needsSkills "hermes-install-skills.service"
+            ++ optional needsGitConfig "hermes-git-config.service";
+            Wants = mkIf (needsSkills || needsGitConfig) (
+              optional needsSkills "hermes-install-skills.service"
+              ++ optional needsGitConfig "hermes-git-config.service"
+            );
+            Requires = "sops-install-secrets.service";
           };
-      };
 
-      # Upstream runs the dashboard and desktop backend as a separate unit.
-      # It needs the same sops env: the basic-auth provider reads
-      # HERMES_DASHBOARD_BASIC_AUTH_* before the 0.0.0.0 bind is allowed.
-      systemd.services.hermes-backend = mkIf (cfg.backend.mode != "none") {
-        after = singleton "sops-install-secrets.service";
-        requires = singleton "sops-install-secrets.service";
-        serviceConfig.EnvironmentFile = hermesEnvFiles;
-      };
-
-      systemd.services.hermes-install-skills = mkIf needsSkills {
-        description = "Install skills for Hermes";
-        serviceConfig = oneshotServiceConfig;
-        environment = {
-          HOME = cfg.stateDir;
-          PYTHON = getExe pkgs.python3;
+          # NOTE: No `MemoryDenyWriteExecute` - breaks CPython JIT-ish paths
+          Service =
+            lib.mapAttrs (_: lib.mkDefault) (removeAttrs systemdHardened [ "MemoryDenyWriteExecute" ])
+            // {
+              # libopus for the Discord voice channels: discord.py resolves it with
+              # ctypes.util.find_library, and glibc reads LD_LIBRARY_PATH only at
+              # process start - a `.env` entry is too late for dlopen.
+              Environment.LD_LIBRARY_PATH = lib.makeLibraryPath <| singleton pkgs.libopus;
+              EnvironmentFile = hermesEnvFiles;
+              UnsetEnvironment = "INVOCATION_ID"; # HACK: run cron in-process - loads of workarounds needed otherwise
+              UMask = "0007";
+              ReadWritePaths = [
+                cfg.stateDir
+                cfg.workingDirectory
+              ];
+            };
         };
-        path = mkIf (ghSkills != [ ] || npmSkills != [ ]) [
-          pkgs.bash
-          pkgs.gcc
-          pkgs.gitMinimal
-          pkgs.gnumake
-          pkgs.nodejs
-          pkgs.node-gyp
-        ];
-        script = "${pkgs.writers.writeNu "hermes-install-skills.nu" # nu
-          ''
-            ${optionalString (npmSkills != [ ]) ''
-              print "installing hermes skills from npm..."
-              ${concatMapStringsSep "\n" (npmSkillInstall pkgs) npmSkills}
-            ''}
 
-            ${optionalString (ghSkills != [ ]) ''
-              print "installing hermes skills from gh..."
-              ${concatMapStringsSep "\n" (ghSkillInstall pkgs) ghSkills}
-            ''}
-
-            ${optionalString (localSkills != [ ]) ''
-              print "installing hermes local skills..."
-              ${concatMapStringsSep "\n" (skill: ''
-                print "installing local skill ${skill.name}"
-                let skills_dir = ($env.HOME | path join ".agents" "skills" "${skill.name}")
-                %mkdir $skills_dir
-                open --raw ${pkgs.writeText "hermes-local-skill-${skill.name}-SKILL.md" skill.skillmd} | save --force ($skills_dir | path join "SKILL.md")
-              '') localSkills}
-            ''}
-          ''
-        }";
+        # Upstream runs the dashboard and desktop backend as a separate unit.
+        # It needs the same sops env: the basic-auth provider reads
+        # HERMES_DASHBOARD_BASIC_AUTH_* before the 0.0.0.0 bind is allowed.
+        "hermes-backend.service".sops = mkIf (cfg.backend.mode != "none") {
+          Unit = {
+            After = "sops-install-secrets.service";
+            Requires = "sops-install-secrets.service";
+          };
+          Service.EnvironmentFile = hermesEnvFiles;
+        };
       };
 
-      # Git config for the hermes user.
-      systemd.services.hermes-git-config = mkIf needsGitConfig {
-        description = "Write git config for hermes user";
-        after = singleton "sops-install-secrets.service";
-        environment.HOME = cfg.stateDir;
-        serviceConfig = oneshotServiceConfig;
-        script = ''
-          rm --force ${cfg.stateDir}/.config/gh/hosts.yml
-          ${getExe pkgs.gh} auth login --with-token --git-protocol https < ${
-            secrets."hermes-${name}-github-token".path
-          }
+      systemd-nix.units = {
+        "hermes-install-skills.service" = mkIf needsSkills {
+          Unit.Description = "Install skills for Hermes";
+          Service = oneshotServiceConfig // {
+            Environment = {
+              HOME = cfg.stateDir;
+              PYTHON = getExe pkgs.python3;
+              PATH =
+                if ghSkills != [ ] || npmSkills != [ ] then
+                  lib.makeBinPath [
+                    pkgs.bash
+                    pkgs.gcc
+                    pkgs.gitMinimal
+                    pkgs.gnumake
+                    pkgs.nodejs
+                    pkgs.node-gyp
+                  ]
+                else
+                  null;
+            };
+            ExecStart = toString (
+              pkgs.writers.writeNu "hermes-install-skills.nu" # nu
+                ''
+                  ${optionalString (npmSkills != [ ]) ''
+                    print "installing hermes skills from npm..."
+                    ${concatMapStringsSep "\n" (npmSkillInstall pkgs) npmSkills}
+                  ''}
 
-          ${getExe pkgs.gitMinimal} config --file ${cfg.stateDir}/.gitconfig user.name "${gitUsername}"
-          ${getExe pkgs.gitMinimal} config --file ${cfg.stateDir}/.gitconfig user.email "${gitEmail}"
-          ${getExe pkgs.gitMinimal} config --file ${cfg.stateDir}/.gitconfig init.defaultBranch master
-          ${getExe pkgs.gitMinimal} config --file ${cfg.stateDir}/.gitconfig pull.rebase true
-          ${getExe pkgs.gitMinimal} config --file ${cfg.stateDir}/.gitconfig rerere.enabled true
-          ${getExe pkgs.gitMinimal} config --file ${cfg.stateDir}/.gitconfig push.autoSetupRemote true
-          ${getExe pkgs.gitMinimal} config --file ${cfg.stateDir}/.gitconfig credential.helper "!gh auth git-credential"
-        '';
+                  ${optionalString (ghSkills != [ ]) ''
+                    print "installing hermes skills from gh..."
+                    ${concatMapStringsSep "\n" (ghSkillInstall pkgs) ghSkills}
+                  ''}
+
+                  ${optionalString (localSkills != [ ]) ''
+                    print "installing hermes local skills..."
+                    ${concatMapStringsSep "\n" (skill: ''
+                      print "installing local skill ${skill.name}"
+                      let skills_dir = ($env.HOME | path join ".agents" "skills" "${skill.name}")
+                      %mkdir $skills_dir
+                      open --raw ${pkgs.writeText "hermes-local-skill-${skill.name}-SKILL.md" skill.skillmd} | save --force ($skills_dir | path join "SKILL.md")
+                    '') localSkills}
+                  ''}
+                ''
+            );
+          };
+        };
+
+        # Git config for the hermes user.
+        "hermes-git-config.service" = mkIf needsGitConfig {
+          Unit = {
+            Description = "Write git config for hermes user";
+            After = "sops-install-secrets.service";
+          };
+          Service = oneshotServiceConfig // {
+            Environment.HOME = cfg.stateDir;
+            ExecStart = getExe (
+              pkgs.writeShellApplication {
+                name = "hermes-git-config";
+                runtimeInputs = [ pkgs.uutils-coreutils-noprefix ];
+                text = ''
+                  rm --force ${cfg.stateDir}/.config/gh/hosts.yml
+                  ${getExe pkgs.gh} auth login --with-token --git-protocol https < ${
+                    secrets."hermes-${name}-github-token".path
+                  }
+
+                  ${getExe pkgs.gitMinimal} config --file ${cfg.stateDir}/.gitconfig user.name "${gitUsername}"
+                  ${getExe pkgs.gitMinimal} config --file ${cfg.stateDir}/.gitconfig user.email "${gitEmail}"
+                  ${getExe pkgs.gitMinimal} config --file ${cfg.stateDir}/.gitconfig init.defaultBranch master
+                  ${getExe pkgs.gitMinimal} config --file ${cfg.stateDir}/.gitconfig pull.rebase true
+                  ${getExe pkgs.gitMinimal} config --file ${cfg.stateDir}/.gitconfig rerere.enabled true
+                  ${getExe pkgs.gitMinimal} config --file ${cfg.stateDir}/.gitconfig push.autoSetupRemote true
+                  ${getExe pkgs.gitMinimal} config --file ${cfg.stateDir}/.gitconfig credential.helper "!gh auth git-credential"
+                '';
+              }
+            );
+          };
+        };
       };
     };
 in

@@ -173,7 +173,7 @@
           services.ferronVhosts.${fqdnS3} = lib.ferron.proxyVhost config {
             proxy = "http://localhost:${toString cfg.apiPort}";
           };
-          systemd.services.rustfs-bootstrap = lib.s3.bootstrapService "rustfs" {
+          systemd-nix.units."rustfs-bootstrap.service" = lib.s3.bootstrapService "rustfs" {
             path = [
               pkgs.uutils-coreutils-noprefix
               pkgs.curl

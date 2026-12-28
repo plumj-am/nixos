@@ -281,8 +281,7 @@
       inherit (lib.meta) getExe';
     in
     {
-      systemd.services."hjem-activate@".postStart = ''
-        ${getExe' pkgs.uutils-procps "pkill"} --signal USR2 --exact opencode || true
-      '';
+      systemd-nix.dropIns."hjem-activate@.service".opencode-reload.Service.ExecStartPost =
+        "-${getExe' pkgs.uutils-procps "pkill"} --signal USR2 --exact opencode";
     };
 }

@@ -155,6 +155,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
     };
+    systemd-nix = {
+      url = "github:lucperkins/systemd.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Waiting for this: https://github.com/stencil-hq/tern/pull/74
     tern = {
       url = "github:plumj-am/tern/patch/plumjam-qsynlpqkkqrp";

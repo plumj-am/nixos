@@ -3,7 +3,6 @@
     {
       pkgs,
       lib,
-      utils,
       config,
       ...
     }:
@@ -15,11 +14,12 @@
         nameValuePair
         optionalAttrs
         ;
-      inherit (lib.lists) head optional singleton;
+      inherit (lib.lists) head optional;
       inherit (lib.meta) getExe;
       inherit (lib.options) mkOption mkPackageOption;
       inherit (lib.strings) concatStringsSep escapeShellArg optionalString;
       inherit (lib.types)
+        anything
         attrsOf
         bool
         listOf
@@ -27,7 +27,6 @@
         str
         submodule
         ;
-      inherit (utils.systemdUtils.unitOptions) unitOption;
 
       cfg = config.services.rustic;
     in
@@ -100,7 +99,7 @@
                   };
 
                   timerConfig = mkOption {
-                    type = nullOr <| attrsOf unitOption;
+                    type = nullOr <| attrsOf anything;
                     default = {
                       OnCalendar = "daily";
                       Persistent = true;
@@ -120,70 +119,82 @@
           message = "services.rustic.backups.${name} has nothing to do (no paths, pruneOpts, or checkOpts).";
         }) cfg.backups;
 
-        systemd.services = mapAttrs' (
-          name: backup:
-          let
-            rusticCmd = getExe backup.package;
-            excludeFile = optional (backup.exclude != [ ]) (
-              pkgs.writeText "rustic-exclude-${name}" (concatStringsSep "\n" backup.exclude)
-            );
-            excludeFlags = optional (backup.exclude != [ ]) "--glob-file=${head excludeFile}";
-            pathsQuoted = map escapeShellArg backup.paths;
-            doBackup = backup.paths != [ ];
-            cacheFlag = "--cache-dir \"$CACHE_DIRECTORY\"";
-            pruneCmd = optional (
-              backup.pruneOpts != [ ]
-            ) "${rusticCmd} ${cacheFlag} forget --prune ${concatStringsSep " " backup.pruneOpts}";
-            checkCmd = optional backup.runCheck "${rusticCmd} ${cacheFlag} check ${concatStringsSep " " backup.checkOpts}";
-          in
-          nameValuePair "rustic-backups-${name}" {
-            restartIfChanged = false;
-            wants = singleton "network-online.target";
-            after = singleton "network-online.target";
-            serviceConfig = {
-              Type = "oneshot";
-              User = backup.user;
-              RuntimeDirectory = "rustic-backups-${name}";
-              CacheDirectory = "rustic-backups-${name}";
-              CacheDirectoryMode = "0700";
-              PrivateTmp = true;
-              ExecStart =
-                optional doBackup "${rusticCmd} ${cacheFlag} backup ${
-                  concatStringsSep " " (backup.extraBackupArgs ++ excludeFlags ++ pathsQuoted)
-                }"
-                ++ pruneCmd
-                ++ checkCmd;
+        systemd-nix.units =
+          mapAttrs' (
+            name: backup:
+            let
+              rusticCmd = getExe backup.package;
+              excludeFile = optional (backup.exclude != [ ]) (
+                pkgs.writeText "rustic-exclude-${name}" (concatStringsSep "\n" backup.exclude)
+              );
+              excludeFlags = optional (backup.exclude != [ ]) "--glob-file=${head excludeFile}";
+              pathsQuoted = map escapeShellArg backup.paths;
+              doBackup = backup.paths != [ ];
+              cacheFlag = "--cache-dir \"$CACHE_DIRECTORY\"";
+              pruneCmd = optional (
+                backup.pruneOpts != [ ]
+              ) "${rusticCmd} ${cacheFlag} forget --prune ${concatStringsSep " " backup.pruneOpts}";
+              checkCmd = optional backup.runCheck "${rusticCmd} ${cacheFlag} check ${concatStringsSep " " backup.checkOpts}";
+              # `cat config` fails both when the repository is absent and when the
+              # backend cannot read it. Running `init` on the second case replaces
+              # the key file and turns every stored snapshot into undecryptable
+              # garbage, so a repository that this host has already seen is never
+              # re-initialised, no matter what the backend reports.
+              initScript = pkgs.writeShellApplication {
+                name = "rustic-init-${name}";
+                runtimeInputs = [
+                  pkgs.uutils-coreutils-noprefix
+                  pkgs.findutils
+                ];
+                text = ''
+                  if ${rusticCmd} ${cacheFlag} cat config > /dev/null; then
+                    touch "$CACHE_DIRECTORY/repository-initialised"
+                  elif [ -e "$CACHE_DIRECTORY/repository-initialised" ] \
+                    || [ -n "$(find "$CACHE_DIRECTORY" -mindepth 1 -maxdepth 1 -type d -print -quit)" ]; then
+                    echo "rustic: the repository is not readable and already holds data; refusing to re-initialise it. If the endpoint changed, clear $CACHE_DIRECTORY to start a new repository." >&2
+                    exit 1
+                  else
+                    ${rusticCmd} init
+                    touch "$CACHE_DIRECTORY/repository-initialised"
+                  fi
+                '';
+              };
+            in
+            nameValuePair "rustic-backups-${name}.service" {
+              Unit = {
+                Wants = "network-online.target";
+                After = "network-online.target";
+                X-RestartIfChanged = false;
+              };
+              Service = {
+                Type = "oneshot";
+                User = backup.user;
+                RuntimeDirectory = "rustic-backups-${name}";
+                CacheDirectory = "rustic-backups-${name}";
+                CacheDirectoryMode = "0700";
+                PrivateTmp = true;
+                ExecStart =
+                  optional doBackup "${rusticCmd} ${cacheFlag} backup ${
+                    concatStringsSep " " (backup.extraBackupArgs ++ excludeFlags ++ pathsQuoted)
+                  }"
+                  ++ pruneCmd
+                  ++ checkCmd;
+              }
+              // optionalAttrs backup.initialize {
+                ExecStartPre = getExe initScript;
+              }
+              // optionalAttrs (backup.environmentFile != null) {
+                EnvironmentFile = backup.environmentFile;
+              };
             }
-            // optionalAttrs (backup.environmentFile != null) {
-              EnvironmentFile = backup.environmentFile;
-            };
-            # `cat config` fails both when the repository is absent and when the
-            # backend cannot read it. Running `init` on the second case replaces
-            # the key file and turns every stored snapshot into undecryptable
-            # garbage, so a repository that this host has already seen is never
-            # re-initialised, no matter what the backend reports.
-            preStart = optionalString backup.initialize ''
-              if ${rusticCmd} ${cacheFlag} cat config > /dev/null; then
-                touch "$CACHE_DIRECTORY/repository-initialised"
-              elif [ -e "$CACHE_DIRECTORY/repository-initialised" ] \
-                || [ -n "$(find "$CACHE_DIRECTORY" -mindepth 1 -maxdepth 1 -type d -print -quit)" ]; then
-                echo "rustic: the repository is not readable and already holds data; refusing to re-initialise it. If the endpoint changed, clear $CACHE_DIRECTORY to start a new repository." >&2
-                exit 1
-              else
-                ${rusticCmd} init
-                touch "$CACHE_DIRECTORY/repository-initialised"
-              fi
-            '';
-          }
-        ) cfg.backups;
-
-        systemd.timers = mapAttrs' (
-          name: backup:
-          nameValuePair "rustic-backups-${name}" {
-            wantedBy = singleton "timers.target";
-            inherit (backup) timerConfig;
-          }
-        ) (filterAttrs (_: b: b.timerConfig != null) cfg.backups);
+          ) cfg.backups
+          // mapAttrs' (
+            name: backup:
+            nameValuePair "rustic-backups-${name}.timer" {
+              Timer = backup.timerConfig;
+              Install.WantedBy = "timers.target";
+            }
+          ) (filterAttrs (_: b: b.timerConfig != null) cfg.backups);
 
         environment.systemPackages = mapAttrsToList (
           name: backup:

@@ -9,13 +9,15 @@
       ...
     }:
     let
-      inherit (lib.attrsets) attrNames optionalAttrs;
+      inherit (lib.attrsets) attrNames;
       inherit (lib.constants) sshKeyFile;
       inherit (lib.lists) filter singleton;
       inherit (lib.meta) getExe;
       inherit (lib.modules) mkBefore;
       inherit (lib.strings) concatLines;
       inherit (config) theme;
+
+      userName = config.flake.entities.people.self.userName;
 
       prefix = "ctrl+g";
 
@@ -29,35 +31,32 @@
 
       systemd.user.settings.Manager.DefaultEnvironment = [ "SHELL=${getExe pkgs.nushell}" ];
 
-      users.users.${config.flake.entities.people.self.userName}.linger = config.tern.remote.linger;
+      users.users.${userName}.linger = config.tern.remote.linger;
+
+      systemd-nix.user.units."tern-remote.service" = {
+        Unit = {
+          Description = "Tern remote sessions (this user)";
+          StartLimitIntervalSec = 60;
+          StartLimitBurst = 10;
+          ConditionUser = userName;
+        };
+
+        Service = {
+          Type = "exec";
+          ExecStart = "${getExe flakePackages.tern} remote serve --user --relay none --authorized-keys /etc/ssh/authorized_keys.d/${userName}";
+          Restart = "on-failure";
+          RestartSec = 2;
+          RestartPreventExitStatus = 2;
+          KillMode = "process";
+          TimeoutStopSec = 10;
+        };
+
+        Install.WantedBy = "default.target";
+      };
 
       hjemModule =
         { osConfig, config, ... }:
         {
-          systemd.services = optionalAttrs (config.user != "root" && config.systemd.enable) {
-            tern-remote = {
-              wantedBy = singleton "default.target";
-
-              unitConfig = {
-                Description = "Tern remote sessions (this user)";
-                StartLimitIntervalSec = 60;
-                StartLimitBurst = 10;
-              };
-
-              serviceConfig = {
-                Type = "exec";
-                ExecStart = "${
-                  getExe flakePackages.tern
-                } remote serve --user --relay none --authorized-keys /etc/ssh/authorized_keys.d/${config.user}";
-                Restart = "on-failure";
-                RestartSec = 2;
-                RestartPreventExitStatus = 2;
-                KillMode = "process";
-                TimeoutStopSec = 10;
-              };
-            };
-          };
-
           xdg.config.files."nushell/config.nu".text =
             mkBefore
               # nu

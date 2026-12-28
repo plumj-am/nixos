@@ -685,8 +685,7 @@
       inherit (lib.meta) getExe';
     in
     {
-      systemd.services."hjem-activate@".postStart = ''
-        ${getExe' pkgs.uutils-procps "pkill"} --signal USR1 --exact ms || true
-      '';
+      systemd-nix.dropIns."hjem-activate@.service".mitos-reload.Service.ExecStartPost =
+        "-${getExe' pkgs.uutils-procps "pkill"} --signal USR1 --exact ms";
     };
 }

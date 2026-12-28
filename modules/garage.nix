@@ -137,7 +137,8 @@ in
         proxy = "http://localhost:${toString portWebUI}";
       };
 
-      systemd.services.garage-bootstrap = lib.s3.bootstrapService "garage" {
+      systemd-nix.units."garage-bootstrap.service" = lib.s3.bootstrapService "garage" {
+        path = [ pkgs.uutils-coreutils-noprefix ];
         execStart = garageBootstrap;
         serviceConfig = {
           # RPC secret + admin token so the CLI can talk to this node.

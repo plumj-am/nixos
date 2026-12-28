@@ -46,10 +46,12 @@ in
         };
       };
 
-      systemd.services.matrix-synapse.serviceConfig = lib.mapAttrs (_: lib.mkDefault) systemdHardened // {
-        # fs restrictions
-        ReadWritePaths = [ dataDir ];
-      };
+      systemd-nix.dropIns."matrix-synapse.service".hardening.Service =
+        lib.mapAttrs (_: lib.mkDefault) systemdHardened
+        // {
+          # fs restrictions
+          ReadWritePaths = [ dataDir ];
+        };
 
       services.matrix-synapse = {
         enable = true;

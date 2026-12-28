@@ -139,7 +139,7 @@ in
       ProcSubset = "pid";
       ProtectProc = "invisible";
       UMask = "0027";
-      CapabilityBoundingSet = "";
+      CapabilityBoundingSet = [ ];
       NoNewPrivileges = true;
       ProtectSystem = "strict";
       ProtectHome = true;

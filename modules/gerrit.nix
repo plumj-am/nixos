@@ -18,7 +18,7 @@ in
       inherit (lib.constants) graft tailnet grove;
       inherit (lib.lists) elem singleton;
       inherit (lib.meta) getExe';
-      inherit (lib.modules) merge mkForce mkIf;
+      inherit (lib.modules) merge mkIf;
       inherit (config.helpers) rustic;
       inherit (config.networking) domain;
       inherit (config.sops) secrets;
@@ -155,32 +155,39 @@ in
         };
       };
 
-      systemd.services.gerrit-keys = {
-        enable = true;
-        before = singleton "gerrit.service";
-        wantedBy = singleton "gerrit.service";
-        after = singleton "network.target";
-        serviceConfig = {
+      systemd-nix.units."gerrit-keys.service" = {
+        Unit = {
+          Before = "gerrit.service";
+          After = "network.target";
+        };
+        Service = {
           Type = "oneshot";
           RemainAfterExit = true;
           WorkingDirectory = stateDir;
-        };
-        script = ''
-          mkdir -p ${stateDir}/.ssh
-          cp ${secrets."gerrit/replication-key".path} ${stateDir}/.ssh/id_replication
-          cat > ${stateDir}/.ssh/config <<EOF
-          Host *
-            IdentityFile ${stateDir}/.ssh/id_replication
-          EOF
-          chmod 600 ${stateDir}/.ssh/id_replication
-          chmod 600 ${stateDir}/.ssh/config
-          chmod 700 ${stateDir}/.ssh
-          cp -L /etc/ssh/ssh_known_hosts ${stateDir}/.ssh/known_hosts
-          chmod 600 ${stateDir}/.ssh/known_hosts
-          chown -R git:git ${stateDir}/.ssh
+          ExecStart = lib.getExe (
+            pkgs.writeShellApplication {
+              name = "gerrit-keys";
+              runtimeInputs = [ pkgs.uutils-coreutils-noprefix ];
+              text = ''
+                mkdir -p ${stateDir}/.ssh
+                cp ${secrets."gerrit/replication-key".path} ${stateDir}/.ssh/id_replication
+                cat > ${stateDir}/.ssh/config <<EOF
+                Host *
+                  IdentityFile ${stateDir}/.ssh/id_replication
+                EOF
+                chmod 600 ${stateDir}/.ssh/id_replication
+                chmod 600 ${stateDir}/.ssh/config
+                chmod 700 ${stateDir}/.ssh
+                cp -L /etc/ssh/ssh_known_hosts ${stateDir}/.ssh/known_hosts
+                chmod 600 ${stateDir}/.ssh/known_hosts
+                chown -R git:git ${stateDir}/.ssh
 
-          ln --symbolic --force ${secrets."gerrit/secure-config".path} etc/secure.config
-        '';
+                ln --symbolic --force ${secrets."gerrit/secure-config".path} etc/secure.config
+              '';
+            }
+          );
+        };
+        Install.WantedBy = "gerrit.service";
       };
 
       users.users.git = {
@@ -191,15 +198,15 @@ in
       };
       users.groups.git = { };
 
-      systemd.services.gerrit.serviceConfig = {
-        DynamicUser = mkForce false;
+      systemd-nix.dropIns."gerrit.service".custom.Service = {
+        DynamicUser = false;
         User = "git";
         Group = "git";
+        ExecStartPre = [
+          "+${getExe' pkgs.uutils-coreutils-noprefix "mkdir"} -p ${stateDir}/groovy"
+          "+${getExe' pkgs.uutils-coreutils-noprefix "cp"} ${groovyScript} ${stateDir}/groovy/ai-review-agent-openai-compatible-1.0.groovy"
+        ];
       };
-      systemd.services.gerrit.serviceConfig.ExecStartPre = [
-        "+${getExe' pkgs.uutils-coreutils-noprefix "mkdir"} -p ${stateDir}/groovy"
-        "+${getExe' pkgs.uutils-coreutils-noprefix "cp"} ${groovyScript} ${stateDir}/groovy/ai-review-agent-openai-compatible-1.0.groovy"
-      ];
       services.gerrit = {
         enable = true;
 

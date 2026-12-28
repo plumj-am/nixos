@@ -46,11 +46,15 @@ let
     {
       virtualisation.docker.enable = true;
 
-      systemd.services.docker-network-prune = {
-        startAt = "daily";
-        serviceConfig = {
+      systemd-nix.units = {
+        "docker-network-prune.service".Service = {
           Type = "oneshot";
           ExecStart = "${lib.getExe config.virtualisation.docker.package} network prune --force";
+        };
+
+        "docker-network-prune.timer" = {
+          Timer.OnCalendar = "daily";
+          Install.WantedBy = "timers.target";
         };
       };
     };

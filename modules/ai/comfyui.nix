@@ -85,7 +85,7 @@
 
       # Comfyui makes unrecognised outbound traffic, so keep it loopback-only:
       # only the local web UI at 127.0.0.1:8025 stays reachable.
-      systemd.services.comfyui.serviceConfig = {
+      systemd-nix.dropIns."comfyui.service".network-isolation.Service = {
         IPAddressDeny = "any";
         IPAddressAllow = "localhost";
         RestrictAddressFamilies = [

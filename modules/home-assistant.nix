@@ -259,11 +259,13 @@ in
       };
 
       # Home Assistant reads this store before it serves a request. The unit
-      # already has its own preStart, so append to it instead of replacing it.
-      systemd.services.home-assistant.preStart = lib.mkAfter ''
-        install -d -m700 "${config.services.home-assistant.configDir}/.storage"
-        install -m600 ${httpStoreFile} "${config.services.home-assistant.configDir}/.storage/http"
-      '';
+      # already has its own ExecStartPre, so run this as a drop-in after it.
+      systemd-nix.dropIns."home-assistant.service".http-store.Service.ExecStartPre = toString (
+        pkgs.writeShellScript "home-assistant-http-store" ''
+          ${lib.getExe' pkgs.uutils-coreutils-noprefix "install"} -d -m700 "${config.services.home-assistant.configDir}/.storage"
+          ${lib.getExe' pkgs.uutils-coreutils-noprefix "install"} -m600 ${httpStoreFile} "${config.services.home-assistant.configDir}/.storage/http"
+        ''
+      );
 
       services.ferronVhosts.${fqdn} = lib.ferron.proxyVhost config {
         proxy = "http://127.0.0.1:${toString port}";

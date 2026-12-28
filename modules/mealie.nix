@@ -46,7 +46,7 @@ in
         };
       };
 
-      systemd.services.mealie.serviceConfig = {
+      systemd-nix.dropIns."mealie.service".tuning.Service = {
         # `init_db` runs the full alembic migration as `ExecStartPre`. Python
         # import alone sometimes needs more than the default 90s.
         TimeoutStartSec = "10min";
@@ -54,8 +54,7 @@ in
         # Mealie 3.22 probes hardcoded `/run/secrets` path at startup even when
         # no secret is configured. Mask the path with an empty tmpfs so the probe
         # is silent and secrets stay hidden.
-        TemporaryFileSystem =
-          mkIf (config.services.mealie.credentialsFile == null) <| singleton "/run/secrets";
+        TemporaryFileSystem = mkIf (config.services.mealie.credentialsFile == null) "/run/secrets";
       };
 
       services.ferronVhosts.${fqdn} = lib.ferron.proxyVhost config {

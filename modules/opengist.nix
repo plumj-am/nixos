@@ -45,17 +45,17 @@ in
         owner = user;
       };
 
-      systemd.services.opengist = {
-        description = "OpenGist";
-        after = [
-          "network.target"
-          "forgejo.service"
-        ];
-        requires = singleton "forgejo.service";
-        wantedBy = singleton "multi-user.target";
-        path = singleton pkgs.gitMinimal;
+      systemd-nix.units."opengist.service" = {
+        Unit = {
+          Description = "OpenGist";
+          After = [
+            "network.target"
+            "forgejo.service"
+          ];
+          Requires = "forgejo.service";
+        };
 
-        serviceConfig = systemdHardened // {
+        Service = systemdHardened // {
           # Opengist 1.15 binds its listener but never sends READY=1, so
           # `Type = "notify"` made systemd kill the fully-started process at
           # TimeoutStartUSec (90s) and restart it, over and over. It serves
@@ -66,15 +66,20 @@ in
           ExecStart = "${getExe opengist} --config /etc/opengist/config.yml";
           Restart = "always";
           WorkingDirectory = workDir;
-          EnvironmentFile = singleton secrets."opengist/environment".path;
+          EnvironmentFile = secrets."opengist/environment".path;
           # `git config --global` writes `$HOME/.gitconfig` at startup.
           # `systemdHardened` sets `ProtectSystem = "strict"`, which makes the
           # forgejo user's home read-only, so use the writable data directory.
-          Environment = singleton "HOME=${workDir}";
+          Environment = {
+            HOME = workDir;
+            PATH = lib.makeBinPath (singleton pkgs.gitMinimal);
+          };
 
           RuntimeDirectory = "opengist";
-          ReadWritePaths = singleton workDir;
+          ReadWritePaths = workDir;
         };
+
+        Install.WantedBy = "multi-user.target";
       };
 
       services.ferronVhosts.${fqdn} = lib.ferron.proxyVhost config {

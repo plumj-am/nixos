@@ -48,29 +48,31 @@
       config = mkIf cfg.enable {
         environment.systemPackages = singleton cfg.package;
 
-        systemd.services.headroom = {
-          description = "Headroom compression proxy";
-          wantedBy = singleton "multi-user.target";
-          wants = singleton "network-online.target";
-          after = singleton "network-online.target";
-          serviceConfig = lib.mapAttrs (_: lib.mkDefault) systemdHardened // {
+        systemd-nix.units."headroom.service" = {
+          Unit = {
+            Description = "Headroom compression proxy";
+            Wants = "network-online.target";
+            After = "network-online.target";
+          };
+          Service = lib.mapAttrs (_: lib.mkDefault) systemdHardened // {
             DynamicUser = true;
             StateDirectory = "headroom";
             ExecStart = "${getExe cfg.package} proxy --port ${toString cfg.port} --openai-api-url ${cfg.openaiApiUrl}";
             Restart = "on-failure";
             RestartSec = 5;
-          };
-          environment = {
-            HEADROOM_BEACON = "off";
-            DO_NOT_TRACK = "1";
-            # Hermes file reads stay verbatim; retrieved originals must not
-            # loop back through compression.
-            HEADROOM_EXCLUDE_TOOLS = "read_file,headroom_retrieve";
+            Environment = {
+              HEADROOM_BEACON = "off";
+              DO_NOT_TRACK = "1";
+              # Hermes file reads stay verbatim; retrieved originals must not
+              # loop back through compression.
+              HEADROOM_EXCLUDE_TOOLS = "read_file,headroom_retrieve";
 
-            # Beta output shaper; only Claude Code is supported for now.
-            HEADROOM_ROLLOUT_CHANNEL = "beta";
-            HEADROOM_OUTPUT_SHAPER = "1";
+              # Beta output shaper; only Claude Code is supported for now.
+              HEADROOM_ROLLOUT_CHANNEL = "beta";
+              HEADROOM_OUTPUT_SHAPER = "1";
+            };
           };
+          Install.WantedBy = "multi-user.target";
         };
 
       };

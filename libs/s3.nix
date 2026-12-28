@@ -1,7 +1,7 @@
 { self }:
 let
   inherit (self.attrsets) optionalAttrs;
-  inherit (self.lists) singleton;
+  inherit (self.strings) makeBinPath;
 in
 {
   s3.bootstrapService =
@@ -12,17 +12,19 @@ in
       serviceConfig ? { },
     }:
     {
-      after = singleton "${service}.service";
-      requires = singleton "${service}.service";
-      wantedBy = singleton "multi-user.target";
-      serviceConfig = {
+      Unit = {
+        After = "${service}.service";
+        Requires = "${service}.service";
+      };
+      Service = {
         Type = "oneshot";
         TimeoutStartSec = "10min";
+        ExecStart = execStart;
       }
-      // serviceConfig
-      // {
-        inherit execStart;
-      };
-    }
-    // optionalAttrs (path != null) { inherit path; };
+      // optionalAttrs (path != null) {
+        Environment.PATH = makeBinPath path;
+      }
+      // serviceConfig;
+      Install.WantedBy = "multi-user.target";
+    };
 }

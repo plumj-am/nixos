@@ -211,13 +211,12 @@ in
         };
       };
 
-      systemd.services.uptime-kuma = {
-        preStart = getExe seedScript;
-        restartTriggers = [
-          seedScript
-          seedSql
-        ];
-      };
+      systemd.services.uptime-kuma.restartTriggers = [
+        seedScript
+        seedSql
+      ];
+
+      systemd-nix.dropIns."uptime-kuma.service".seed.Service.ExecStartPre = getExe seedScript;
 
       services.ferronVhosts."${fqdn}, status.${domain}" = lib.ferron.proxyVhost config {
         proxy = "http://${host}:${toString port}";

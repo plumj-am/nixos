@@ -14,20 +14,22 @@
           # A custom target that activates 20s after multi-user.target.
           # Services pulled here start with a delay, freeing resources for
           # faster boot.
-          systemd.targets."lazy-start" = {
-            description = "Lazy-start target for non-critical services";
-            requires = [
-              "network.target"
-              "sops-install-secrets.service"
-            ];
-          };
+          systemd-nix.units = {
+            "lazy-start.target".Unit = {
+              Description = "Lazy-start target for non-critical services";
+              Requires = [
+                "network.target"
+                "sops-install-secrets.service"
+              ];
+            };
 
-          systemd.timers."lazy-start" = {
-            description = "Trigger lazy-start target after boot delay";
-            wantedBy = singleton "multi-user.target";
-            timerConfig = {
-              OnBootSec = "20s";
-              Unit = "lazy-start.target";
+            "lazy-start.timer" = {
+              Unit.Description = "Trigger lazy-start target after boot delay";
+              Timer = {
+                OnBootSec = "20s";
+                Unit = "lazy-start.target";
+              };
+              Install.WantedBy = "multi-user.target";
             };
           };
 
