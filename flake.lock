@@ -665,15 +665,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1798390475,
-        "narHash": "sha256-zarI/7aQ7gJQbzsZRJlKDpoalxdwHcerjaOAJqmzzRQ=",
-        "owner": "amaanq",
+        "lastModified": 1798490958,
+        "narHash": "sha256-WouhCFB4htv7p9SzUOGb5g9/A3XAF4n2OhGcN/WPRWs=",
+        "owner": "plumj-am",
         "repo": "nirinit",
-        "rev": "ba586c503520921aa3ea961c9d4296ee2b0549a9",
+        "rev": "ca2aa87d6ebe9a47e003c97da6d5ba23bd0aecf3",
         "type": "github"
       },
       "original": {
-        "owner": "amaanq",
+        "owner": "plumj-am",
+        "ref": "patch/plumjam-ppnruzqnptvx",
         "repo": "nirinit",
         "type": "github"
       }

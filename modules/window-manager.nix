@@ -110,6 +110,8 @@
           launch = { };
           # Apps to skip during restore
           skip.apps = [ ];
+
+          restore_missing_only = true;
         };
       };
 

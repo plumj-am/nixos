@@ -94,7 +94,7 @@
       inputs.flake-compat.follows = "";
     };
     nirinit = {
-      url = "github:amaanq/nirinit";
+      url = "github:plumj-am/nirinit/patch/plumjam-ppnruzqnptvx";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.fenix.follows = "fenix";
     };
