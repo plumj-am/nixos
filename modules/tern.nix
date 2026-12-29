@@ -208,6 +208,7 @@
 
               tabs = "Vertical";
               tabs_autohide = false;
+              tab_activity = true;
 
               cursor.shape = null;
               cursor.blink = false;
