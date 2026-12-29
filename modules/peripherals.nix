@@ -31,14 +31,38 @@ in
         touchpad.leftHanded = true;
       };
 
-      # Udev rule for Vial keyboard access
-      services.udev.extraRules = # udev
-        ''
-          # Universal Vial rule.
-          KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{serial}=="*vial:f64c2b3c*", MODE="0660", GROUP="users", TAG+="uaccess", TAG+="udev-acl"
-          # Specific rule for Corne v4.
-          KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="${corne.vendorId}", ATTRS{idProduct}=="${corne.productId}", MODE="0660", GROUP="users", TAG+="uaccess", TAG+="udev-acl"
-        '';
+      # Udev rules for Vial keyboard access
+      typed.udev.rules = [
+        {
+          comment = "Universal Vial rule.";
+          match = {
+            KERNEL = "hidraw*";
+            SUBSYSTEM = "hidraw";
+            ATTRS.serial = "*vial:f64c2b3c*";
+          };
+          set = {
+            MODE = "0660";
+            GROUP = "users";
+          };
+          add.TAG = [ "uaccess" ];
+        }
+        {
+          comment = "Specific rule for Corne v4.";
+          match = {
+            KERNEL = "hidraw*";
+            SUBSYSTEM = "hidraw";
+            ATTRS = {
+              idVendor = corne.vendorId;
+              idProduct = corne.productId;
+            };
+          };
+          set = {
+            MODE = "0660";
+            GROUP = "users";
+          };
+          add.TAG = [ "uaccess" ];
+        }
+      ];
     };
 
   flake.darwinModules.desktop = self.darwinModules.peripherals;
