@@ -45,7 +45,7 @@ in
         message = "The forgejo module should only be used on the 'plum' host, but you're trying to enable it on '${hostName}'.";
       };
 
-      services.openssh.settings = {
+      typed.openssh.settings = {
         AllowUsers = singleton config.services.forgejo.user;
         AllowGroups = singleton config.services.forgejo.group;
 

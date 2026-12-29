@@ -107,22 +107,23 @@ in
           type = "ed25519";
           inherit (config.sops.secrets.id) path;
         };
-        settings = {
-          AllowUsers = [
-            "root"
-            entities.people.self.userName
-          ];
-          AllowGroups = [
-            "root"
-            "wheel"
-          ];
-          PasswordAuthentication = false;
-          KbdInteractiveAuthentication = false;
-          AcceptEnv = [
-            "SHELLS"
-            "COLORTERM"
-          ];
-        };
+      };
+
+      typed.openssh.settings = {
+        AllowUsers = [
+          "root"
+          entities.people.self.userName
+        ];
+        AllowGroups = [
+          "root"
+          "wheel"
+        ];
+        PasswordAuthentication = false;
+        KbdInteractiveAuthentication = false;
+        AcceptEnv = [
+          "SHELLS"
+          "COLORTERM"
+        ];
       };
 
       programs.ssh.knownHosts =
@@ -171,7 +172,7 @@ in
       inherit (config.flake) entities;
     in
     {
-      services.openssh.settings = {
+      typed.openssh.settings = {
         AllowUsers = entities.groveSystemsUsernames;
         AllowGroups = singleton "grove-systems";
       };

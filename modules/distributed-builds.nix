@@ -32,7 +32,7 @@
     in
     {
       config = {
-        services.openssh.settings = {
+        typed.openssh.settings = {
           AllowUsers = singleton buildUser;
           AllowGroups = singleton buildUser;
         };
