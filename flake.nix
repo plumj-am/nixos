@@ -168,6 +168,10 @@
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    typed = {
+      url = "github:plumj-am/typed.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     ublock = {
       flake = false;
       url = "github:imputnet/uBlock";

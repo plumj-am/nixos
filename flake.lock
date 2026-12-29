@@ -998,6 +998,7 @@
         "systemd-nix": "systemd-nix",
         "tern": "tern",
         "treefmt": "treefmt",
+        "typed": "typed",
         "ublock": "ublock"
       }
     },
@@ -1266,6 +1267,26 @@
       "original": {
         "owner": "numtide",
         "repo": "treefmt-nix",
+        "type": "github"
+      }
+    },
+    "typed": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798554923,
+        "narHash": "sha256-5ZlJKEFNi/KZT6iN9lsPV84DXmjG8fQd9+1oQPiZJeM=",
+        "owner": "plumj-am",
+        "repo": "typed.nix",
+        "rev": "77784b71759aec0470fac46378fea1a419294ef5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "plumj-am",
+        "repo": "typed.nix",
         "type": "github"
       }
     },
