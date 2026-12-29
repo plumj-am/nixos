@@ -8,12 +8,30 @@
     }:
     let
       inherit (lib.constants) tailnet;
-      inherit (lib.modules) mkForce mkOverride;
       inherit (lib.trivial) flip;
       inherit (config.networking) hostName;
     in
     {
       config.environment.systemPackages = [ config.services.postgresql.package ];
+
+      config.typed.postgres = {
+        settings.listen_addresses = "::,${hostName}.${tailnet}";
+        hba = [
+          {
+            type = "local";
+            database = "all";
+            user = "all";
+            method = "peer";
+          }
+          {
+            type = "host";
+            database = "all";
+            user = "all";
+            address = "::/0";
+            method = "md5";
+          }
+        ];
+      };
 
       config.services.postgresql = {
         enable = true;
@@ -21,17 +39,6 @@
 
         enableJIT = true;
         enableTCPIP = true;
-
-        settings.listen_addresses = mkForce "::,${hostName}.${tailnet}";
-        authentication =
-          mkOverride 500 # ini
-            ''
-              #     DATABASE USER         AUTHENTICATION
-              local all      all          peer
-
-              #     DATABASE USER ADDRESS AUTHENTICATION
-              host  all      all  ::/0    md5
-            '';
 
         initdbArgs = [
           "--locale=C"
