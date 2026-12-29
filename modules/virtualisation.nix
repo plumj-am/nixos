@@ -29,7 +29,7 @@
         "veth"
         "br_netfilter"
       ];
-      boot.kernel.sysctl = {
+      typed.sysctl.sysctl = {
         "net.bridge.bridge-nf-call-iptables" = 1;
         "net.bridge.bridge-nf-call-ip6tables" = 1;
       };

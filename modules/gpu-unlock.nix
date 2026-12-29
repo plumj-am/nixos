@@ -40,6 +40,6 @@
 
       # The module is inert without this opt-in. `all` unlocks every supported
       # card that no driver has bound yet.
-      boot.kernelParams = [ "gpu_unlock.targets=all" ];
+      typed.sysctl.kernelParams = [ "gpu_unlock.targets=all" ];
     };
 }

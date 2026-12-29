@@ -50,7 +50,7 @@
           boot.kernelModules = singleton "lz4";
 
           # Swappiness: lower means less aggressive swapping (desktop with NVMe).
-          boot.kernel.sysctl = {
+          typed.sysctl.sysctl = {
             "vm.swappiness" = 10;
             "vm.vfs_cache_pressure" = 50;
           };

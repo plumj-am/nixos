@@ -11,7 +11,7 @@
     # From RGBCube:
     # - https://github.com/NotAShelf/nyx/blob/main/modules/core/common/system/security/kernel.nix
     # - "hsslister" user - raf (NotAShelf) - "I actually forgot the dudes GitHub"
-    boot.kernel.sysctl = {
+    typed.sysctl.sysctl = {
       # Magic SysRq runs low-level console commands; unused here, and a risk.
       "kernel.sysrq" = 0;
 
@@ -46,7 +46,7 @@
     };
 
     # https://www.kernel.org/doc/html/latest/admin-guide/kernel-parameters.html
-    boot.kernelParams = [
+    typed.sysctl.kernelParams = [
       # Make stack-based attacks on the kernel harder.
       "randomize_kstack_offset=on"
 
