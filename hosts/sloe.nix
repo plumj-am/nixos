@@ -46,7 +46,7 @@ in
         options = mkForce "--delete-older-than 14d";
         dates = mkForce "*-*-01/14 00:00:00"; # Every 2 weeks.
       };
-      nix.settings = {
+      typed.nix-conf.settings = {
         min-free = "20G";
         max-free = "40G";
       };

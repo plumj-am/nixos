@@ -41,7 +41,7 @@ in
       systemInfo.disks.swap.file.size = 1024 * 8;
       disko.devices.disk.disk1.device = "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_102788287";
 
-      nix.settings = {
+      typed.nix-conf.settings = {
         min-free = "2G";
         max-free = "10G";
       };

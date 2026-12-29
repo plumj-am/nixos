@@ -24,7 +24,7 @@ in
       # max-free made the daemon GC wipe build inputs mid-run.
       #
       # Disable local builds so every build goes to the distributed builders instead.
-      nix.settings = {
+      typed.nix-conf.settings = {
         min-free = "1G";
         max-free = "4G";
         max-jobs = mkForce 0;

@@ -2,7 +2,7 @@
   flake.commonModules.xdg =
     { config, ... }:
     {
-      nix.settings.use-xdg-base-directories = true;
+      typed.nix-conf.settings.use-xdg-base-directories = true;
 
       hjemModule = {
         environment.sessionVariables = {

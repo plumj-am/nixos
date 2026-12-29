@@ -40,11 +40,11 @@
         ip6tables -A nixos-fw -i ${tailscaleInterface} -p tcp --dport ${toString port} -j nixos-fw-accept
       '';
 
-      nix.settings = {
+      typed.nix-conf.settings = {
         trusted-users = [ "harmonia" ];
         extra-substituters =
           map (h: "http://${h}.${tailnet}:${toString port}") <| filter (h: h != hostName) hosts;
-        trusted-public-keys = lib.constants.storePublicKeys;
+        extra-trusted-public-keys = lib.constants.storePublicKeys;
       };
     };
 }

@@ -20,7 +20,7 @@
         "cuda_nvrtc"
       ];
 
-      nix.settings = {
+      typed.nix-conf.settings = {
         extra-substituters = [
           "https://cache.flox.dev"
           "https://cache.nixos-cuda.org"

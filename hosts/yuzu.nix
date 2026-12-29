@@ -53,7 +53,7 @@ in
         "iwlmvm"
       ];
 
-      nix.settings = {
+      typed.nix-conf.settings = {
         min-free = "20G";
         max-free = "40G";
       };

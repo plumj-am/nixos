@@ -7,7 +7,7 @@
       userName = config.flake.entities.people.self.userName;
     in
     {
-      nix.settings.netrc-file = config.sops.secrets."netrc/system".path;
+      typed.nix-conf.settings.netrc-file = config.sops.secrets."netrc/system".path;
 
       sops.secrets = {
         "netrc/system" = {

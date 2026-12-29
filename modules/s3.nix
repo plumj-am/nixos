@@ -130,7 +130,7 @@ in
         AWS_SHARED_CREDENTIALS_FILE = config.s3.credentialsFile;
       };
 
-      nix.settings = {
+      typed.nix-conf.settings = {
         extra-substituters = config.s3.cacheUrls;
 
         extra-trusted-public-keys = lib.constants.storePublicKeys;

@@ -71,7 +71,7 @@ in
       nix.registry =
         registryMap // { default = inputs.nixpkgs; } |> mapAttrs (_: flake: { inherit flake; });
 
-      nix.settings = {
+      typed.nix-conf.settings = {
         extra-substituters = [
           "https://nix-community.cachix.org"
           "https://cache.numtide.com"
@@ -145,9 +145,7 @@ in
         system-features = nixSystemFeatures ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ "veneers" ];
       };
 
-      nix.extraOptions = ''
-        !include ${config.sops.templates."nix-access-tokens".path}
-      '';
+      typed.nix-conf.optionalIncludes = [ config.sops.templates."nix-access-tokens".path ];
 
       nix.optimise.automatic = true;
     };
@@ -179,7 +177,7 @@ in
 
       # A full store turns every fsync-heavy step into a multi-second stall (it
       # dominated the VM-test timings); hosts with a large store raise the floor.
-      nix.settings = {
+      typed.nix-conf.settings = {
         min-free = mkDefault "3G";
         min-free-check-interval = mkDefault 60;
         transient-store-size = mkDefault (20 * 1024 * 1024 * 1024);
