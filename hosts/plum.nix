@@ -26,6 +26,7 @@ in
         opengist
         postgres
         radicle-explorer
+        renovate
         tern
         uptime-kuma
         vine

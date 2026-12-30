@@ -82,12 +82,16 @@
       inherit (lib.strings) concatStringsSep;
 
       withHermes = config.services.hermes-agent.enable or false;
+      withKeeper = config.services.keeper.enable or false;
+      withRenovate = config.services.renovate.enable or false;
 
       dirs = [
         "/home"
         "/root"
       ]
-      ++ optional withHermes config.services.hermes-agent.workingDirectory;
+      ++ optional withHermes config.services.hermes-agent.workingDirectory
+      ++ optional withKeeper config.services.keeper.state_dir
+      ++ optional withRenovate config.services.renovate.settings.baseDir;
     in
     {
       systemd-nix.units = {
