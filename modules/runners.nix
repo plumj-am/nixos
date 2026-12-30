@@ -137,7 +137,7 @@ in
       services.github-runners.${hostName} = {
         enable = true;
         name = hostName;
-        url = "https://github.com/${grove.repoRef}";
+        url = "https://github.com/${grove.org}";
         tokenFile = config.sops.secrets."github-runner/token".path;
         replace = true;
         ephemeral = false;
