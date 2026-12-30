@@ -103,7 +103,7 @@ in
 
           custom.name: ${entities.people.self.fullName}'s Gist Server
           custom.static-links:
-            - name: <${config.services.forgejo.settings.default.APP_NAME}>
+            - name: <${config.services.forgejo.settings.DEFAULT.APP_NAME}>
               path: https://${forgejoUrl}
         '';
     };
