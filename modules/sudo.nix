@@ -1,11 +1,14 @@
 { self, ... }:
 let
-  sudoExtraConfig = # sudoers
-    ''
-      Defaults pwfeedback
-      Defaults !lecture
-      Defaults env_keep+="DISPLAY EDITOR PATH"
-    '';
+  sudoDefaults = {
+    pwfeedback = true;
+    lecture = false;
+    env_keep.add = [
+      "DISPLAY"
+      "EDITOR"
+      "PATH"
+    ];
+  };
 in
 {
   flake.nixosModules.desktop = self.nixosModules.sudo-desktop;
@@ -62,7 +65,7 @@ in
 
   flake.darwinModules.desktop = self.darwinModules.sudo-desktop;
   flake.darwinModules.sudo-desktop = {
-    security.sudo.extraConfig = sudoExtraConfig;
+    typed.sudoers.defaults = sudoDefaults;
 
     security.pam.services.sudo_local = {
       enable = true;
@@ -72,7 +75,7 @@ in
 
   flake.nixosModules.server = self.nixosModules.sudo-server;
   flake.nixosModules.sudo-server =
-    { config, ... }:
+    { inputs, config, ... }:
     {
       users.users.${config.flake.entities.people.self.userName}.extraGroups = [ "wheel" ];
 
@@ -80,11 +83,12 @@ in
         enable = true;
         execWheelOnly = true;
         wheelNeedsPassword = true;
-        extraConfig = # sudoers
-          ''
-            ${sudoExtraConfig}
-            Defaults timestamp_timeout = 0
-          '';
+        extraConfig =
+          (inputs.typed.lib.sudoers.mkConfig {
+            defaults = sudoDefaults // {
+              timestamp_timeout = 0;
+            };
+          }).text;
       };
     };
 }
