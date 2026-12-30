@@ -17,6 +17,7 @@
       pkgs,
       lib,
       config,
+      inputs,
       ...
     }:
     let
@@ -43,68 +44,67 @@
 
         xdg.data.files."gh/extensions/gh-stack".source = "${pkgs.gh-stack}/bin";
 
-        xdg.config.files."git/config" = {
-          generator = lib.generators.toGitINI;
-          value = {
-            user.name = entities.people.self.git.username;
-            user.email = entities.people.self.git.email;
+        xdg.config.files."git/config".text =
+          (inputs.typed.lib.gitconfig.mkConfig {
+            settings = {
+              user.name = entities.people.self.git.username;
+              user.email = entities.people.self.git.email;
 
-            init.defaultBranch = "master";
+              init.defaultBranch = "master";
 
-            log.date = "iso";
-            column.ui = "auto";
+              log.date = "iso";
+              column.ui = "auto";
 
-            alias = {
-              patch = "push rad HEAD:refs/patches";
+              alias = {
+                patch = "push rad HEAD:refs/patches";
+              };
+
+              commit.verbose = true;
+
+              status.branch = true;
+              status.showStash = true;
+              status.showUntrackedFiles = "all";
+
+              push.autoSetupRemote = true;
+
+              pull.rebase = true;
+              rebase.autoStash = true;
+              rebase.missingCommitsCheck = "warn";
+              rebase.updateRefs = true;
+              rerere.enabled = true;
+
+              fetch.fsckObjects = true;
+              receive.fsckObjects = true;
+              transfer.fsckObjects = true;
+
+              branch.sort = "-committerdate";
+              tag.sort = "-taggerdate";
+
+              core.compression = 9;
+              core.preloadindex = true;
+              core.editor = "${config.environment.variables.EDITOR}";
+              core.longpaths = true;
+
+              diff.algorithm = "histogram";
+              diff.colorMoved = "default";
+              diff.external = getExe pkgs.difftastic;
+              diff.tool = "difftastic";
+              difftool.difftastic.cmd = "${getExe pkgs.difftastic} $LOCAL $REMOTE";
+
+              merge.conflictStyle = "zdiff3";
+
+              commit.gpgSign = true;
+              tag.gpgSign = true;
+              gpg.format = "ssh";
+
+              user.signingkey = "~/.ssh/${sshKeyFile}";
+
+              core.sshCommand = "ssh -i ~/.ssh/${sshKeyFile}";
+
+              url."ssh://git@github.com/".insteadOf = "gh:";
             };
-
-            commit.verbose = true;
-
-            status.branch = true;
-            status.showStash = true;
-            status.showUntrackedFiles = "all";
-
-            push.autoSetupRemote = true;
-
-            pull.rebase = true;
-            rebase.autoStash = true;
-            rebase.missingCommitsCheck = "warn";
-            rebase.updateRefs = true;
-            rerere.enabled = true;
-
-            fetch.fsckObjects = true;
-            receive.fsckObjects = true;
-            transfer.fsckObjects = true;
-
-            branch.sort = "-committerdate";
-            tag.sort = "-taggerdate";
-
-            core.compression = 9;
-            core.preloadindex = true;
-            core.editor = "${config.environment.variables.EDITOR}";
-            core.longpaths = true;
-
-            diff.algorithm = "histogram";
-            diff.colorMoved = "default";
-            diff.external = getExe pkgs.difftastic;
-            diff.tool = "difftastic";
-            difftool.difftastic.cmd = "${getExe pkgs.difftastic} $LOCAL $REMOTE";
-
-            merge.conflictStyle = "zdiff3";
-
-            commit.gpgSign = true;
-            tag.gpgSign = true;
-            gpg.format = "ssh";
-
-            user.signingkey = "~/.ssh/${sshKeyFile}";
-
-            core.sshCommand = "ssh -i ~/.ssh/${sshKeyFile}";
-
-            url."ssh://git@github.com/".insteadOf = "gh:";
-
-            include.path = "credentials";
-          };
-        };
+            includes = [ "credentials" ];
+          }).text;
 
         xdg.config.files."git/credentials".text = # ini
           ''
