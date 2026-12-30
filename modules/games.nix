@@ -100,7 +100,7 @@
 
       users.users.${userName}.extraGroups = singleton "gamemode";
 
-      security.pam.loginLimits = singleton {
+      typed.limits.limits = singleton {
         domain = "@gamemode";
         type = "-";
         item = "nice";

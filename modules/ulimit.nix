@@ -10,7 +10,7 @@
     in
     {
       # TTY, ssh, display manager login, etc.
-      security.pam.loginLimits = singleton {
+      typed.limits.limits = singleton {
         domain = "*";
         type = "soft";
         item = "nofile";
