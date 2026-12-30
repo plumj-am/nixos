@@ -70,6 +70,7 @@ in
     }:
     let
       inherit (lib.lists) singleton;
+      inherit (lib.meta) getExe;
       inherit (config.networking) hostName;
     in
     {
@@ -81,7 +82,7 @@ in
       system.activationScripts."forgejo-runner-token" = ''
         install -d -m 0700 /run/forgejo-runner
         if test -e /var/lib/gitea-runner/${hostName}/.runner; then
-          ${lib.getExe pkgs.jq} -r .token /var/lib/gitea-runner/${hostName}/.runner \
+          ${getExe pkgs.jq} -r .token /var/lib/gitea-runner/${hostName}/.runner \
             > /run/forgejo-runner/${hostName}-token
           chmod 0600 /run/forgejo-runner/${hostName}-token
         else
@@ -149,5 +150,47 @@ in
         extraPackages = workflowPackages { inherit inputs pkgs; };
         serviceOverrides.SupplementaryGroups = singleton "docker";
       };
+    };
+
+  # A second runner that tries to emulate GitHub's hosted runners.
+  flake.nixosModules.github-runner-ubuntu =
+    { lib, config, ... }:
+    let
+      inherit (lib.modules) mkForce;
+      inherit (config.networking) hostName;
+
+      name = "github-runner-ubuntu";
+    in
+    {
+      virtualisation.docker.enable = true;
+      virtualisation.oci-containers.backend = "docker";
+
+      sops.secrets."github-runner/token".sopsFile = ../secrets/services/github-runner.yaml;
+
+      # The image takes the PAT as an environment variable.
+      sops.templates."github-runner-ubuntu-env" = {
+        content = ''
+          ACCESS_TOKEN=${config.sops.placeholder."github-runner/token"}
+        '';
+      };
+
+      virtualisation.oci-containers.containers.${name} = {
+        image = "myoung34/github-runner:ubuntu-noble";
+        environmentFiles = [ config.sops.templates."github-runner-ubuntu-env".path ];
+        environment = {
+          RUNNER_NAME = "${hostName}-ubuntu";
+          RUNNER_SCOPE = "org";
+          ORG_NAME = grove.org;
+          LABELS = "ubuntu-latest,ubuntu-24.04";
+          # Hosted runners run steps as `runner` with passwordless sudo.
+          RUN_AS_ROOT = "false";
+          EPHEMERAL = "false";
+          DISABLE_AUTO_UPDATE = "true";
+          UNSET_CONFIG_VARS = "true";
+        };
+      };
+
+      # A cleanly exited listener must come back; the default is on-failure.
+      systemd.services."docker-${name}".serviceConfig.Restart = mkForce "always";
     };
 }

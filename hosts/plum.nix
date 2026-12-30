@@ -17,6 +17,7 @@ in
         forgejo
         forgejo-runner
         github-runner
+        github-runner-ubuntu
         freshrss-server
         gerrit
         goatcounter

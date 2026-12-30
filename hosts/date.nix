@@ -15,6 +15,7 @@ in
         distributed-builder
         forgejo-runner
         github-runner
+        github-runner-ubuntu
       ];
 
       # Nobody stays logged in here, and the remote Tern service must answer

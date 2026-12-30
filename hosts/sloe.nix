@@ -16,6 +16,7 @@ in
         distributed-builder
         forgejo-runner
         github-runner
+        github-runner-ubuntu
         garage
         graft
         graph
