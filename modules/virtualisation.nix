@@ -2,9 +2,15 @@
 {
   flake.nixosModules.desktop = self.nixosModules.docker-rootless;
   flake.nixosModules.docker-rootless =
-    { pkgs, lib, ... }:
+    {
+      inputs,
+      pkgs,
+      lib,
+      ...
+    }:
     let
       inherit (lib.meta) getExe;
+      dockerLib = inputs.typed.lib.docker.forDocker pkgs.docker;
     in
     {
       virtualisation.docker.rootless = {
@@ -14,10 +20,17 @@
           pkgs.iptables
           pkgs.nftables
         ];
-        daemon.settings = {
-          default-runtime = "youki";
-          runtimes.youki.path = getExe pkgs.youki;
-        };
+        daemon.settings =
+          (dockerLib.evalConfig {
+            modules = [
+              {
+                settings = {
+                  default-runtime = "youki";
+                  runtimes.youki.path = getExe pkgs.youki;
+                };
+              }
+            ];
+          }).settings;
       };
 
       boot.kernelModules = [
