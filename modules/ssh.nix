@@ -1,4 +1,9 @@
-{ self, lib, ... }:
+{
+  self,
+  inputs,
+  lib,
+  ...
+}:
 let
   inherit (lib.constants) githubHandle sshKeyFile;
 
@@ -12,27 +17,39 @@ let
         files.".ssh/config" = {
           permissions = "0600";
           type = "copy";
-          text = # ssh
-            ''
-              StrictHostKeyChecking accept-new
-              IdentitiesOnly yes
-
-              Host *
-                SetEnv COLORTERM="truecolor" TERM="xterm-256color"
-                ControlMaster auto
-                ControlPersist 60m
-                ServerAliveCountMax 2
-                ServerAliveInterval 60
-                IdentityFile ${config.directory}/.ssh/${sshKeyFile}
-
-              Host gerrit
-                HostName gerrit.${lib.constants.domain}
-                ControlMaster auto
-                ControlPersist 60m
-                User ${githubHandle}
-                Port 29418
-                IdentityFile ${config.directory}/.ssh/${sshKeyFile}
-            '';
+          text =
+            (inputs.typed.lib.openssh.mkClientConfig {
+              settings = {
+                StrictHostKeyChecking = "accept-new";
+                IdentitiesOnly = true;
+              };
+              hosts = [
+                {
+                  host = "gerrit";
+                  settings = {
+                    HostName = "gerrit.${lib.constants.domain}";
+                    User = githubHandle;
+                    Port = 29418;
+                    IdentityFile = "${config.directory}/.ssh/${sshKeyFile}";
+                  };
+                }
+                {
+                  host = "*";
+                  settings = {
+                    SetEnv = [
+                      "COLORTERM=truecolor"
+                      "TERM=xterm-256color"
+                    ];
+                    ControlMaster = "auto";
+                    ControlPath = "~/.ssh/cm-%C";
+                    ControlPersist = "60m";
+                    ServerAliveCountMax = 2;
+                    ServerAliveInterval = 60;
+                    IdentityFile = "${config.directory}/.ssh/${sshKeyFile}";
+                  };
+                }
+              ];
+            }).text;
         };
       };
   };
@@ -41,6 +58,7 @@ in
   flake.darwinModules.default = self.darwinModules.ssh;
   flake.darwinModules.ssh =
     {
+      inputs,
       pkgs,
       lib,
       config,
@@ -56,13 +74,18 @@ in
 
       services.openssh = {
         enable = true;
-        extraConfig = # sshd_config
-          ''
-            HostKey ${config.sops.secrets.id.path}
-            PasswordAuthentication no
-            KbdInteractiveAuthentication no
-            AcceptEnv SHELLS COLORTERM
-          '';
+        extraConfig =
+          (inputs.typed.lib.openssh.mkConfig {
+            settings = {
+              HostKey = config.sops.secrets.id.path;
+              PasswordAuthentication = false;
+              KbdInteractiveAuthentication = false;
+              AcceptEnv = [
+                "SHELLS"
+                "COLORTERM"
+              ];
+            };
+          }).text;
       };
     };
 
@@ -78,13 +101,10 @@ in
       inherit (lib.attrsets) attrNames filterAttrs listToAttrs;
       inherit (lib.constants) domain;
       inherit (lib.lists) map singleton;
-      inherit (lib.strings) concatStringsSep;
       inherit (config.flake) entities;
 
       hostNames = attrNames lib.hosts;
-      sshBuilders = concatStringsSep " " (
-        attrNames (filterAttrs (_: host: host.speedFactor != null) lib.hosts)
-      );
+      sshBuilders = attrNames (filterAttrs (_: host: host.speedFactor != null) lib.hosts);
     in
     {
       imports = [
@@ -142,20 +162,24 @@ in
           };
         };
 
-      programs.ssh.extraConfig = # ssh
-        ''
-          Host git.${domain}
-            IdentityFile ${config.sops.secrets.id.path}
-
-          # Remote builders: nix execs ssh with no -o overrides, so this is the
-          # only place its connection can be bounded. A dead channel then
-          # becomes an error instead of a build that never reports.
-          Host ${sshBuilders}
-            ConnectTimeout 10
-            ServerAliveInterval 15
-            ServerAliveCountMax 3
-            BatchMode yes
-        '';
+      typed.openssh.client.hosts = [
+        {
+          host = "git.${domain}";
+          settings.IdentityFile = config.sops.secrets.id.path;
+        }
+        # Remote builders: nix execs ssh with no -o overrides, so this is the
+        # only place its connection can be bounded. A dead channel then
+        # becomes an error instead of a build that never reports.
+        {
+          host = sshBuilders;
+          settings = {
+            ConnectTimeout = 10;
+            ServerAliveInterval = 15;
+            ServerAliveCountMax = 3;
+            BatchMode = true;
+          };
+        }
+      ];
 
       services.tarssh = {
         enable = false; # TODO: enable
