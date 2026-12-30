@@ -55,6 +55,7 @@
       };
     in
     {
+      parrot.aliases.agy = "agy --dangerously-skip-permissions --continue";
 
       unfree.allowedNames = singleton "antigravity-cli";
 
