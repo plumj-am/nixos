@@ -133,7 +133,6 @@ in
           "root"
           "@wheel"
           buildUser
-          "forgejo-runner-${config.networking.hostName}"
         ];
 
         use-xdg-base-directories = true;
