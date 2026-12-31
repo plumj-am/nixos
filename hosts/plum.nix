@@ -1,6 +1,7 @@
 { self, lib, ... }:
 let
   inherit (lib.lists) singleton;
+  inherit (lib.modules) mkForce;
 in
 {
   # Plum | server | x86_64-linux | NixOS
@@ -46,5 +47,8 @@ in
         min-free = "2G";
         max-free = "10G";
       };
+
+      # Small server.
+      nix.gc.dates = mkForce "daily";
     };
 }

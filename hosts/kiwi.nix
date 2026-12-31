@@ -29,5 +29,8 @@ in
         max-free = "4G";
         max-jobs = mkForce 0;
       };
+
+      # Small server.
+      nix.gc.dates = mkForce "daily";
     };
 }
