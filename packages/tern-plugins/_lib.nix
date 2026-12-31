@@ -26,9 +26,9 @@
       ${extraFiles}
     '';
 
-  # tern 0.5.2 keeps plugin commands in the keymap but out of the action registry, so
-  # `cx.action("plugin.ide.layout")` answers "Unknown action"; inlining is the only way to share.
-  # Callers use `ide_layout_apply(cx, pane)` and `ide_layout_pane(cx)`; locals are prefixed to avoid clashes.
+  # One manifest entry per package, so this chunk is prepended into each entry's Luau instead of
+  # required; callers use `ide_layout_apply(cx, pane)` and `ide_layout_pane(cx)`, and locals are
+  # prefixed to avoid clashes.
   ideLayout = # luau
     ''
       local IDE_TOP_RATIO = 0.75
@@ -58,85 +58,79 @@
       end
 
       -- `split` here is "right"/"down", not the "Row"/"Column" axis `tern inspect` prints.
-      -- resize grows a pane toward dir (toward its sibling), so widening means growing away.
-      local function ide_grow_across(split, is_first)
-        if split == "right" then
-          return is_first and "right" or "left"
-        end
-        return is_first and "down" or "up"
-      end
+      -- Each split node carries an id, so `set_ratio` moves the divider exactly, where `resize`
+      -- would need a cell probe: pane cell counts are not exposed window-side.
 
-      local function ide_share_of(found)
-        if found.first then
-          return found.node.ratio
-        end
-        if found.node.ratio == nil then
+      -- The split holding `child` (the id of a subtree) and the side that subtree is on.
+      local function ide_split_of(node, child)
+        if node == nil or node.pane ~= nil then
           return nil
         end
-        return 1 - found.node.ratio
+
+        local left, right = node[1], node[2]
+        if left == nil or right == nil then
+          return nil
+        end
+
+        if left.id == child then
+          return { node = node, first = true }
+        elseif right.id == child then
+          return { node = node, first = false }
+        end
+
+        return ide_split_of(left, child) or ide_split_of(right, child)
       end
 
-      -- Cell size is not exposed window-side (PaneInfo has no cell fields, BlockCx.cols/rows is host-only).
-      -- A 1-cell probe measures the axis; resize(pane, probe, -1) is its exact inverse.
-      local function ide_nudge(cx, pane, split, want)
-        local function measure()
-          local tab = cx.session:tab_of(pane)
-          if tab == nil then
-            return nil, nil
+      -- set_ratio names the first side's share; `found.first` says which side holds the pane.
+      local function ide_set_share(cx, tab, found, want)
+        if found == nil or found.node.id == nil then
+          return false
+        end
+
+        local ratio = want
+        if not found.first then
+          ratio = 1 - want
+        end
+
+        return cx.layout:set_ratio(tab, found.node.id, ratio)
+      end
+
+      -- The divider above the pane's own one, so a cell keeps its share of the whole tab.
+      local function ide_set_outer(cx, pane, want)
+        local tab = cx.session:tab_of(pane)
+        if tab == nil then
+          return false
+        end
+
+        local tree = cx.session:layout(tab)
+        if tree == nil then
+          return false
+        end
+
+        local inner = ide_parent_of(tree.root, pane)
+        if inner == nil or inner.node.id == nil then
+          return false
+        end
+
+        return ide_set_share(cx, tab, ide_split_of(tree.root, inner.node.id), want)
+      end
+
+      -- Pane ids before the agent opens, to find the pane `new_agent_block` added.
+      local function ide_panes(cx)
+        local ids = {}
+        for _, other in ipairs(cx.session:panes()) do
+          ids[other.pane] = true
+        end
+        return ids
+      end
+
+      local function ide_new_pane(cx, before)
+        for _, other in ipairs(cx.session:panes()) do
+          if not before[other.pane] then
+            return other.pane
           end
-
-          local tree = cx.session:layout(tab)
-          if tree == nil then
-            return nil, nil
-          end
-
-          local found = ide_parent_of(tree.root, pane)
-          if found == nil or found.node.split ~= split then
-            return nil, nil
-          end
-
-          return ide_share_of(found), found
         end
-
-        local here = measure()
-        if here == nil or math.abs(here - want) < 0.005 then
-          return
-        end
-
-        local probe = ide_grow_across(split, true)
-        if not cx.layout:resize(pane, probe, 1) then
-          return
-        end
-
-        local after = measure()
-        if after == nil or after == here then
-          return
-        end
-
-        local per_cell = math.abs(after - here)
-        if per_cell <= 0 then
-          return
-        end
-
-        if not cx.layout:resize(pane, probe, -1) then
-          return
-        end
-
-        local restored = measure()
-        if restored == nil then
-          return
-        end
-
-        local cells = math.floor((want - restored) / per_cell + 0.5)
-        if cells == 0 then
-          return
-        end
-
-        if (cells > 0) == (after > here) then
-          cx.layout:resize(pane, probe, cells)
-        else
-          cx.layout:resize(pane, probe, -cells)
-        end
+        return nil
       end
 
       -- Focused pane, else the window's first (headless).
@@ -161,19 +155,33 @@
         if south == nil then
           return false
         end
-        ide_nudge(cx, pane, "down", IDE_TOP_RATIO)
+
+        local bottom_right = cx.layout:split(south, "right", nil, { focus = false })
+        if bottom_right == nil then
+          return false
+        end
 
         -- A native agent pane, not a shell running omp: the built-in
-        -- `new_agent_block` command opens one beside the focused pane
-        -- (top-right here), using agent_command from tern's settings
-        -- and the focused pane's cwd. It sends no prompt, so the
-        -- agent tab starts empty.
+        -- `new_agent_block` command opens one with agent_command from
+        -- tern's settings and the focused pane's cwd, and sends no prompt,
+        -- so the agent starts empty. Agent blocks take automatic placement
+        -- (a full-width column on a tall tab), so move the new pane beside
+        -- the editor instead of trusting where the action put it.
+        local before = ide_panes(cx)
         cx:action("new_agent_block")
-        ide_nudge(cx, pane, "right", IDE_LEFT_RATIO)
+        local agent = ide_new_pane(cx, before)
+        if agent ~= nil then
+          cx.layout:move(agent, pane, "right")
+        end
 
-        local br = cx.layout:split(south, "right", nil, { focus = false })
-        if br == nil then
-          return false
+        -- Ratios last: the pane's own divider only exists once the agent is in place.
+        ide_set_outer(cx, pane, IDE_TOP_RATIO)
+
+        local tab = cx.session:tab_of(pane)
+        local tree = tab and cx.session:layout(tab) or nil
+        local found = tree and ide_parent_of(tree.root, pane) or nil
+        if found ~= nil and found.node.split == "right" then
+          ide_set_share(cx, tab, found, IDE_LEFT_RATIO)
         end
 
         cx.layout:focus(pane)
