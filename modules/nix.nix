@@ -45,9 +45,13 @@ in
 
       sops.secrets."github-token".sopsFile = ../secrets/all/nix.yaml;
 
-      sops.templates."nix-access-tokens".content = ''
-        access-tokens = github.com=${config.sops.placeholder."github-token"}
-      '';
+      sops.templates."nix-access-tokens" = {
+        content = ''
+          access-tokens = github.com=${config.sops.placeholder."github-token"}
+        '';
+        group = "wheel";
+        mode = "0440";
+      };
 
       nix.package = mkDefault inputs.mix.packages.${pkgs.stdenv.hostPlatform.system}.default;
       nix.channel.enable = false;
