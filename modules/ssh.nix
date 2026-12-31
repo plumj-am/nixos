@@ -17,7 +17,7 @@ let
         files.".ssh/config" = {
           permissions = "0600";
           type = "copy";
-          text =
+          inherit
             (inputs.typed.lib.openssh.mkClientConfig {
               settings = {
                 StrictHostKeyChecking = "accept-new";
@@ -49,7 +49,9 @@ let
                   };
                 }
               ];
-            }).text;
+            })
+            text
+            ;
         };
       };
   };
