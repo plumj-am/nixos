@@ -149,6 +149,11 @@ in
         ];
         extraPackages = workflowPackages { inherit inputs pkgs; };
         serviceOverrides.SupplementaryGroups = singleton "docker";
+        # The module defaults `HOME` to `workDir`, which is the `/run` tmpfs
+        # (1.9-3.9G per host) that checkouts and `_temp` already share. The state
+        # directory is on disk and exists before the service starts, which
+        # `actions/checkout` needs because it writes git's global config.
+        extraEnvironment.HOME = "/var/lib/github-runner/${hostName}";
       };
     };
 
