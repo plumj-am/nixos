@@ -10,6 +10,7 @@
       imports = singleton inputs.typed.nixosModules.default;
 
       typed.fstab.checkExisting = true;
+      typed.tmpfiles.checkExisting = true;
     };
 
   flake.darwinModules.default = self.darwinModules.typed;

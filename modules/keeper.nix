@@ -120,11 +120,36 @@ in
       # HEAD instead of this host's pin.
       services.deploy.services.keeper = groveDeployService;
 
-      systemd.tmpfiles.rules = [
-        "d ${stateDir}/home 0750 keeper keeper -"
-        "d ${stateDir}/home/.omp 0700 keeper keeper -"
-        "d ${stateDir}/home/.omp/agent 0700 keeper keeper -"
-        "L+ ${stateDir}/home/.omp/agent/models.yml - keeper keeper - ${keeperModels}"
+      typed.tmpfiles.rules = [
+        {
+          type = "d";
+          path = "${stateDir}/home";
+          mode = "0750";
+          user = "keeper";
+          group = "keeper";
+        }
+        {
+          type = "d";
+          path = "${stateDir}/home/.omp";
+          mode = "0700";
+          user = "keeper";
+          group = "keeper";
+        }
+        {
+          type = "d";
+          path = "${stateDir}/home/.omp/agent";
+          mode = "0700";
+          user = "keeper";
+          group = "keeper";
+        }
+        {
+          type = "L";
+          force = true;
+          path = "${stateDir}/home/.omp/agent/models.yml";
+          user = "keeper";
+          group = "keeper";
+          argument = keeperModels;
+        }
       ];
 
       services.ferronVhosts.${fqdn} = lib.ferron.proxyVhost config {

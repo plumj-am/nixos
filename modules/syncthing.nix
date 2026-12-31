@@ -46,12 +46,42 @@
         };
     in
     {
-      systemd.tmpfiles.rules = [
-        "d ${home}/.agents 0755 ${userName} ${userGroup} -"
-        "d ${home}/.agents/skills 0755 ${userName} ${userGroup} -"
-        "d ${home}/.omp 0755 ${userName} ${userGroup} -"
-        "d ${home}/.omp/agent 0700 ${userName} ${userGroup} -"
-        "d ${home}/.omp/agent/managed-skills 0755 ${userName} ${userGroup} -"
+      typed.tmpfiles.rules = [
+        {
+          type = "d";
+          path = "${home}/.agents";
+          mode = "0755";
+          user = userName;
+          group = userGroup;
+        }
+        {
+          type = "d";
+          path = "${home}/.agents/skills";
+          mode = "0755";
+          user = userName;
+          group = userGroup;
+        }
+        {
+          type = "d";
+          path = "${home}/.omp";
+          mode = "0755";
+          user = userName;
+          group = userGroup;
+        }
+        {
+          type = "d";
+          path = "${home}/.omp/agent";
+          mode = "0700";
+          user = userName;
+          group = userGroup;
+        }
+        {
+          type = "d";
+          path = "${home}/.omp/agent/managed-skills";
+          mode = "0755";
+          user = userName;
+          group = userGroup;
+        }
       ];
 
       services.syncthing = {

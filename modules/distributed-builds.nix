@@ -18,7 +18,13 @@
         nix.buildMachines = buildMachinesFor hostName;
 
         # Ensure mode is correct, otherwise OpenSSH ignores the key.
-        systemd.tmpfiles.rules = singleton "z ${rootSshKey} 0600 root root -";
+        typed.tmpfiles.rules = singleton {
+          type = "z";
+          path = rootSshKey;
+          mode = "0600";
+          user = "root";
+          group = "root";
+        };
       };
     };
 

@@ -116,13 +116,45 @@ in
 
       # Declaratively link the rendered S3 config and sops credentials into
       # root's and jam's ~/.aws directories instead of copying them at boot.
-      systemd.tmpfiles.rules = [
-        "d ${config.users.users.${userName}.home}/.aws 0700 ${userName} ${userGroup} -"
-        "L+ ${config.users.users.${userName}.home}/.aws/config - - - - ${config.s3.configFile}"
-        "L+ ${config.users.users.${userName}.home}/.aws/credentials - - - - ${config.s3.credentialsFile}"
-        "d ${config.users.users.root.home}/.aws 0700 root root -"
-        "L+ ${config.users.users.root.home}/.aws/config - - - - ${config.s3.configFile}"
-        "L+ ${config.users.users.root.home}/.aws/credentials - - - - ${config.s3.credentialsFile}"
+      typed.tmpfiles.rules = [
+        {
+          type = "d";
+          path = "${config.users.users.${userName}.home}/.aws";
+          mode = "0700";
+          user = userName;
+          group = userGroup;
+        }
+        {
+          type = "L";
+          force = true;
+          path = "${config.users.users.${userName}.home}/.aws/config";
+          argument = config.s3.configFile;
+        }
+        {
+          type = "L";
+          force = true;
+          path = "${config.users.users.${userName}.home}/.aws/credentials";
+          argument = config.s3.credentialsFile;
+        }
+        {
+          type = "d";
+          path = "${config.users.users.root.home}/.aws";
+          mode = "0700";
+          user = "root";
+          group = "root";
+        }
+        {
+          type = "L";
+          force = true;
+          path = "${config.users.users.root.home}/.aws/config";
+          argument = config.s3.configFile;
+        }
+        {
+          type = "L";
+          force = true;
+          path = "${config.users.users.root.home}/.aws/credentials";
+          argument = config.s3.credentialsFile;
+        }
       ];
 
       systemd-nix.dropIns."nix-daemon.service".s3-credentials.Service.Environment = {
