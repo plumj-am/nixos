@@ -35,12 +35,6 @@
       '';
 
       services.deploy.services.vine = groveDeployService // {
-        # A push to the default branch deploys: every run resolves this
-        # reference with `nix flake metadata`, so the artifact follows HEAD
-        # instead of the revision this host pins. The fetch is HTTPS with the
-        # root-readable `access-tokens` entry; that PAT must be authorized for
-        # the `grove-systems` org, because `git+ssh` refs cannot carry the
-        # `narHash` that `deploy` locks them with.
         activation = "proxy";
         listen = "0.0.0.0:${toString vine.port}";
         environment_files = singleton sops.templates."vine-env".path;

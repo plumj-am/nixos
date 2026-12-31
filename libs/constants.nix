@@ -105,6 +105,12 @@ in
       |> map (host: host.storePublicKey)
       |> filter (key: key != null);
 
+    # A push to the default branch deploys: every run resolves this
+    # reference with `nix flake metadata`, so the artifact follows HEAD
+    # instead of the revision this host pins. The fetch is HTTPS with the
+    # root-readable `access-tokens` entry; that PAT must be authorised for
+    # the `grove-systems` org, because `git+ssh` refs cannot carry the
+    # `narHash` that `deploy` locks them with.
     groveDeployService = {
       flake = "github:${grove.repoRef}";
       flake_path = mkForce null;

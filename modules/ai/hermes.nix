@@ -40,7 +40,6 @@ let
       inherit (import ./_lib.nix lib) ghSkillInstall npmSkillInstall;
 
       graft = inputs.grove.packages.${pkgs.stdenv.hostPlatform.system}.graft;
-      jujutsu = inputs.jujutsu.packages.${pkgs.stdenv.hostPlatform.system}.jujutsu;
       jjStack = inputs.jj-stack.packages.${pkgs.stdenv.hostPlatform.system}.jj-stack;
 
       vineProvider = config.ai.providers.vineProxy;
@@ -698,7 +697,7 @@ let
           graft
           jjStack
           pkgs.jq
-          jujutsu
+          pkgs.jujutsu
           pkgs.nmap
           pkgs.nodejs
           pkgs.nushell

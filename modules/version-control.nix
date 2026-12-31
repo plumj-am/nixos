@@ -173,11 +173,9 @@
       inherit (lib.modules) mkBefore mkDefault;
       inherit (lib.strings) splitString;
       inherit (config.flake) entities;
-
-      jujutsu = inputs.jujutsu.packages.${pkgs.stdenv.hostPlatform.system}.jujutsu;
     in
     {
-      environment.systemPackages = singleton jujutsu;
+      environment.systemPackages = singleton pkgs.jujutsu;
 
       hjemModule =
         { osConfig, config, ... }:
@@ -425,7 +423,7 @@
                   $env.config.hooks.env_change.PWD? | default [] | append [
                     # For jj workspaces so git stuff still works.
                     {||
-                      $env.GIT_DIR = match (${getExe jujutsu} git root | complete) {
+                      $env.GIT_DIR = match (${getExe pkgs.jujutsu} git root | complete) {
                         {exit_code: 0, stdout: $out} => { $out | str trim }
                         _ => { hide-env --ignore-errors GIT_DIR }
                       }

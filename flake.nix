@@ -5,11 +5,9 @@
 
   inputs = {
     autolith = {
-      # Not following our nixpkgs: our `cargo-setup-hook` exports
-      # LIBGIT2_NO_VENDOR=1, but autolith's `fff-c` builds vendored git2 and
-      # lists no libgit2 input, so the build aborts.
-      url = "github:lambda-symbolics/autolith?ref=refs/tags/v0.81.3";
+      url = "github:lambda-symbolics/autolith?ref=refs/tags/v0.84.0";
       inputs.flake-parts.follows = "flake-parts";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     comfyui = {
       url = "github:utensils/comfyui-nix?ref=refs/tags/v0.50.0";
@@ -25,7 +23,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     ferron = {
-      url = "github:plumj-am/ferron/patch/PlumJam-lulvvzznxuyo";
+      url = "github:plumj-am/ferron?ref=refs/heads/patch/PlumJam-lulvvzznxuyo";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     gerrit-autosubmit = {
@@ -50,7 +48,7 @@
       # patchelf our channel pins.
       #
       # Waiting for: https://github.com/NousResearch/hermes-agent/pull/172514
-      url = "github:plumj-am/hermes-agent/patch/plumjam-ywvmomkvkrxl";
+      url = "github:plumj-am/hermes-agent?ref=refs/heads/patch/plumjam-ywvmomkvkrxl";
       inputs.flake-parts.follows = "flake-parts";
       inputs.home-manager.follows = "";
     };
@@ -73,11 +71,6 @@
       url = "github:homebrew/homebrew-core";
       flake = false;
     };
-    jujutsu = {
-      url = "github:jj-vcs/jj?ref=refs/tags/v0.46.0";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.rust-overlay.follows = "omp/rust-overlay";
-    };
     jj-stack = {
       url = "github:bos/jj-stack?ref=refs/tags/v0.1.9";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -88,13 +81,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     mix = {
-      url = "github:quality-forks/mix/pull/14/head";
+      url = "github:quality-forks/mix?ref=refs/pull/14/head";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
       inputs.flake-compat.follows = "";
     };
     nirinit = {
-      url = "github:plumj-am/nirinit/patch/plumjam-ppnruzqnptvx";
+      url = "github:plumj-am/nirinit?ref=refs/heads/patch/plumjam-ppnruzqnptvx";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.fenix.follows = "fenix";
     };
@@ -106,16 +99,16 @@
       url = "https://channels.nixos.org/nixos-unstable-small/nixexprs.tar.zst";
     };
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/master";
+      url = "github:nix-darwin/nix-darwin?ref=refs/heads/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixos-wsl = {
-      url = "github:nix-community/NixOS-WSL/main";
+      url = "github:nix-community/NixOS-WSL?ref=refs/heads/main";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-compat.follows = "";
     };
     omp = {
-      url = "github:can1357/oh-my-pi?ref=refs/tags/v19.8.15";
+      url = "github:can1357/oh-my-pi?ref=refs/tags/v19.9.1";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.nixpkgs-darwin-x64.follows = "nixpkgs";
       inputs.bun2nix.inputs.flake-parts.follows = "flake-parts";
@@ -138,12 +131,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rustfs = {
-      url = "github:rustfs/rustfs/1.1.0";
+      url = "github:rustfs/rustfs?ref=refs/tags/1.1.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.rust-overlay.follows = "omp/rust-overlay";
     };
     rust-glancer = {
-      url = "github:rust-glancer/rust-glancer";
+      url = "github:rust-glancer/rust-glancer?ref=refs/tags/v0.6.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     sops = {
@@ -159,9 +152,10 @@
       url = "github:lucperkins/systemd.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Waiting for this: https://github.com/stencil-hq/tern/pull/74
     tern = {
-      url = "github:plumj-am/tern/patch/plumjam-qsynlpqkkqrp";
+      # TODO: once flake is in a tagged release
+      # url = "github:stencil-hq/tern?ref=refs/tags/v1.0.8";
+      url = "github:stencil-hq/tern";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     treefmt = {
