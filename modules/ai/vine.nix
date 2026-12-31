@@ -31,6 +31,7 @@
         VINE_UPSTREAMS_COMMANDCODE_DECISION__API_KEYS=${sops.placeholder."commandcode-2-key"}
         VINE_UPSTREAMS_TYPESAFE_DECISION__API_KEYS=${sops.placeholder."typesafe-1-key"}
         VINE_UPSTREAMS_OPENDESIGN__API_KEYS=${sops.placeholder."opendesign-1-key"}
+        VINE_UPSTREAMS_HMS__API_KEYS=${sops.placeholder."hms-1-key"}
       '';
 
       services.deploy.services.vine = groveDeployService // {
@@ -98,6 +99,14 @@
                 "reflection/beam:free"
                 "typesafe/jev"
               ];
+            };
+            hms = {
+              url = "https://100milionseek.top/v1";
+              order = 5; # testing
+              # Vine ranks model-mapped upstreams above the rest, then by
+              # order. Without a map entry commandcode is only a fallback.
+              model_map."deepseek/deepseek-v4.1-flash" = "deepseek-v4.1-flash-free";
+              skip_models = singleton "typesafe/jev";
             };
           };
         };
