@@ -1277,11 +1277,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798632009,
-        "narHash": "sha256-+5dGhpMHKgM0hiYmCZMqckXxBcXqkTISetQKATR5F/c=",
+        "lastModified": 1798717613,
+        "narHash": "sha256-xjHl1lfOo7+9aS11oTDMK8xC/6YdVU/8NT9vIZ3Qxfc=",
         "owner": "plumj-am",
         "repo": "typed.nix",
-        "rev": "830b4110b3d60c9e5ed54752084d6437a03f6d45",
+        "rev": "2b5483584217b4c784ab98f3a184667d7e27fd9e",
         "type": "github"
       },
       "original": {
