@@ -208,7 +208,6 @@
 
                 colocate = true;
 
-                sign-on-push = true; # Sign in bulk on push.
                 private-commits = "blacklist()"; # Prevent pushing WIP commits.
                 write-change-id-header = true;
               };
@@ -359,6 +358,8 @@
                 # Ready to push
                 "ready()" = "open() ~ blacklist()";
               };
+
+              revsets.git-sign-on-push = "~signed() & mine()";
 
               revsets.log = "present(@) | present(trunk()) | ancestors(remote_bookmarks().. | @.., 6)";
               # revsets.log = "work_ui()"; # Do this in per repo config.
