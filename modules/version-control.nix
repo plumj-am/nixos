@@ -411,7 +411,7 @@
 
               templates.git_push_bookmark = # python
                 ''
-                  "patch/${entities.people.self.fullName}-" ++ change_id.short()
+                  "change/${entities.people.self.fullName}-" ++ change_id.short()
                 '';
             };
           };
