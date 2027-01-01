@@ -55,7 +55,11 @@
       };
     in
     {
-      parrot.aliases.hx = "ms";
+      parrot.aliases = {
+        hx = "ms";
+        hxn = "ms --no-restore";
+        msn = "ms --no-restore";
+      };
 
       environment.systemPackages =
         singleton
