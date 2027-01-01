@@ -270,16 +270,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1795350760,
-        "narHash": "sha256-AH+kLiF+Ye1rWLGJfU4vj29CaH8DSW0ORFhy30wea+8=",
+        "lastModified": 1798819696,
+        "narHash": "sha256-2R5P2m+VlvN4gTkFqSD3Rwvg/gVGOc5Qwt4Ls0a20Mw=",
         "owner": "plumj-am",
         "repo": "ferron",
-        "rev": "93197739954482a25bb09a952c3ffe89233c49e7",
+        "rev": "3e29c528672ded3e21559412ba63099587c70218",
         "type": "github"
       },
       "original": {
         "owner": "plumj-am",
-        "ref": "refs/heads/patch/PlumJam-lulvvzznxuyo",
+        "ref": "refs/heads/patch/plumjam-ysopoppnlqsm",
         "repo": "ferron",
         "type": "github"
       }
@@ -371,11 +371,11 @@
         "topcoat": "topcoat"
       },
       "locked": {
-        "lastModified": 1798752358,
-        "narHash": "sha256-7suob5q6yMM7MRGXM/60RWGPi5v/4/3qWlcU4naKMqk=",
+        "lastModified": 1798817505,
+        "narHash": "sha256-9WvXSw1LkZnCGJfE7lZ0eTzsCibW3dEFBnRDrx7Yx/o=",
         "ref": "refs/heads/master",
-        "rev": "d3f77c1ea2f7db7ef3c0c8b8a8ba49ffb9572f1d",
-        "revCount": 4048,
+        "rev": "92844279a0973b61db68ee47aedae5e8c7e3a44c",
+        "revCount": 4054,
         "type": "git",
         "url": "ssh://git@github.com/grove-systems/grove"
       },

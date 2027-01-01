@@ -23,7 +23,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     ferron = {
-      url = "github:plumj-am/ferron?ref=refs/heads/patch/PlumJam-lulvvzznxuyo";
+      url = "github:plumj-am/ferron?ref=refs/heads/patch/plumjam-ysopoppnlqsm";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     gerrit-autosubmit = {
